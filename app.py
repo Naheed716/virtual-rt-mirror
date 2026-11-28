@@ -106,7 +106,7 @@ if "PART 1" in part:
     with c3: prof_card("PRESCRIBED DOSE", f"{p['dose']} Gy / {p['fx']} Fractions", "#B45309")
     st.write("")
     st.markdown(f'<div style="background:#141414; border:1px solid #2A2A2A; border-left:4px solid #D4AF37; padding:12px 14px; border-radius:8px; font-size:13px; color:#DDDDDD;"><b style="color:white;">Clinical Note:</b> {p["note"]}</div>', unsafe_allow_html=True)
-def draw_machine_diagram(machine, gantry, x1, x2, y1, y2, couch_x, couch_y, couch_z, couch_angle, collimator, ssd, laser_on, field_light, beam_on, source_on=True):
+if true:
     fig, ax = plt.subplots(figsize=(7, 7))
     ax.set_xlim(-130, 130); ax.set_ylim(-135, 135); ax.set_aspect('equal'); ax.axis('off')
     ax.set_title(f"{machine} | Gantry {gantry}° | Field {x1+x2} x {y1+y2} cm | SSD {ssd}cm | Coll {collimator}°", fontsize=11, weight='bold')
@@ -199,7 +199,6 @@ def machine_controls(key_prefix, machine):
         source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
         beam_on = beam_on or source_on
     draw_machine_diagram(machine, gantry, x1, x2, y1, y2, couch_x, couch_y, couch_z, couch_angle, collimator, ssd, laser_on, field_light, beam_on, source_on) 
-if True:
     st.markdown("### Immobilization Devices")
     st.caption("Immobilization — Keeping the patient in the exact same position every day, so radiation is delivered to the same target daily.")
     ALL_DEVICES = {
