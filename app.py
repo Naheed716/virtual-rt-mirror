@@ -199,7 +199,7 @@ def machine_controls(key_prefix, machine):
         source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
         beam_on = beam_on or source_on
     draw_machine_diagram(machine, gantry, x1, x2, y1, y2, couch_x, couch_y, couch_z, couch_angle, collimator, ssd, laser_on, field_light, beam_on, source_on) 
-    st.success("TEST - IMMOBILIZATION AA GAYA")
+if True:
     st.markdown("### Immobilization Devices")
     st.caption("Immobilization — Keeping the patient in the exact same position every day, so radiation is delivered to the same target daily.")
     ALL_DEVICES = {
