@@ -580,7 +580,7 @@ def machine_controls(key_prefix, machine):
         else:
             st.error("Cobalt-60 FAILED - Do NOT treat")
 
-else:
+if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
     st.write("The clinical workflow shown in Part 1 is explained here through fundamental optics.")
     optics_mirror = st.radio("Select Optics Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
