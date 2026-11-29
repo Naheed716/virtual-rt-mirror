@@ -116,6 +116,13 @@ if "PART 1" in part:
         y2 = 10
         ssd = 100
         source_on = True
+        beam_on = True
+        couch_x = 0
+        couch_y = 0
+        couch_z = 0
+        couch_angle = 0
+        field_light = True
+        laser_on = True
         fig, ax = plt.subplots(figsize=(7, 7))
         ax.set_xlim(-130, 130); ax.set_ylim(-135, 135); ax.set_aspect('equal'); ax.axis('off')
         ax.set_title(f"{machine} | Gantry {gantry}° | Field {x1+x2} x {y1+y2} cm | SSD {ssd}cm | Coll {collimator}°", fontsize=11, weight='bold')
