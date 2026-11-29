@@ -107,9 +107,18 @@ if "PART 1" in part:
     st.write("")
     st.markdown(f'<div style="background:#141414; border:1px solid #2A2A2A; border-left:4px solid #D4AF37; padding:12px 14px; border-radius:8px; font-size:13px; color:#DDDDDD;"><b style="color:white;">Clinical Note:</b> {p["note"]}</div>', unsafe_allow_html=True)
 if True:
-    fig, ax = plt.subplots(figsize=(7, 7))
-    ax.set_xlim(-130, 130); ax.set_ylim(-135, 135); ax.set_aspect('equal'); ax.axis('off')
-    ax.set_title(f"{machine} | Gantry {gantry}° | Field {x1+x2} x {y1+y2} cm | SSD {ssd}cm | Coll {collimator}°", fontsize=11, weight='bold')
+        machine = "TrueBeam"
+        gantry = 0
+        collimator = 0
+        x1 = 10
+        x2 = 10
+        y1 = 10
+        y2 = 10
+        ssd = 100
+        source_on = True
+        fig, ax = plt.subplots(figsize=(7, 7))
+        ax.set_xlim(-130, 130); ax.set_ylim(-135, 135); ax.set_aspect('equal'); ax.axis('off')
+        ax.set_title(f"{machine} | Gantry {gantry}° | Field {x1+x2} x {y1+y2} cm | SSD {ssd}cm | Coll {collimator}°", fontsize=11, weight='bold')
 
     # 1. GANTRY
     if machine == "CT Sim":
