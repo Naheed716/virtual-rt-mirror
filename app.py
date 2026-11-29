@@ -154,7 +154,7 @@ if "PART 1" in part:
     cy_pos = -25 + couch_y
     ax.add_patch(plt.Rectangle((-70 + couch_x, cy_pos), 140, 14, color='#8B4513'))
     ax.text(couch_x, cy_pos+7, f"COUCH X:{couch_x} Y:{couch_y} Z:{couch_z} Ang:{couch_angle}°", ha='center', va='center', color='white', fontsize=7, weight='bold')
-    ax.add_patch(plt.Ellipse((couch_x, cy_pos+18), 70, 14, color='pink', edgecolor='black'))
+    ax.add_patch(plt.Circle((couch_x, cy_pos+18), 10, color='pink', ec='black'))
     ax.text(couch_x, cy_pos+18, "PATIENT", ha='center', va='center', fontsize=7, weight='bold')
 
     # 3. FIELD LIGHT - X1 X2 Y1 Y2
