@@ -106,7 +106,7 @@ if "PART 1" in part:
     with c3: prof_card("PRESCRIBED DOSE", f"{p['dose']} Gy / {p['fx']} Fractions", "#B45309")
     st.write("")
     st.markdown(f'<div style="background:#141414; border:1px solid #2A2A2A; border-left:4px solid #D4AF37; padding:12px 14px; border-radius:8px; font-size:13px; color:#DDDDDD;"><b style="color:white;">Clinical Note:</b> {p["note"]}</div>', unsafe_allow_html=True)
-if True:
+    if True:
         machine = "TrueBeam"
         gantry = 0
         collimator = 0
