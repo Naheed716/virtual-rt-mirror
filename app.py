@@ -412,44 +412,44 @@ if "PART 1" in part:
         else: st.error(f"LINAC {qa_freq} FAILED — Do NOT treat. Contact Physicist.")
         
     elif mirror == "D — Cobalt-60":
-           st.subheader("D — Cobalt-60 Unit")
-           source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
-           beam_on = source_on
-           draw_machine_diagram(machine, gantry, x1, x2, y1, y2, beam_on)
-           st.write("**Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV | SSD 80 cm**")
-           st.markdown("### Collimator Jaws")
-           cx1 = st.slider("X1 - Left Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx1_{key_prefix}")
-           cy1 = st.slider("Y1 - Upper Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy1_{key_prefix}")
-           cx2 = st.slider("X2 - Right Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx2_{key_prefix}")
-           cy2 = st.slider("Y2 - Lower Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy2_{key_prefix}")
-           c_field_x = cx1 + cx2
-           c_field_y = cy1 + cy2
-           c_shift_x = (cx2 - cx1) / 2
-           c_shift_y = (cy2 - cy1) / 2
-           c_sym = "Symmetric Field" if cx1 == cx2 and cy1 == cy2 else f"Asymmetric Field - Shift X: {c_shift_x} cm, Y: {c_shift_y} cm"
-           st.markdown(f"**Field Size: {c_field_x} x {c_field_y} cm | {c_sym}**")
-           years = st.slider("Source Age (Years)", 0.0, 10.0, 2.0, key=f"age_{key_prefix}")
-           init_rate = 2.0
-           decayed = init_rate * (0.5 ** (years / 5.27))
-           st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
-           beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key=f"beam_{key_prefix}")
-           dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key=f"dose_{key_prefix}")
-           fx = st.slider("Fractions", 10, 35, 30, key=f"fx_{key_prefix}")
-           st.markdown("---")
-           st.markdown("### Cobalt-60 QA - Quality Assurance")
-           st.caption("QA = Quality Assurance. Verification before the first patient. Source movement and timer must be correct.")
-           c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_qa_type")
-           cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed, 2), 0.05, key="cobalt_output")
-           cq2 = st.slider("Timer Error (sec) - Set Time vs Actual Time", 0.0, 5.0, 0.5, 0.1, key="cobalt_timer")
-           cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_light")
-           cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_laser")
-           cq5 = st.checkbox("Source Moves ON and OFF Smoothly?", value=True, key="cobalt_source_move")
-           cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_door")
-           cq7 = st.checkbox("Emergency Stop Working?", value=True, key="cobalt_emg")
-           cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_monitor")
-           cobalt_pass = (abs(cq1 - decayed) <= 2)
-           st.table({"QA Test": ["Output"]})
-           st.success("Cobalt-60 PASSED - Safe") if cobalt_pass else st.error("Cobalt-60 FAILED - Do NOT treat")
+        st.subheader("D — Cobalt-60 Unit")
+        source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
+        beam_on = source_on
+        draw_machine_diagram(machine, gantry, x1, x2, y1, y2, beam_on)
+        st.write("**Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV | SSD 80 cm**")
+        st.markdown("### Collimator Jaws")
+        cx1 = st.slider("X1 - Left Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx1_{key_prefix}")
+        cy1 = st.slider("Y1 - Upper Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy1_{key_prefix}")
+        cx2 = st.slider("X2 - Right Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx2_{key_prefix}")
+        cy2 = st.slider("Y2 - Lower Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy2_{key_prefix}")
+        c_field_x = cx1 + cx2
+        c_field_y = cy1 + cy2
+        c_shift_x = (cx2 - cx1) / 2
+        c_shift_y = (cy2 - cy1) / 2
+        c_sym = "Symmetric Field" if cx1 == cx2 and cy1 == cy2 else f"Asymmetric Field - Shift X: {c_shift_x} cm, Y: {c_shift_y} cm"
+        st.markdown(f"**Field Size: {c_field_x} x {c_field_y} cm | {c_sym}**")
+        years = st.slider("Source Age (Years)", 0.0, 10.0, 2.0, key=f"age_{key_prefix}")
+        init_rate = 2.0
+        decayed = init_rate * (0.5 ** (years / 5.27))
+        st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
+        beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key=f"beam_{key_prefix}")
+        dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key=f"dose_{key_prefix}")
+        fx = st.slider("Fractions", 10, 35, 30, key=f"fx_{key_prefix}")
+        st.markdown("---")
+        st.markdown("### Cobalt-60 QA - Quality Assurance")
+        st.caption("QA = Quality Assurance. Verification before the first patient. Source movement and timer must be correct.")
+        c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_qa_type")
+        cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed, 2), 0.05, key="cobalt_output")
+        cq2 = st.slider("Timer Error (sec) - Set Time vs Actual Time", 0.0, 5.0, 0.5, 0.1, key="cobalt_timer")
+        cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_light")
+        cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_laser")
+        cq5 = st.checkbox("Source Moves ON and OFF Smoothly?", value=True, key="cobalt_source_move")
+        cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_door")
+        cq7 = st.checkbox("Emergency Stop Working?", value=True, key="cobalt_emg")
+        cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_monitor")
+        cobalt_pass = (abs(cq1 - decayed) <= 2)
+        st.table({"QA Test": ["Output"]})
+        st.success("Cobalt-60 PASSED - Safe") if cobalt_pass else st.error("Cobalt-60 FAILED - Do NOT treat")
 if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
     st.write("The clinical workflow shown in Part 1 is explained here through fundamental optics.")
