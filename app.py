@@ -431,52 +431,30 @@ if "PART 1" in part:
              c_field_y = cy1 + cy2
              c_shift_x = (cx2 - cx1) / 2
              c_shift_y = (cy2 - cy1) / 2
-       if cx1 == cx2 and cy1 == cy2:
-          c_sym = "Symmetric Field"
-     else:
-          c_sym = f"Asymmetric Field - Shift X: {c_shift_x} cm, Y: {c_shift_y} cm"
-          st.markdown(f"**Field Size: {c_field_x} x {c_field_y} cm | {c_sym}**")
-          years = st.slider("Source Age (Years)", 0.0, 10.0, 2.0, key=f"age_{key_prefix}")
-          init_rate = 2.0
-          decayed = init_rate * (0.5 ** (years / 5.27))
-          st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
-          beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key=f"beam_{key_prefix}")
-          dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key=f"dose_{key_prefix}")
-          fx = st.slider("Fractions", 10, 35, 30, key=f"fx_{key_prefix}")
-          st.markdown("---")
-          st.markdown("### Cobalt-60 QA - Quality Assurance")
-          st.caption("QA = Quality Assurance. Verification of machine output and safety.")
-          c_qa_freq = st.selectbox("QA Type", ["Daily", "Monthly", "Annual"], key=f"cqa_{key_prefix}")
-          cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.0, 3.0, 1.8, key=f"cq1_{key_prefix}")
-          cq2 = st.slider("Timer Error (sec) - Set Time vs Actual", -2.0, 2.0, 0.0, key=f"cq2_{key_prefix}")
-        if source_on:
-            ax2.plot([0, 0], [3.5, 0], color="#DC2626", linewidth=4, alpha=0.85)
-            ax2.text(6, 6, "SOURCE ON", fontsize=10, color="#DC2626", fontweight="bold", bbox=dict(facecolor="white", edgecolor="#DC2626", boxstyle="round,pad=0.3"))
-        else:
-            ax2.plot([0, 0], [3.5, 0], color="#9CA3AF", linewidth=1, linestyle="--")
-            ax2.text(6, 6, "SOURCE OFF\n(In Shield)", fontsize=8, color="#6B7280", fontweight="bold", bbox=dict(facecolor="white", edgecolor="#9CA3AF", boxstyle="round,pad=0.3"))
-        ax2.add_patch(patches.Rectangle((-6, -1.5), 12, 2, facecolor="#E5E7EB", edgecolor="black"))
-        ax2.text(0, -0.5, "COUCH", ha="center", va="center", fontsize=7, color="black", fontweight="bold")
-        ax2.add_patch(patches.Ellipse((0, 0), 5, 2.5, facecolor=p["color"], alpha=0.9, edgecolor="black"))
-        st.markdown("---")
-        st.markdown("### Cobalt-60 QA — Quality Assurance")
-        st.caption("QA = Quality Assurance. Verification before the first patient. Source movement and timer must be correct.")
-        c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_qa_type")
-        cq1 = st.slider("Output — Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed, 2), 0.05, key="cobalt_output")
-        cq2 = st.slider("Timer Error (sec) — Set Time vs Actual Time", 0.0, 5.0, 0.5, 0.1, key="cobalt_timer")
-        cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_light")
-        cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_laser")
-        cq5 = st.checkbox("Source Moves ON and OFF Smoothly?", value=True, key="cobalt_source_move")
-        cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_door")
-        cq7 = st.checkbox("Emergency Stop Working?", value=True, key="cobalt_emg")
-        cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_monitor")
-        cobalt_pass = (abs(cq1 - decayed) <= 2)
-        st.table({"QA Test": ["Output"]})
-        if cobalt_pass:
-            st.success("Cobalt-60 PASSED - Safe")
-        else:
-            st.error("Cobalt-60 FAILED - Do NOT treat")
-
+             c_sym = "Symmetric Field" if cx1 == cx2 and cy1 == cy2 else f"Asymmetric Field - Shift X: {c_shift_x} cm, Y: {c_shift_y} cm"
+             st.markdown(f"**Field Size: {c_field_x} x {c_field_y} cm | {c_sym}**")
+             years = st.slider("Source Age (Years)", 0.0, 10.0, 2.0, key=f"age_{key_prefix}")
+             init_rate = 2.0
+             decayed = init_rate * (0.5 ** (years / 5.27))
+             st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
+             beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key=f"beam_{key_prefix}")
+             dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key=f"dose_{key_prefix}")
+             fx = st.slider("Fractions", 10, 35, 30, key=f"fx_{key_prefix}")
+             st.markdown("---")
+             st.markdown("### Cobalt-60 QA - Quality Assurance")
+             st.caption("QA = Quality Assurance. Verification before the first patient. Source movement and timer must be correct.")
+             c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_qa_type")
+             cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed, 2), 0.05, key="cobalt_output")
+             cq2 = st.slider("Timer Error (sec) - Set Time vs Actual Time", 0.0, 5.0, 0.5, 0.1, key="cobalt_timer")
+             cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_light")
+             cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_laser")
+             cq5 = st.checkbox("Source Moves ON and OFF Smoothly?", value=True, key="cobalt_source_move")
+             cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_door")
+             cq7 = st.checkbox("Emergency Stop Working?", value=True, key="cobalt_emg")
+             cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_monitor")
+             cobalt_pass = (abs(cq1 - decayed) <= 2)
+             st.table({"QA Test": ["Output"]})
+             st.success("Cobalt-60 PASSED - Safe") if cobalt_pass else st.error("Cobalt-60 FAILED - Do NOT treat")
 if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
     st.write("The clinical workflow shown in Part 1 is explained here through fundamental optics.")
@@ -508,7 +486,6 @@ if "PART 2" in part:
         ax2.annotate("", xy=(3, 1), xytext=(1.5, 1), arrowprops=dict(arrowstyle="->", color="#D4AF37", lw=2))
         ax2.set_xlim(-5, 5); ax2.set_ylim(-0.5, 2.5); ax2.axis("off"); ax2.set_title("CT Sim — Ray Diagram", fontweight="bold", color="white")
         st.pyplot(fig2)
-
     elif optics_mirror == "TPS":
         st.markdown("### 2. TPS — Ray Tracing + Young's Interference")
         st.write("**Definition:** Ray Tracing is drawing each beam as a ray. Interference is two rays meeting and adding up or cancelling.")
@@ -526,7 +503,7 @@ if "PART 2" in part:
         ax.set_xlabel("Position (Like Young's Screen)"); ax.set_ylabel("Intensity / Dose"); ax.set_title("Young's Fringes = Dose Wash", fontweight="bold", color="white"); ax.grid(True, alpha=0.25, color="#333333")
         st.pyplot(fig)
         fig2, ax2 = plt.subplots(figsize=(5, 3))
-        fig2.patch.set_facecolor('#141414'); ax2.set_facecolor('#0A0A0A'); ax2.title.set_color('white')
+            fig2.patch.set_facecolor('#141414'); ax2.set_facecolor('#0A0A0A'); ax2.title.set_color('white')
         ax2.add_patch(patches.Circle((0, 0), 1.0, facecolor="#DC2626", alpha=0.9)); ax2.text(0, 0, "TUMOR", ha="center", va="center", fontsize=7, color="white", fontweight="bold")
         for ang in [30, 90, 150, 210, 270, 330]:
             a = math.radians(ang); ax2.plot([0, math.cos(a)*3], [0, math.sin(a)*3], color="#D4AF37", linewidth=2, alpha=0.85)
