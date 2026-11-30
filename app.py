@@ -1,29 +1,33 @@
 import streamlit as st
 import math
-import pydicom
-import requests
+import io
 import urllib.parse
-import matplotlib.patches as patches
+import requests
+import pydicom
 import numpy as np
 import matplotlib.pyplot as plt
-import io
+import matplotlib.patches as patches
 
-st.set_page_config(page_title="Virtual RT Mirror | Radiotherapy Simulation",page_icon="iconpng.jpg",layout="centered")
-# ===== SIDEBAR NAVIGATION - NEW =====
+st.set_page_config(
+    page_title="Virtual RT Mirror | Radiotherapy Simulation",
+    page_icon="🩻",
+    layout="centered"
+)
+# ===== SIDEBAR =====
 page = st.sidebar.radio(
     "Go To Module",
-    [" RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"]
+    ["RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"]
 )
 st.sidebar.markdown("---")
 st.sidebar.info("Virtual RT Mirror")
+
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
-    st.caption("Ask anything about RT✨")
-
-    import urllib.parse
+    st.caption("Ask anything about RT ✨")
 
     if "messages" not in st.session_state:
         st.session_state.messages = []
+
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
@@ -35,16 +39,15 @@ if page == "👩🏻‍⚕️ AI Tutor":
         with st.chat_message("assistant"):
             with st.spinner("Thinking..."):
                 try:
-                    # Pollinations - Free, No Key Needed
                     full_prompt = f"You are an Advanced Radiotherapy Physics professor. Answer formally in 150 words with Definition, Clinical Significance and Example. Question: {prompt}"
                     encoded = urllib.parse.quote(full_prompt)
-                    url = f"https://text.pollinations.ai/{encoded}"
-                    r = requests.get(url, timeout=60)
-                    ans = r.text
+                    r = requests.get(f"https://text.pollinations.ai/{encoded}", timeout=30)
+                    ans = r.text.strip() or "No answer received, try again."
                     st.markdown(ans)
                     st.session_state.messages.append({"role": "assistant", "content": ans})
                 except Exception as e:
                     st.error(f"Error: {e} - Try again")
+    st.stop()  # Tutor khula ho to neeche wala Main App na chale, isse p wala NameError bhi khatam
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
@@ -80,18 +83,18 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 st.write("")
-
 PATIENTS = {
+    "BRAIN": {"site": "Brain", "oar": "Brainstem / Optic", "limit": 54, "mask": True, "dose": 60, "fx": 30, "w": 8, "h": 8.5, "gtv": (0.5, 0.5), "oar_pos": (0, -1.5), "oar2": (1.5, 1.5), "color": "#FFFFFF", "note": "Mask is required.", "devices": ["Thermoplastic Mask", "Head Rest E"]},
+    "HEAD & NECK": {"site": "Head & Neck", "oar": "Cord / Parotid", "limit": 45, "mask": True, "dose": 70, "fx": 35, "w": 7, "h": 9, "gtv": (0.5, 1.0), "oar_pos": (0, -2.0), "oar2": (2.0, 1.0), "color": "#7C3AED", "note": "Head + Neck combined. Mask is required. Shoulder Puller is used.", "devices": ["Thermoplastic Mask", "Head Rest E", "Head Rest B", "Shoulder Puller"]},
+    "CSI": {"site": "Cranio-Spinal (CSI)", "oar": "Heart / Lung / Kidney", "limit": 20, "mask": True, "dose": 36, "fx": 20, "w": 7, "h": 14, "gtv": (0, 4.0), "oar_pos": (2.0, -1.0), "oar2": (-2.0, -1.0), "color": "#BE123C", "note": "Brain + Full Spine. 3 Fields Join. Junction - Overlap / Gap risk. Mostly in children - Medulloblastoma.", "devices": ["Thermoplastic Mask", "Knee and Foot Lock", "Head Rest B"]},
     "BREAST-LEFT": {"site": "Breast - Left", "oar": "Heart / Lung", "limit": 20, "mask": False, "dose": 50, "fx": 25, "w": 11, "h": 8, "gtv": (2.5, 0.5), "oar_pos": (-1.0, -1.0), "oar2": (0.5, -1.8), "color": "#D4AF37", "note": "Left Breast = Image Right. Heart is close, therefore OAR is Heart.", "devices": ["Breast Board", "Knee and Foot Lock"]},
     "BREAST-RIGHT": {"site": "Breast - Right", "oar": "Lung / Liver", "limit": 20, "mask": False, "dose": 50, "fx": 25, "w": 11, "h": 8, "gtv": (-2.5, 0.5), "oar_pos": (1.0, -1.0), "oar2": (0.5, -1.8), "color": "#888888", "note": "Right Breast = Image Left. Heart is away, therefore OAR is Lung.", "devices": ["Breast Board", "Knee and Foot Lock"]},
     "ESOPHAGUS": {"site": "Esophagus", "oar": "Lung / Heart / Cord", "limit": 45, "mask": False, "dose": 50, "fx": 25, "w": 9, "h": 9, "gtv": (0, 0.5), "oar_pos": (2.2, 0.5), "oar2": (-2.2, 0.5), "color": "#B45309", "note": "Esophagus in center. Lung on both sides, Cord posterior, Heart anterior.", "devices": ["Knee and Foot Lock", "Head Rest B"]},
-    "HEAD & NECK": {"site": "Head & Neck", "oar": "Cord / Parotid", "limit": 45, "mask": True, "dose": 70, "fx": 35, "w": 7, "h": 9, "gtv": (0.5, 1.0), "oar_pos": (0, -2.0), "oar2": (2.0, 1.0), "color": "#7C3AED", "note": "Head + Neck combined. Mask is required. Shoulder Puller is used.", "devices": ["Thermoplastic Mask", "Head Rest E", "Head Rest B", "Shoulder Puller"]},
-    "BRAIN": {"site": "Brain", "oar": "Brainstem / Optic", "limit": 54, "mask": True, "dose": 60, "fx": 30, "w": 8, "h": 8.5, "gtv": (0.5, 0.5), "oar_pos": (0, -1.5), "oar2": (1.5, 1.5), "color": "#FFFFFF", "note": "Mask is required.", "devices": ["Thermoplastic Mask", "Head Rest E"]},
     "PELVIS": {"site": "Pelvis", "oar": "Bladder / Rectum", "limit": 65, "mask": False, "dose": 50, "fx": 25, "w": 11, "h": 9.5, "gtv": (0, 0.5), "oar_pos": (0, -2.2), "oar2": (0, 2.2), "color": "#D4AF37", "note": "Bladder full, Rectum empty.", "devices": ["Knee and Foot Lock", "Head Rest B"]},
     "ABDOMEN": {"site": "Abdomen", "oar": "Liver / Kidney / Bowel", "limit": 30, "mask": False, "dose": 45, "fx": 25, "w": 11, "h": 9, "gtv": (0, 0.5), "oar_pos": (2.5, 0.5), "oar2": (-2.5, -1.0), "color": "#92400E", "note": "Abdomen in center. Liver right, Kidney both sides, Bowel anterior.", "devices": ["Knee and Foot Lock", "Head Rest B"]},
-    "CSI": {"site": "Cranio-Spinal (CSI)", "oar": "Heart / Lung / Kidney", "limit": 20, "mask": True, "dose": 36, "fx": 20, "w": 7, "h": 14, "gtv": (0, 4.0), "oar_pos": (2.0, -1.0), "oar2": (-2.0, -1.0), "color": "#BE123C", "note": "Brain + Full Spine. 3 Fields Join. Junction - Overlap / Gap risk. Mostly in children - Medulloblastoma.", "devices": ["Thermoplastic Mask", "Knee and Foot Lock", "Head Rest B"]},
 }
-
+p = PATIENTS["BRAIN"]
+patient = "BRAIN"
 def prof_card(label, value, accent="#D4AF37"):
     st.markdown(f'<div style="background:#141414; padding:16px 12px; border-radius:12px; border:1px solid #2A2A2A; border-top:3px solid {accent}; text-align:center;"><div style="font-size:11px; letter-spacing:1.2px; color:#999999; font-weight:700;">{label}</div><div style="font-size:15px; color:#FFFFFF; font-weight:700; margin-top:6px; line-height:1.3;">{value}</div></div>', unsafe_allow_html=True)
 part = st.radio("Select Section", ["PART 1 — Virtual RT Mirror", "PART 2 — Optics Behind It"], horizontal=True)
@@ -119,7 +122,7 @@ if "PART 1" in part:
     st.markdown(f'<div style="background:#141414; padding:14px 16px; border-radius:10px; border:1px solid #2A2A2A; border-left:4px solid #D4AF37; font-size:13.5px; line-height:1.6; color:#EEEEEE;"><b style="color:white;">{device}:</b> {ALL_DEVICES[device]}</div>', unsafe_allow_html=True)
     st.write(f"**Commonly used for this patient:** {', '.join(p['devices'])}")
 
-    position = st.selectbox("Position", ["Supine — Patient lying straight, face up", "Prone — Patient lying face down"], index=0)
+    position = st.selectbox("Position", ["Supine", "Prone"], index=0)
     if "Supine" in position: st.caption("Supine — Patient lying straight, face up. Most commonly used.")
     else: st.caption("Prone — Patient lying face down. Used in Breast to spare Heart, in CSI to keep Spine straight.")
     mask = st.checkbox(f"Mask / Immobilization {'(Required)' if p['mask'] else '(Not Used)'}", value=p["mask"])
