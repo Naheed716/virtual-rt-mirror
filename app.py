@@ -427,10 +427,10 @@ if "PART 1" in part:
         with cj2:
              cx2 = st.slider("X2 - Right Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx2_{key_prefix}")
              cy2 = st.slider("Y2 - Lower Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy2_{key_prefix}")
-          c_field_x = cx1 + cx2
-          c_field_y = cy1 + cy2
-          c_shift_x = (cx2 - cx1) / 2
-          c_shift_y = (cy2 - cy1) / 2
+             c_field_x = cx1 + cx2
+             c_field_y = cy1 + cy2
+             c_shift_x = (cx2 - cx1) / 2
+             c_shift_y = (cy2 - cy1) / 2
        if cx1 == cx2 and cy1 == cy2:
           c_sym = "Symmetric Field"
      else:
