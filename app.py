@@ -413,7 +413,7 @@ if "PART 1" in part:
         
     elif mirror == "D — Cobalt-60":
         st.subheader("D — Cobalt-60 Unit")
-        if machine == "Cobalt-60":
+        if mirror == "Cobalt-60":
            source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
         beam_on = beam_on or source_on
         draw_machine_diagram(machine, gantry, x1, x2, y1, y2, couch_x, couch_y, couch_z, couch_angle, collimator, ssd, laser_on, field_light, beam_on, source_on)
