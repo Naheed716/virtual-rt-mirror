@@ -414,50 +414,41 @@ if "PART 1" in part:
     elif mirror == "D — Cobalt-60":
         st.subheader("D — Cobalt-60 Unit")
         if mirror == "Cobalt-60":
+           st.subheader("D - Cobalt-60 Unit")
            source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
-        beam_on = source_on
-        draw_machine_diagram(machine, gantry, x1, x2, y1, y2, couch_x, couch_y, couch_z, couch_angle, collimator, ssd, laser_on, field_light, beam_on, source_on)
-        st.write("**Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV | SSD 80 cm**")
-        st.markdown("### ✦ Collimator Jaws — Field Setting (No MLC in Cobalt)")
-        cj1, cj2 = st.columns(2)
-        with cj1:
-            cx1 = st.slider("X1 — Left Jaw (cm)", 0, 10, 5, 1, key="c_x1")
-            cy1 = st.slider("Y1 — Upper Jaw (cm)", 0, 10, 5, 1, key="c_y1")
+           beam_on = source_on
+           draw_machine_diagram(machine, gantry, x1, x2, y1, y2, beam_on)
+           st.write("**Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV | SSD 80 cm**")
+           st.markdown("### Collimator Jaws")
+           cj1, cj2 = st.columns(2)
+         with cj1:
+             cx1 = st.slider("X1 - Left Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx1_{key_prefix}")
+             cy1 = st.slider("Y1 - Upper Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy1_{key_prefix}")
         with cj2:
-            cx2 = st.slider("X2 — Right Jaw (cm)", 0, 10, 5, 1, key="c_x2")
-            cy2 = st.slider("Y2 — Lower Jaw (cm)", 0, 10, 5, 1, key="c_y2")
-        c_field_x = cx1 + cx2; c_field_y = cy1 + cy2
-        c_shift_x = (cx2 - cx1) / 2; c_shift_y = (cy2 - cy1) / 2
-        if cx1 == cx2 and cy1 == cy2: c_sym = "Symmetric Field"
-        else: c_sym = f"Asymmetric Field — Shift {c_shift_x:.1f}, {c_shift_y:.1f} cm"
-        st.markdown(f'<div style="background:white; padding:12px 14px; border-radius:8px; border:1px solid #CCCCCC; font-size:13px; color:black;"><b style="color:black;">Field Size: {c_field_x} x {c_field_y} cm</b> &nbsp;|&nbsp; X1 {cx1} + X2 {cx2} = {c_field_x} &nbsp;|&nbsp; Y1 {cy1} + Y2 {cy2} = {c_field_y} &nbsp;|&nbsp; {c_sym}</div>', unsafe_allow_html=True)
-        years = st.slider("Source Age (Years)", 0, 10, 2, 1)
-        init_rate = 2.0; decayed = init_rate * (0.5 ** (years / 5.27))
-        st.info(f"Calibration: {init_rate} Gy/min → After {years} years: **{decayed:.2f} Gy/min** (Decay)")
-        beams = st.selectbox("Beam Arrangement", ["2 Beams — Lat + Lat", "1 Beam — Direct", "3 Beams"])
-        dose_c = st.slider("Total Dose (Gy)", 30, 70, 60, 5)
-        fx = st.slider("Fractions", 10, 35, 30, 1)
-        per_fx = round(dose_c/fx, 2)
-        rate = st.slider("Current Dose Rate (Gy/min)", 0.5, 2.0, round(decayed, 2), 0.05)
-        t = round(per_fx/rate, 2)
-        st.success(f"✧ Manual Calculation: {per_fx} Gy / {rate} Gy/min = **{t} min per Fraction** | Field {c_field_x} x {c_field_y} cm")
-        s1, s2 = st.columns(2)
-        with s1: source_on = st.button("🔴 SOURCE ON", use_container_width=True)
-        with s2: source_off = st.button("⏸️ SOURCE OFF", use_container_width=True)
-        fig2, ax2 = plt.subplots(figsize=(6, 6))
-        fig2.patch.set_facecolor('white'); ax2.set_facecolor('white'); ax2.title.set_color('black')
-        ax2.add_patch(patches.Rectangle((-13, -13), 26, 26, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
-        ax2.text(-12, 12, "COBALT ROOM — SHIELDED WALLS", fontsize=8, color="#6B7280", fontweight="bold")
-        ax2.add_patch(patches.FancyBboxPatch((-3, 5), 6, 5, boxstyle="round,pad=0.3", facecolor="white", edgecolor="black", linewidth=1.5))
-        ax2.text(0, 9, "SOURCE HEAD", ha="center", va="center", fontsize=8, color="black", fontweight="bold")
-        ax2.text(0, 8, "(Lead Shield)", ha="center", va="center", fontsize=6, color="#B45309")
-        col_src = "#DC2626" if source_on else "#9CA3AF"
-        ax2.add_patch(patches.Circle((0, 6.5), 0.9, facecolor=col_src, edgecolor="black", linewidth=1.2))
-        ax2.text(0, 6.5, "Co-60", ha="center", va="center", fontsize=7, color="white", fontweight="bold")
-        c_jaw_w = max(c_field_x / 2.5, 0.8)
-        ax2.add_patch(patches.Rectangle((-c_jaw_w/2, 3.5), c_jaw_w, 1.5, facecolor="#D4AF37", edgecolor="black"))
-        ax2.text(0, 4.2, f"COLLIMATOR {c_field_x}x{c_field_y}", ha="center", va="center", fontsize=6, fontweight="bold", color="black")
-        ax2.text(5.5, 4.2, f"X1 {cx1} | X2 {cx2}\nY1 {cy1} | Y2 {cy2}", fontsize=7, color="black", bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.3"))
+             cx2 = st.slider("X2 - Right Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx2_{key_prefix}")
+             cy2 = st.slider("Y2 - Lower Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy2_{key_prefix}")
+          c_field_x = cx1 + cx2
+          c_field_y = cy1 + cy2
+          c_shift_x = (cx2 - cx1) / 2
+          c_shift_y = (cy2 - cy1) / 2
+       if cx1 == cx2 and cy1 == cy2:
+          c_sym = "Symmetric Field"
+     else:
+          c_sym = f"Asymmetric Field - Shift X: {c_shift_x} cm, Y: {c_shift_y} cm"
+          st.markdown(f"**Field Size: {c_field_x} x {c_field_y} cm | {c_sym}**")
+          years = st.slider("Source Age (Years)", 0.0, 10.0, 2.0, key=f"age_{key_prefix}")
+          init_rate = 2.0
+          decayed = init_rate * (0.5 ** (years / 5.27))
+          st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
+          beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key=f"beam_{key_prefix}")
+          dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key=f"dose_{key_prefix}")
+          fx = st.slider("Fractions", 10, 35, 30, key=f"fx_{key_prefix}")
+          st.markdown("---")
+          st.markdown("### Cobalt-60 QA - Quality Assurance")
+          st.caption("QA = Quality Assurance. Verification of machine output and safety.")
+          c_qa_freq = st.selectbox("QA Type", ["Daily", "Monthly", "Annual"], key=f"cqa_{key_prefix}")
+          cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.0, 3.0, 1.8, key=f"cq1_{key_prefix}")
+          cq2 = st.slider("Timer Error (sec) - Set Time vs Actual", -2.0, 2.0, 0.0, key=f"cq2_{key_prefix}")
         if source_on:
             ax2.plot([0, 0], [3.5, 0], color="#DC2626", linewidth=4, alpha=0.85)
             ax2.text(6, 6, "SOURCE ON", fontsize=10, color="#DC2626", fontweight="bold", bbox=dict(facecolor="white", edgecolor="#DC2626", boxstyle="round,pad=0.3"))
