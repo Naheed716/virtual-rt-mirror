@@ -366,7 +366,7 @@ if "PART 1" in part:
     elif mirror == "C — LINAC":
         st.subheader(" C — Linear Accelerator (LINAC)")
         if mirror == "C — LINAC":
-        gantry = st.slider("Gantry Angle", 0, 360, 90, 5)
+           gantry = st.slider("Gantry Angle", 0, 360, 90, 5)
         st.markdown("### ✦ Collimator Jaws — Field Setting")
         st.caption("X1 = Left Jaw | X2 = Right Jaw | Y1 = Upper Jaw | Y2 = Lower Jaw | Field X = X1 + X2 | Field Y = Y1 + Y2")
         j1, j2 = st.columns(2)
@@ -414,7 +414,7 @@ if "PART 1" in part:
         st.table({"QA Test": ["Output", "Flatness", "Symmetry", "Laser Alignment", "Light Field Match", "Door Interlock", "Emergency Stop", "Gantry / Couch"], "Result": [f"{q1} cGy", f"{q2}%", f"{q3}%", f"{q4} mm", f"{q5} mm", "OK" if q6 else "FAIL", "OK" if q7 else "FAIL", "OK" if q8 else "FAIL"], "Tolerance": ["98–102 cGy", "< 3%", "< 2%", "< 1 mm", "< 2 mm", "Must be OK", "Must be OK", "Must be OK"], "Status": ["PASS" if 98 <= q1 <= 102 else "FAIL", "PASS" if q2 <= 3 else "FAIL", "PASS" if q3 <= 2 else "FAIL", "PASS" if q4 <= 1 else "FAIL", "PASS" if q5 <= 2 else "FAIL", "PASS" if q6 else "FAIL", "PASS" if q7 else "FAIL", "PASS" if q8 else "FAIL"]})
         if linac_pass: st.success(f"LINAC {qa_freq} PASSED — Machine is safe for treatment.")
         else: st.error(f"LINAC {qa_freq} FAILED — Do NOT treat. Contact Physicist.")
-
+        
     elif mirror == "D — Cobalt-60":
         st.subheader("D — Cobalt-60 Unit")
         st.write("**Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV | SSD 80 cm**")
