@@ -106,10 +106,6 @@ if "PART 1" in part:
     with c3: prof_card("PRESCRIBED DOSE", f"{p['dose']} Gy / {p['fx']} Fractions", "#B45309")
     st.write("")
     st.markdown(f'<div style="background:#141414; border:1px solid #2A2A2A; border-left:4px solid #D4AF37; padding:12px 14px; border-radius:8px; font-size:13px; color:#DDDDDD;"><b style="color:white;">Clinical Note:</b> {p["note"]}</div>', unsafe_allow_html=True) 
-    if machine == "Cobalt-60":
-        source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
-        beam_on = beam_on or source_on
-    draw_machine_diagram(machine, gantry, x1, x2, y1, y2, couch_x, couch_y, couch_z, couch_angle, collimator, ssd, laser_on, field_light, beam_on, source_on) 
     st.markdown("### Immobilization Devices")
     st.caption("Immobilization — Keeping the patient in the exact same position every day, so radiation is delivered to the same target daily.")
     ALL_DEVICES = {
@@ -417,6 +413,10 @@ if "PART 1" in part:
         
     elif mirror == "D — Cobalt-60":
         st.subheader("D — Cobalt-60 Unit")
+        if machine == "Cobalt-60":
+        source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
+        beam_on = beam_on or source_on
+    draw_machine_diagram(machine, gantry, x1, x2, y1, y2, couch_x, couch_y, couch_z, couch_angle, collimator, ssd, laser_on, field_light, beam_on, source_on)
         st.write("**Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV | SSD 80 cm**")
         st.markdown("### ✦ Collimator Jaws — Field Setting (No MLC in Cobalt)")
         cj1, cj2 = st.columns(2)
