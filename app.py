@@ -421,7 +421,7 @@ if "PART 1" in part:
            st.write("**Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV | SSD 80 cm**")
            st.markdown("### Collimator Jaws")
            cj1, cj2 = st.columns(2)
-         with cj1:
+        with cj1:
              cx1 = st.slider("X1 - Left Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx1_{key_prefix}")
              cy1 = st.slider("Y1 - Upper Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy1_{key_prefix}")
         with cj2:
