@@ -413,7 +413,7 @@ if "PART 1" in part:
         
     elif mirror == "D — Cobalt-60":
         st.subheader("D — Cobalt-60 Unit")
-        if mirror == "Cobalt-60":
+        if mirror == "D — Cobalt-60":
            st.subheader("D - Cobalt-60 Unit")
            source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
            beam_on = source_on
