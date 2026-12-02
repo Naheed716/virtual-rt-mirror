@@ -859,7 +859,7 @@ if mirror == "D — Cobalt-60":
     else:
         st.error(f"Theratronics {c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
         
-       if "PART 2" in part:
+if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
     st.caption("This Part is Pure Optics. Each module starts with an Optics Lab experiment, then shows its medical use. No medical background is needed to understand it.")
     optics_mirror = st.radio("Select Optics Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
