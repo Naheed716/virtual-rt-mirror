@@ -98,6 +98,9 @@ patient = "BRAIN"
 def prof_card(label, value, accent="#D4AF37"):
     st.markdown(f'<div style="background:#141414; padding:16px 12px; border-radius:12px; border:1px solid #2A2A2A; border-top:3px solid {accent}; text-align:center;"><div style="font-size:11px; letter-spacing:1.2px; color:#999999; font-weight:700;">{label}</div><div style="font-size:15px; color:#FFFFFF; font-weight:700; margin-top:6px; line-height:1.3;">{value}</div></div>', unsafe_allow_html=True)
 part = st.radio("Select Section", ["PART 1 — Virtual RT Mirror", "PART 2 — Optics Behind It"], horizontal=True)
+mirror = "A — CT Sim"
+ct_mode = "Simulated CT"
+tps_mode = "Simulated TPS"
 
 if "PART 1" in part:
     patient = st.selectbox("Select Patient / Site", list(PATIENTS.keys()))
@@ -275,7 +278,7 @@ def plot_dvh(patient, p, dose, oar_dose, beam_type):
 # ======================================================
 # MAIN B-TPS BLOCK
 # ======================================================
-if mirror == "B — TPS":
+if "PART 1" in part and mirror == "B — TPS":
     st.subheader("B — Treatment Planning System (TPS)")
     st.caption("In TPS: Doctor's contour + Physicist's plan + Dose check — all in one place.")
     tps_mode = st.radio("TPS Type", ["Simulated TPS", "Real TPS - Marking (RTSTRUCT)"], horizontal=True)
@@ -413,7 +416,7 @@ def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
 # ======================================================
 # MAIN C-LINAC BLOCK
 # ======================================================
-if mirror == "C — LINAC":
+if "PART 1" in part and mirror == "C — LINAC":
     st.subheader("C — Linear Accelerator (LINAC)")
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
     linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True)
@@ -567,8 +570,7 @@ def plot_varian_linac(gantry, field_x, field_y, shift_x, shift_y, beam_on, cbct,
 
 def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
     return (98 <= q1 <= 102) and (q2 <= 3) and (q3 <= 2) and (q4 <= 1) and (q5 <= 2) and q6 and q7 and q8
-
-if mirror == "C — LINAC":
+if "PART 1" in part and mirror == "C — LINAC":
     st.subheader("C — Linear Accelerator (LINAC)")
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
     linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True)
@@ -688,7 +690,7 @@ def cobalt_decayed_rate(years, init_rate=2.0, half_life=5.27):
     return init_rate * (0.5 ** (years / half_life))
 
 def plot_theratronics_unit(source_on, field_x, field_y, gantry=0, couch_x=0, couch_y=0):
-    """Theratronics Theratron - C-Arm style, Realistic diagram."""
+    """diagram."""
     fig, ax = plt.subplots(figsize=(7, 6.5))
     fig.patch.set_facecolor('white'); ax.set_facecolor('white')
     ax.add_patch(patches.Rectangle((-15, -15), 30, 30, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
@@ -759,7 +761,7 @@ def plot_theratronics_unit(source_on, field_x, field_y, gantry=0, couch_x=0, cou
     ax.axis("off")
     return fig
 
-if mirror == "D — Cobalt-60":
+if "PART 1" in part and mirror == "D — Cobalt-60":
     st.subheader("D — Cobalt-60 Unit — Theratronics Theratron")
     st.caption("Theratronics Theratron — Made by Theratronics International Ltd., Canada. Most common Cobalt unit in Pakistan.")
     cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Real Cobalt-60 - Theratronics Theratron"], horizontal=True)
@@ -824,19 +826,19 @@ if mirror == "D — Cobalt-60":
     st.write(f"Dose per fraction: {dose_per_fx:.2f} Gy | **Timer Setting: {time_per_fx:.1f} min** at {decayed:.2f} Gy/min")
     st.caption("**Theratron Timer:** Theratron me dose time se di jati hai. Timer galat hua to dose galat hogi. Isliye Timer QA sab se important hai.")
 
-    if cobalt_mode == "Real Cobalt-60 - Theratronics Theratron":
+    if cobalt_mode == "Real Cobalt-60":
         beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key="cobalt_beam")
         st.caption(f"**{beams}:** Palliative me single field, pelvis/chest me parallel opposed, 4-field box me dose distribution behtar.")
         st.caption("**Point:** Theratron me MLC nahi hota, sirf jaws + Cerrobend blocks se field banta hai. Isliye IMRT / VMAT nahi ho sakta.")
         st.caption("**Point:** Theratron ka Penumbra LINAC se zyada hota hai kyunki source ka size ~2 cm hota hai. Penumbra Trimmer isko kam karta hai.")
 
     st.pyplot(plot_theratronics_unit(source_on, c_field_x, c_field_y, cobalt_gantry, ccx, ccy))
-    st.caption("**How Theratron works:** Source drawer bahar aata hai -> Gamma rays (1.17 + 1.33 MeV) -> Collimator Jaws -> Patient. Drawer andar gaya to radiation band, lekin source khatam nahi hota, sirf shield me chhup jata hai.")
-    st.caption("**Point:** LINAC me Power OFF = Radiation OFF. Theratron me Source hamesha ON rehta hai, sirf drawer ke andar chhup jata hai. Isliye room me hamesha radiation monitor hota hai.")
+    st.caption("**How CO-60 works:** Source drawer bahar aata hai -> Gamma rays (1.17 + 1.33 MeV) -> Collimator Jaws -> Patient. Drawer andar gaya to radiation band, lekin source khatam nahi hota, sirf shield me chhup jata hai.")
+    st.caption("**Point:** LINAC me Power OFF = Radiation OFF. Co 60 me Source hamesha ON rehta hai, sirf drawer ke andar chhup jata hai. Isliye room me hamesha radiation monitor hota hai.")
 
     # QA - Theratronics specific
     st.markdown("---")
-    st.markdown("### Theratronics Theratron QA - Quality Assurance")
+    st.markdown("### Co-60 QA - Quality Assurance")
     c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_qa_type")
     cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed, 2), 0.05, key="cobalt_output")
     cq2 = st.slider("Timer Error (sec) - Set Time vs Actual Time", 0.0, 5.0, 0.5, 0.1, key="cobalt_timer")
@@ -860,7 +862,7 @@ if mirror == "D — Cobalt-60":
         
 if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
-    st.caption("This Part is Pure Optics. Each module starts with an Optics Lab experiment, then shows its medical use. No medical background is needed to understand it.")
+    st.caption("This Part is Pure Optics. Each module starts with an Optics Lab experiment, then shows its medical use.")
     optics_mirror = st.radio("Select Optics Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
 
     def white_fig(w=6, h=3.2):
