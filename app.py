@@ -211,155 +211,184 @@ if "PART 1" in part:
             st.pyplot(fig)
             st.markdown(f"**GTV** — Gross Tumor Volume &nbsp;|&nbsp; **PTV Ring** — Planning Target Volume &nbsp;|&nbsp; **OAR** — {p['oar']}")
             st.table({"Scan": ["Plain", "Contrast", "Post-Contrast"], "Visibility": ["Anatomy Only", "Tumor Bright + Vessels", "Washout + OAR Clear"], "GTV Contour": ["Difficult", "Best — Contoured Here", "For Confirmation"]})
-       
-    if mirror == "B — TPS":
-        st.subheader(" B — Treatment Planning System (TPS)")
-        tps_mode = st.radio("TPS Type", ["Simulated TPS", "Real TPS - Marking (RTSTRUCT)"], horizontal=True)
-        if tps_mode == "Real TPS - Marking (RTSTRUCT)":
-            st.info("Pehle CT upload karo, phir RTSTRUCT wali file (RS...dcm)")
-            ct_files = st.file_uploader("1. CT DICOM Upload Karo", type=["dcm"], accept_multiple_files=True, key="tps_ct")
-            rs_file = st.file_uploader("2. RTSTRUCT File Upload Karo (Sirf 1 file)", type=["dcm"], key="tps_rs")
+       # ======================================================
+# B — TPS
+# ======================================================
 
-            if ct_files and rs_file:
-                roi_names = {}
-                # CT load karo - BytesIO wala fix
-                ct_datasets = []
-                for f in ct_files:
-                    try:
-                        f.seek(0)
-                        ds = pydicom.dcmread(io.BytesIO(f.read()))
-                        ct_datasets.append(ds)
-                    except Exception as e:
-                        st.warning(f"Ek CT file skip hui: {e}")
+# ---------- Helper 1: DICOM Loader ----------
+def load_ct_series(uploaded_files):
+    """Loads CT series and sorts by SliceLocation."""
+    datasets = []
+    for f in uploaded_files:
+        try:
+            f.seek(0)
+            ds = pydicom.dcmread(io.BytesIO(f.read()))
+            datasets.append(ds)
+        except Exception as e:
+            st.warning(f"One CT file skipped: {e}")
 
-                # Safe sort - SliceLocation na bhi ho to error nahi
-                def get_slice_loc(ds):
-                    try:
-                        if hasattr(ds, 'SliceLocation'):
-                            return float(ds.SliceLocation)
-                        if hasattr(ds, 'ImagePositionPatient'):
-                            return float(ds.ImagePositionPatient[2])
-                        return float(ds.get('InstanceNumber', 0))
-                    except:
-                        return 0
+    def _slice_loc(ds):
+        try:
+            if hasattr(ds, 'SliceLocation'):
+                return float(ds.SliceLocation)
+            if hasattr(ds, 'ImagePositionPatient'):
+                return float(ds.ImagePositionPatient[2])
+            return float(ds.get('InstanceNumber', 0))
+        except:
+            return 0.0
+    return sorted(datasets, key=_slice_loc)
 
-                ct_datasets = sorted(ct_datasets, key=get_slice_loc)
+def apply_window(ds, center=-10, width=400):
+    """Converts HU values to 0-255 image using windowing."""
+    img = ds.pixel_array.astype(float)
+    if 'RescaleSlope' in ds:
+        img = img * float(ds.RescaleSlope) + float(ds.get('RescaleIntercept', 0))
+    low, high = center - width/2, center + width/2
+    img = np.clip(img, low, high)
+    return ((img - low) / (high - low) * 255).astype(np.uint8)
 
-                # RTSTRUCT load karo - Isme bhi wahi BytesIO wala fix
+def get_roi_color(roi_name, color_map):
+    """Finds color by ROI name, defaults to red."""
+    for key, color in color_map.items():
+        if key.lower() in roi_name.lower():
+            return color
+    return "red"
+
+# ---------- Helper 2: DVH Curve ----------
+def plot_dvh(patient, p, dose, oar_dose, beam_type):
+    """Creates DVH - Dose Volume Histogram."""
+    fig, ax = plt.subplots(figsize=(5, 3.5))
+    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
+    ax.tick_params(colors='black')
+    for s in ax.spines.values():
+        s.set_color('black')
+    x = np.linspace(0, 80, 200)
+    ax.plot(x, 100/(1+np.exp((x-dose)/3)), color="#DC2626", linewidth=2.5, label=f"PTV — {dose} Gy")
+    ax.plot(x, 100/(1+np.exp((x-oar_dose)/4)), color="#B45309", linewidth=2.5, label=f"{p['oar']} — {oar_dose} Gy")
+    ax.set_xlim(0, 80); ax.set_ylim(0, 105)
+    ax.set_xlabel("Dose (Gy)"); ax.set_ylabel("Volume (%)")
+    ax.set_title(f"DVH — {patient} — {beam_type}", fontweight="bold", color="black")
+    ax.grid(True, linestyle="--", alpha=0.3, color="#CCCCCC")
+    ax.legend(frameon=True, facecolor="white", edgecolor="black", labelcolor="black")
+    return fig
+
+# ======================================================
+# MAIN B-TPS BLOCK
+# ======================================================
+if mirror == "B — TPS":
+    st.subheader("B — Treatment Planning System (TPS)")
+    st.caption("In TPS: Doctor's contour + Physicist's plan + Dose check — all in one place.")
+    tps_mode = st.radio("TPS Type", ["Simulated TPS", "Real TPS - Marking (RTSTRUCT)"], horizontal=True)
+
+    # ----- 1. REAL TPS -----
+    if tps_mode == "Real TPS - Marking (RTSTRUCT)":
+        st.info("First upload CT, then upload the RTSTRUCT file (RS...dcm)")
+        ct_files = st.file_uploader("1. Upload CT DICOM", type=["dcm"], accept_multiple_files=True, key="tps_ct")
+        rs_file = st.file_uploader("2. Upload RTSTRUCT File (Only 1 file)", type=["dcm"], key="tps_rs")
+
+        if ct_files and rs_file:
+            ct_datasets = load_ct_series(ct_files)
+            if not ct_datasets:
+                st.error("No valid CT file found.")
+                st.stop()
+
+            try:
                 rs_file.seek(0)
                 rs = pydicom.dcmread(io.BytesIO(rs_file.read()))
-            
-                # Saare structures ke naam dikhao
-                st.write("--- **Structures Found:** ---")
-                roi_names = {}
-                for roi in rs.StructureSetROISequence:
-                    roi_names[roi.ROINumber] = roi.ROIName
-                    st.write(f"✅ {roi.ROIName}")
-
-                # Kaunsi marking dikhani hai?
-                selected_roi = st.multiselect("Kaunsi Marking Dikhani Hai?", list(roi_names.values()), default=list(roi_names.values()))
-
-                slice_no = st.slider("Slice Badlo", 0, len(ct_datasets)-1, len(ct_datasets)//2)
-                ds = ct_datasets[slice_no]
-                
-                # CT Image banao - Soft Tissue window
-                img = ds.pixel_array.astype(float)
-                if 'RescaleSlope' in ds:
-                    img = img * float(ds.RescaleSlope) + float(ds.get('RescaleIntercept', 0))
-                img = np.clip(img, -160, 240)
-                img = ((img + 160) / 400 * 255).astype(np.uint8)
-
-                fig, ax = plt.subplots(figsize=(6, 6))
-                ax.imshow(img, cmap='gray')
-                
-                # Colors har structure ke liye
-                color_map = {"GTV": "red", "CTV": "orange", "PTV": "yellow", "Heart": "pink", "Lung": "green", "Spinal Cord": "cyan", "Cord": "cyan", "Bladder": "blue", "Rectum": "purple"}
-                
-                # Contours draw karo
-                for roi_contour in rs.ROIContourSequence:
-                    roi_num = roi_contour.ReferencedROINumber
-                    roi_name = roi_names.get(roi_num, "")
-                    
-                    # Agar user ne select nahi kiya to skip karo
-                    if roi_name not in selected_roi:
-                        continue
-                    if not hasattr(roi_contour, 'ContourSequence'):
-                        continue
-                    
-                    for contour in roi_contour.ContourSequence:
-                        # Check karo ye contour isi slice ka hai ya nahi
-                        if hasattr(contour, 'ContourImageSequence'):
-                            ref_uid = contour.ContourImageSequence[0].ReferencedSOPInstanceUID
-                            if ref_uid != ds.SOPInstanceUID:
-                                continue
-                        
-                        # Contour points
-                        data = np.array(contour.ContourData).reshape(-1, 3)
-                        # DICOM coordinates -> Pixel coordinates
-                        ipp = np.array(ds.ImagePositionPatient)
-                        spacing = np.array(ds.PixelSpacing)
-                        px = (data[:, 0] - ipp[0]) / spacing[0]
-                        py = (data[:, 1] - ipp[1]) / spacing[1]
-                                   # Color select karo
-                        c = "red"
-                        for key in color_map:
-                            if key.lower() in roi_name.lower():
-                                c = color_map[key]
-                                break
-                        
-                        ax.plot(px, py, color=c, linewidth=2, label=roi_name)
-                
-                ax.set_title(f"Real TPS Slice {slice_no+1}")
-                ax.axis('off')
-                st.pyplot(fig)
-                st.success("Yehi asli TPS marking hai - Doctor ne jo contour banaya tha, wohi dikh raha hai!")
+            except Exception as e:
+                st.error(f"RTSTRUCT could not be read: {e}")
                 st.stop()
-        if patient == "CSI":
-            st.warning("CSI — 3 Fields: Brain + Upper Spine + Lower Spine. Check Junction carefully.")
-            junction_gap = st.slider("Junction Gap / Overlap (cm)", -1.0, 1.0, 0.0, 0.1)
-            if junction_gap == 0: st.success("✧ Perfect Junction — No Gap, No Overlap")
-            elif junction_gap > 0: st.error(f"Gap {junction_gap} cm — Cold Spot — Tumor will not receive dose.")
-            else: st.error(f"Overlap {abs(junction_gap)} cm — Hot Spot — Double Dose.")
-            fig_j, ax_j = plt.subplots(figsize=(5, 3))
-            fig_j.patch.set_facecolor('white'); ax_j.set_facecolor('white'); ax_j.title.set_color('black')
-            ax_j.add_patch(patches.Rectangle((-3, 0.5), 6, 1, facecolor="#E5E7EB", alpha=0.95, edgecolor="black"))
-            ax_j.text(0, 1.0, "BRAIN FIELD", ha="center", fontsize=8, fontweight="bold", color="black")
-            ax_j.add_patch(patches.Rectangle((-3, -0.5), 6, 1, facecolor="#D4AF37", alpha=0.95, edgecolor="black"))
-            ax_j.text(0, 0.0, "SPINE FIELD 1", ha="center", fontsize=8, fontweight="bold", color="black")
-            ax_j.add_patch(patches.Rectangle((-3, -1.5), 6, 1, facecolor="#9CA3AF", alpha=0.95, edgecolor="black"))
-            ax_j.text(0, -1.0, "SPINE FIELD 2", ha="center", fontsize=8, fontweight="bold", color="black")
-            ax_j.plot([junction_gap, junction_gap], [-1.5, 1.5], color="#DC2626", linewidth=2.5, linestyle="--")
-            ax_j.text(junction_gap+0.3, 1.7, f"Junction {junction_gap} cm", fontsize=8, color="#DC2626", fontweight="bold")
-            ax_j.set_xlim(-4, 4); ax_j.set_ylim(-2, 2); ax_j.set_title("CSI — Field Junction", fontweight="bold", color="black"); ax_j.axis("off")
-            st.pyplot(fig_j)
-            dose = st.slider("Prescription Dose (Gy)", 30, 70, p["dose"], 5)
-            beam_type = st.selectbox("Beam Technique", ["VMAT — 2 Arcs", "3D-CRT — 3 Fields", "IMRT — 5 Fields"])
-            tech = {"VMAT — 2 Arcs": 0.38, "IMRT — 5 Fields": 0.45, "3D-CRT — 3 Fields": 0.58}[beam_type]
-            oar_dose = round(p["limit"] * tech, 1)
-            fig0, ax0 = plt.subplots(figsize=(5, 3))
-            fig0.patch.set_facecolor('white'); ax0.set_facecolor('white'); ax0.title.set_color('black')
-            ax0.add_patch(patches.Ellipse((0, 0), p["w"], p["h"], facecolor="#E5E7EB", edgecolor="black", linewidth=1.5))
-            col = "#F59E0B" if dose <= 40 else "#EA580C" if dose <= 55 else "#DC2626"
-            ax0.add_patch(patches.Circle(p["gtv"], 2.5, facecolor=col, alpha=0.3))
-            ax0.add_patch(patches.Circle(p["gtv"], 0.8, facecolor="#DC2626", alpha=0.95))
-            ax0.text(p["gtv"][0], p["gtv"][1], f"{dose} Gy", ha="center", va="center", fontsize=10, fontweight="bold", color="white")
-            ax0.set_xlim(-7, 7); ax0.set_ylim(-7, 7); ax0.set_aspect("equal"); ax0.set_title(f"Dose Wash — {dose} Gy — {beam_type}", fontsize=11, fontweight="bold", color="black"); ax0.axis("off")
-            st.pyplot(fig0)
-        if oar_dose < p["limit"]: st.success(f"✧ PTV 95% PASS | {p['oar']} = {oar_dose} Gy < {p['limit']} Gy PASS")
-        else: st.error(f"OAR FAIL — {oar_dose} Gy > {p['limit']} Gy")
-        fig2, ax2 = plt.subplots(figsize=(5, 3.5))
-        fig2.patch.set_facecolor('white'); ax2.set_facecolor('white')
-        ax2.tick_params(colors='black'); ax2.xaxis.label.set_color('black'); ax2.yaxis.label.set_color('black'); ax2.title.set_color('black')
-        for s in ax2.spines.values(): s.set_color('black')
-        x = np.linspace(0, 80, 200)
-        ax2.plot(x, 100/(1+np.exp((x-dose)/3)), color="#DC2626", linewidth=2.5, label=f"PTV — {dose} Gy")
-        ax2.plot(x, 100/(1+np.exp((x-oar_dose)/4)), color="#B45309", linewidth=2.5, label=f"{p['oar']} — {oar_dose} Gy")
-        ax2.set_xlim(0, 80); ax2.set_ylim(0, 105); ax2.set_xlabel("Dose (Gy)"); ax2.set_ylabel("Volume (%)")
-        ax2.set_title(f"DVH — {patient} — {beam_type}", fontweight="bold", color="black"); ax2.grid(True, linestyle="--", alpha=0.3, color="#CCCCCC"); ax2.legend(frameon=True, facecolor="white", edgecolor="black", labelcolor="black")
-        st.pyplot(fig2)
-        if st.button("✦ APPROVE PLAN", use_container_width=True):
-            st.balloons(); st.success("✧ Plan Approved")
 
+            roi_names = {roi.ROINumber: roi.ROIName for roi in rs.StructureSetROISequence}
+            st.write("--- **Structures Found:** ---")
+            for name in roi_names.values():
+                st.write(f"✅ {name}")
+
+            selected_roi = st.multiselect("Which Marking to Show?", list(roi_names.values()), default=list(roi_names.values()))
+            slice_no = st.slider("Change Slice", 0, len(ct_datasets)-1, len(ct_datasets)//2)
+            ds = ct_datasets[slice_no]
+            img = apply_window(ds, center=40, width=400)
+
+            fig, ax = plt.subplots(figsize=(6, 6))
+            ax.imshow(img, cmap='gray')
+            color_map = {"GTV": "red", "CTV": "orange", "PTV": "yellow", "Heart": "pink", "Lung": "green", "Spinal Cord": "cyan", "Cord": "cyan", "Bladder": "blue", "Rectum": "purple"}
+
+            seen = set()
+            for roi_contour in rs.ROIContourSequence:
+                roi_name = roi_names.get(roi_contour.ReferencedROINumber, "")
+                if roi_name not in selected_roi or not hasattr(roi_contour, 'ContourSequence'):
+                    continue
+                for contour in roi_contour.ContourSequence:
+                    if hasattr(contour, 'ContourImageSequence'):
+                        if contour.ContourImageSequence[0].ReferencedSOPInstanceUID != ds.SOPInstanceUID:
+                            continue
+                    data = np.array(contour.ContourData).reshape(-1, 3)
+                    ipp = np.array(ds.ImagePositionPatient)
+                    spacing = np.array(ds.PixelSpacing)
+                    px = (data[:, 0] - ipp[0]) / spacing[0]
+                    py = (data[:, 1] - ipp[1]) / spacing[1]
+                    c = get_roi_color(roi_name, color_map)
+                    label = roi_name if roi_name not in seen else None
+                    seen.add(roi_name)
+                    ax.plot(px, py, color=c, linewidth=2, label=label)
+
+            ax.set_title(f"Real TPS — Slice {slice_no+1} / {len(ct_datasets)} | {p['site']}")
+            ax.axis('off')
+            if seen:
+                ax.legend()
+            st.pyplot(fig)
+            st.success("This is the real TPS marking — the exact contour made by the doctor!")
+            st.caption("**Viva Point:** In RTSTRUCT, contours are in DICOM coordinates (mm), so they are converted to pixels using ImagePositionPatient and PixelSpacing.")
+        st.stop()
+
+    # ----- 2. SIMULATED TPS - For All Patients -----
+    dose = st.slider("Prescription Dose (Gy)", 30, 70, p["dose"], 5)
+    beam_type = st.selectbox("Beam Technique", ["VMAT — 2 Arcs", "3D-CRT — 3 Fields", "IMRT — 5 Fields"])
+    tech_factor = {"VMAT — 2 Arcs": 0.38, "IMRT — 5 Fields": 0.45, "3D-CRT — 3 Fields": 0.58}[beam_type]
+    oar_dose = round(p["limit"] * tech_factor, 1)
+
+    if patient == "CSI":
+        st.warning("CSI — 3 Fields: Brain + Upper Spine + Lower Spine. Check Junction carefully.")
+        st.caption("**Clinical Significance:** Gap at junction = Cold Spot (tumor underdosed), Overlap = Hot Spot (cord damage).")
+        junction_gap = st.slider("Junction Gap / Overlap (cm)", -1.0, 1.0, 0.0, 0.1)
+        if junction_gap == 0:
+            st.success("✧ Perfect Junction — No Gap, No Overlap")
+        elif junction_gap > 0:
+            st.error(f"Gap {junction_gap} cm — Cold Spot — Tumor will not receive dose.")
+        else:
+            st.error(f"Overlap {abs(junction_gap)} cm — Hot Spot — Double Dose.")
+
+        fig_j, ax_j = plt.subplots(figsize=(5, 3))
+        fig_j.patch.set_facecolor('white'); ax_j.set_facecolor('white')
+        for y, label, col in [(0.5, "BRAIN FIELD", "#E5E7EB"), (-0.5, "SPINE FIELD 1", "#D4AF37"), (-1.5, "SPINE FIELD 2", "#9CA3AF")]:
+            ax_j.add_patch(patches.Rectangle((-3, y), 6, 1, facecolor=col, alpha=0.95, edgecolor="black"))
+            ax_j.text(0, y+0.5, label, ha="center", fontsize=8, fontweight="bold", color="black")
+        ax_j.plot([junction_gap, junction_gap], [-1.5, 1.5], color="#DC2626", linewidth=2.5, linestyle="--")
+        ax_j.text(junction_gap+0.3, 1.7, f"Junction {junction_gap} cm", fontsize=8, color="#DC2626", fontweight="bold")
+        ax_j.set_xlim(-4, 4); ax_j.set_ylim(-2, 2); ax_j.set_title("CSI — Field Junction", fontweight="bold", color="black"); ax_j.axis("off")
+        st.pyplot(fig_j)
+
+    fig0, ax0 = plt.subplots(figsize=(5, 3))
+    fig0.patch.set_facecolor('white'); ax0.set_facecolor('white')
+    ax0.add_patch(patches.Ellipse((0, 0), p["w"], p["h"], facecolor="#E5E7EB", edgecolor="black", linewidth=1.5))
+    col = "#F59E0B" if dose <= 40 else "#EA580C" if dose <= 55 else "#DC2626"
+    ax0.add_patch(patches.Circle(p["gtv"], 2.5, facecolor=col, alpha=0.3))
+    ax0.add_patch(patches.Circle(p["gtv"], 0.8, facecolor="#DC2626", alpha=0.95))
+    ax0.text(p["gtv"][0], p["gtv"][1], f"{dose} Gy", ha="center", va="center", fontsize=10, fontweight="bold", color="white")
+    ax0.set_xlim(-7, 7); ax0.set_ylim(-7, 7); ax0.set_aspect("equal")
+    ax0.set_title(f"Dose Wash — {dose} Gy — {beam_type}", fontsize=11, fontweight="bold", color="black"); ax0.axis("off")
+    st.pyplot(fig0)
+
+    if oar_dose < p["limit"]:
+        st.success(f"✧ PTV 95% PASS | {p['oar']} = {oar_dose} Gy < {p['limit']} Gy PASS")
+    else:
+        st.error(f"OAR FAIL — {oar_dose} Gy > {p['limit']} Gy — Revise plan, try VMAT.")
+
+    st.pyplot(plot_dvh(patient, p, dose, oar_dose, beam_type))
+    st.caption("**How to read DVH:** PTV curve should NOT fall early (means full tumor got dose), OAR curve SHOULD fall early (means OAR is spared).")
+
+    if st.button("✦ APPROVE PLAN", use_container_width=True, key="approve_tps"):
+        st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
     elif mirror == "C — LINAC":
         st.subheader(" C — Linear Accelerator (LINAC)")
         if mirror == "C — LINAC":
