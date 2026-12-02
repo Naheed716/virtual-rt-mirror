@@ -525,7 +525,7 @@ if "PART 1" in part and mirror == "C — LINAC":
         st.info("plan pehle TPS se aata hai, phir CBCT se match hota hai, phir hi beam ON hota hai.Got it na!")
 
         col_v1, col_v2, col_v3 = st.columns(3)
-            with col_v1:
+    with col_v1:
         st.markdown("**1. Plan Load**")
         plan_id = st.text_input("Plan ID / Patient ID", "i.e: PT-2026-001")
         technique = st.selectbox("Technique", ["VMAT", "IMRT", "3D-CRT", "SRS / SBRT"])
