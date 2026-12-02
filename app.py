@@ -700,205 +700,159 @@ if "PART 1" in part and mirror == "C — LINAC":
 # D — COBALT-60 | THERATRONICS THERATRON
 # ======================================================
 def cobalt_decayed_rate(years, init_rate=2.0, half_life=5.27):
-    """Decay: A = A0 * (0.5)^(t / T_half)"""
     return init_rate * (0.5 ** (years / half_life))
 
-def plot_theratronics_unit(source_on, field_x, field_y, gantry=0, couch_x=0, couch_y=0):
-    """diagram."""
-    fig, ax = plt.subplots(figsize=(7, 6.5))
-    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
-    ax.add_patch(patches.Rectangle((-15, -15), 30, 30, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
-    ax.text(-14, 14, "TREATMENT ROOM - THERATRON", fontsize=8, color="#6B7280", fontweight="bold")
-    ax.text(14, 14, "Co-60 | 1.25 MeV | SSD 80 cm", ha="right", fontsize=8, color="#6B7280", fontweight="bold")
-    px, py = couch_x * 0.4, couch_y * 0.4
-    ax.add_patch(patches.Rectangle((-1.5+px, -7+py), 3, 14, facecolor="white", edgecolor="black", linewidth=1.2))
-    ax.add_patch(patches.Ellipse((px, py), 4.8, 8.5, facecolor="#E5E7EB", edgecolor="black", linewidth=1.2))
-    ax.add_patch(patches.Circle((px, py+0.5), 0.95, facecolor="#DC2626", edgecolor="black"))
-    ax.text(px, py+0.5, "GTV", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
-    ax.text(px, py-5.8, "COUCH + PATIENT", ha="center", fontsize=7, fontweight="bold", color="black")
-    ax.plot([-1.2, 1.2], [0, 0], color="#DC2626", linewidth=1, linestyle="--")
-    ax.plot([0, 0], [-1.2, 1.2], color="#DC2626", linewidth=1, linestyle="--")
-    ax.text(1.5, 0.3, "ISOCENTER", fontsize=6, color="#DC2626", fontweight="bold")
-    ax.add_patch(patches.Rectangle((-2.5, -13), 5, 3, facecolor="#374151", edgecolor="black"))
-    ax.text(0, -11.5, "BASE", ha="center", va="center", fontsize=6, color="white", fontweight="bold")
-    ang = math.radians(gantry)
-    dx = math.sin(ang) * 9.8
-    dy = math.cos(ang) * 9.8
-    theta = np.linspace(math.radians(gantry-70), math.radians(gantry+70), 50)
-    arc_x = np.sin(theta) * 9.8
-    arc_y = np.cos(theta) * 9.8
-    ax.plot(arc_x, arc_y, color="#374151", linewidth=8, alpha=0.9, solid_capstyle='round')
-    ax.add_patch(patches.FancyBboxPatch((dx-3.0, dy-2.0), 6.0, 4.0, boxstyle="round,pad=0.2", facecolor="#FEF3C7", edgecolor="black", linewidth=1.6))
-    ax.text(dx, dy+1.15, "THERATRON", ha="center", va="center", fontsize=7, color="#92400E", fontweight="bold")
-    ax.text(dx, dy+0.35, "HEAD", ha="center", va="center", fontsize=6, color="black", fontweight="bold")
-    ax.text(dx, dy-0.45, f"{field_x} x {field_y} cm", ha="center", va="center", fontsize=6, color="black")
-    if source_on:
-        ax.add_patch(patches.Rectangle((dx-0.9, dy-1.6), 1.8, 0.8, facecolor="#D4AF37", edgecolor="black"))
-        ax.text(dx, dy-1.2, "Co-60", ha="center", va="center", fontsize=6, fontweight="bold")
-        half_w = 0.8 + field_x * 0.12
-        ax.plot([dx, px-half_w], [dy, py+0.5], color="#D4AF37", linewidth=2, alpha=0.7)
-        ax.plot([dx, px+half_w], [dy, py+0.5], color="#D4AF37", linewidth=2, alpha=0.7)
-        ax.add_patch(patches.Polygon([[dx, dy], [px-half_w, py+0.5], [px+half_w, py+0.5]], facecolor="#D4AF37", alpha=0.22, edgecolor="#D4AF37"))
-        ax.text(7.5, 7.5, f"BEAM ON\nTheratron\n{field_x} x {field_y} cm\nGantry {gantry}°", ha="center", fontsize=8, fontweight="bold", color="#92400E", bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
-    else:
-        ax.add_patch(patches.Rectangle((dx-0.9, dy+1.0), 1.8, 0.8, facecolor="#6B7280", edgecolor="black"))
-        ax.text(dx, dy+1.4, "Co-60", ha="center", va="center", fontsize=6, fontweight="bold", color="white")
-        ax.text(7.5, 7.5, "SOURCE PARKED\nIN SHIELD\nDrawer IN", ha="center", fontsize=8, fontweight="bold", color="black", bbox=dict(facecolor="white", edgecolor="black", boxstyle="round,pad=0.4"))
-    ax.set_xlim(-15, 15); ax.set_ylim(-15, 15); ax.set_aspect("equal")
-    status = "SOURCE ON - Drawer OUT" if source_on else "SOURCE OFF - Drawer IN / SHIELDED"
-    ax.set_title(f"Theratron — Gantry {gantry}° — Field {field_x} x {field_y} cm — {status}", fontweight="bold", color="black")
-    ax.axis("off")
-    return fig
-    
 if "PART 1" in part and mirror == "D — Cobalt-60":
     st.subheader("D — Cobalt-60 Unit — Theratronics Theratron")
     st.caption("Machine: Theratron — Made by Theratronics International Ltd., Canada. Ye Cobalt unit maine CENAR, Quetta me observe kiya.")
     cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Real Cobalt-60"], horizontal=True)
 
-    if cobalt_mode == "Real Cobalt-60":
+    # ================= SIMULATED =================
+    if cobalt_mode == "Simulated Cobalt-60":
+        st.markdown("### Simulated Cobalt — Seekhne ke liye")
+        st.caption("Yahan asli source nahi hai. Sirf concept samjho: Beam kahan se aati hai, Field kaise banta hai, Dose time se kaise nikalti hai.")
+        thera_model = "Theratron 780 (Simulated)"
+        st.info("**Model:** Theratron 780 (Simulated) | Source: Co-60 | Energy 1.25 MeV | SSD 80 cm | Half-Life 5.27 saal")
+
+        # CTsim jaisa - 3 option
+        sim_beam = st.radio("Simulated Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], horizontal=True)
+        if sim_beam == "Single Field":
+            st.caption("**Single Field:** 1 field se. Palliative / simple case me. Dose sirf ek taraf se jati hai.")
+        elif sim_beam == "Parallel Opposed":
+            st.caption("**Parallel Opposed:** 2 field aamne-samne se. Pelvis / Chest me. Dose beech me jama hoti hai, skin dose kam hoti hai.")
+        else:
+            st.caption("**4-Field Box:** 4 field - Aage, Peeche, Dayen, Bayen. Dose beech me sab se achi, aas paas ke organ bach jate hain.")
+
+        c1, c2 = st.columns(2)
+        with c1:
+            s_gantry = st.slider("Gantry Angle", 0, 360, 0, 15, key="sim_gantry")
+            s_field = st.slider("Field Size (cm)", 5, 20, 10, key="sim_field")
+        with c2:
+            s_ssd = st.slider("SSD (cm)", 60, 100, 80, 5, key="sim_ssd")
+            s_beam_on = st.toggle("BEAM ON - Drawer Bahar", value=True, key="sim_beam")
+        years = st.slider("Source Age (Years) - Simulated", 0.0, 10.0, 2.0, key="sim_years")
+        init_rate = 2.0
+        decayed = cobalt_decayed_rate(years, init_rate)
+        st.info(f"Decay: {init_rate} Gy/min -> Ab {decayed:.2f} Gy/min after {years} saal | Formula: A = A0 x (0.5)^(t / 5.27)")
+        dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key="sim_dose")
+        fx = st.slider("Fractions", 10, 35, 30, key="sim_fx")
+        dose_per_fx = dose_c / fx
+        time_per_fx = dose_per_fx / decayed if decayed > 0 else 0
+        st.write(f"Dose per fraction: {dose_per_fx:.2f} Gy | **Timer: {time_per_fx:.1f} min**")
+        st.caption("**Concept:** Cobalt me dose time se di jati hai. Source purana hoga to time barhega.")
+
+        # Simple Diagram
+        s_w = s_field * 14
+        s_h = int(s_ssd * 2.0)
+        s_show = "block" if s_beam_on else "none"
+        s_txt = "BEAM ON - Treatment ho raha hai" if s_beam_on else "BEAM OFF - Source Shield ke andar"
+        st.markdown(f"### {s_txt} | {sim_beam} | Gantry {s_gantry}° | Field {s_field} x {s_field} cm | SSD {s_ssd} cm")
+        st.components.v1.html(f"""
+        <div style="background:white; border:3px solid black; border-radius:15px; padding:20px; text-align:center; font-family:sans-serif; color:black;">
+        <div style="font-size:19px; font-weight:bold;">COBALT-60 — SIMULATED | {sim_beam}</div>
+        <div style="width:300px; background:#facc15; border:3px solid black; border-radius:12px; margin:20px auto 0; padding:12px; transform:rotate({s_gantry}deg);">
+        <b style="font-size:18px;">1. HEAD</b><br><span style="font-size:14px;">Andar Co-60 Source | 1.25 MeV</span><br>
+        <span style="font-size:14px; font-weight:bold;">Drawer: {'BAHAR' if s_beam_on else 'ANDAR'}</span></div>
+        <div style="display:flex; justify-content:center; gap:12px; align-items:flex-start; margin-top:15px;">
+        <div style="width:90px; font-size:13px; text-align:right;"><b>2. JAWS</b><br>Field banate hain<br><b>{s_field} x {s_field} cm</b></div>
+        <div style="position:relative; width:{s_w}px;">
+        <div style="display:{s_show}; width:{s_w}px; height:{s_h}px; background:linear-gradient(to bottom, rgba(250,204,21,0.9), rgba(250,204,21,0.05));"></div>
+        <div style="font-size:13px;"><b>3. BEAM</b><br>Gamma Rays</div></div>
+        <div style="width:90px; font-size:13px; text-align:left;"><b>SSD</b><br>{s_ssd} cm<br>Standard: 80 cm</div></div>
+        <div style="width:420px; background:#e0f2fe; border:3px solid black; border-radius:15px; margin:10px auto 0; padding:12px;">
+        <b style="font-size:17px;">4. PATIENT ON COUCH</b><br>
+        <div style="width:50px; height:50px; background:#ef4444; color:white; border-radius:50%; margin:8px auto; line-height:50px; font-weight:bold; border:2px dashed black;">GTV</div>
+        <span style="font-size:13px;">GTV = Tumour | Beam ka centre yahin hona chahiye</span></div>
+        <div style="background:#f1f5f9; padding:10px; border-radius:8px; margin-top:15px; font-size:14px; text-align:left; line-height:1.8;">
+        <b>4 Concepts:</b><br><b>1. Penumbra:</b> Kinare dhundhle, Source ~2 cm hai.<br>
+        <b>2. Decay:</b> 5.27 saal me aadha, Time barhega.<br>
+        <b>3. Timer:</b> Dose = Rate x Time.<br>
+        <b>4. Safety:</b> Power OFF se radiation band nahi hoti, Drawer andar karne se hoti hai.</div>
+        </div>
+        """, height=780)
+
+    # ================= REAL =================
+    else:
+        st.markdown("### Real Cobalt — Hospital Wala")
+        st.caption("Yahan asli machine ka data dalo. CTsim me jese DICOM upload karte ho, wese yahan Treatment Sheet / Decay Chart upload karo.")
         thera_model = st.selectbox("Theratron Model", ["Theratron 780", "Theratron Equinox 100", "Theratron Phoenix", "Theratron 780-C"], index=0)
         model_info = {
-            "Theratron 780": "Classic model — Fixed SSD 80 cm — Field up to 35 x 35 cm — Most hospitals me yehi hai",
-            "Theratron Equinox 100": "Newer model — Digital timer + Better penumbra trimmer — SSD 80 / 100 cm",
+            "Theratron 780": "Classic — Fixed SSD 80 cm — Field up to 35 x 35 cm — Zyada hospitals me yehi hai",
+            "Theratron Equinox 100": "Newer — Digital timer + Better penumbra trimmer — SSD 80 / 100 cm",
             "Theratron Phoenix": "Latest — Fully digital console — MLC option — Advanced safety interlocks",
-            "Theratron 780-C": "780 ka upgraded version — Improved couch + Collimator"
+            "Theratron 780-C": "780 ka upgraded — Improved couch + Collimator"
         }
         st.info(f"**{thera_model}:** {model_info[thera_model]}")
-    else:
-        thera_model = "Theratron 780 (Simulated)"
 
-    # Angle Settings
-    st.markdown("### Angle Settings")
-    c_g1, c_g2 = st.columns(2)
-    with c_g1:
-        cobalt_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="cobalt_gantry")
-        st.caption(f"Gantry {cobalt_gantry}° — 0° = Top (AP), 90° = Side, 180° = Bottom (PA)")
-    with c_g2:
-        cobalt_couch_angle = st.slider("Couch Angle", 0, 360, 0, 5, key="cobalt_couch_ang")
-        st.caption("Couch Angle = Non-coplanar setup ke liye.")
+        # Real Data - CTsim DICOM jaisa
+        st.markdown("#### Real Source Data")
+        r1, r2 = st.columns(2)
+        with r1:
+            cal_date = st.date_input("Calibration Date - Source kab lagaya tha?", key="real_cal_date")
+            init_rate_r = st.number_input("Calibration pe Dose Rate (Gy/min)", value=2.0, step=0.1, key="real_init_rate")
+        with r2:
+            today_date = st.date_input("Aaj ki Date", key="real_today_date")
+            st.caption("App khud batayega ke Source kitna purana hai aur ab Rate kitni bachi hai.")
+        # Elapsed years
+        try:
+            elapsed_days = (today_date - cal_date).days
+            elapsed_years = elapsed_days / 365.25 if elapsed_days >= 0 else 0
+        except:
+            elapsed_years = 0
+        decayed_r = cobalt_decayed_rate(elapsed_years, init_rate_r)
+        st.success(f"Source Age: {elapsed_years:.2f} saal | Ab ki Dose Rate: **{decayed_r:.2f} Gy/min** (Pehle {init_rate_r} Gy/min thi)")
+        if decayed_r < 1.0:
+            st.warning("Source weak hai — Treatment time lamba hoga. Source replacement ki zaroorat hai.")
 
-    source_on = st.radio("Source", ["ON - Drawer Bahar", "OFF - Drawer Andar"], key="cobalt_source") == "ON - Drawer Bahar"
-    st.write(f"**Machine: {thera_model} | Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV (Avg 1.25 MeV) | SSD 80 cm**")
+        st.markdown("#### Real Treatment Sheet / Decay Chart Upload — CTsim ke DICOM jaisa")
+        up = st.file_uploader("Treatment Sheet / QA Sheet ki photo ya PDF upload karo", type=["png", "jpg", "jpeg", "pdf"], key="real_sheet")
+        if up is not None:
+            st.success(f"Uploaded: {up.name} — Is sheet se Timer aur Dose verify karo.")
+            if up.type and "image" in up.type:
+                st.image(up, caption="Uploaded Treatment Sheet", use_column_width=True)
+        else:
+            st.caption("Abhi upload nahi kiya. Upload karne se viva me acha lagega ke tumne real sheet dekhi hai.")
 
-    # Field Settings
-    st.markdown("### Field Settings — Collimator")
-    st.caption("Co-60 Theratron me 2 pairs jaws hote hain + Penumbra Trimmer. Field SSD 80 cm pe measure hota hai.")
-    cx1 = st.slider("X1 - Left Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cx1")
-    cy1 = st.slider("Y1 - Upper Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cy1")
-    cx2 = st.slider("X2 - Right Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cx2")
-    cy2 = st.slider("Y2 - Lower Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cy2")
-    c_field_x = cx1 + cx2
-    c_field_y = cy1 + cy2
-    c_shift_x = (cx2 - cx1) / 2
-    c_shift_y = (cy2 - cy1) / 2
-    c_sym = "Symmetric Field" if cx1 == cx2 and cy1 == cy2 else f"Asymmetric Field - Shift X: {c_shift_x} cm, Y: {c_shift_y} cm"
-    st.markdown(f"**Field Size: {c_field_x} x {c_field_y} cm | {c_sym} | Couch Angle {cobalt_couch_angle}° | SSD 80 cm**")
+        st.markdown("#### Real Treatment Setup")
+        beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key="real_beam")
+        st.caption(f"**{beams}:** Palliative me Single, Pelvis/Chest me Parallel Opposed, 4-Field Box me dose behtar.")
+        rc1, rc2 = st.columns(2)
+        with rc1:
+            r_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="real_gantry")
+            r_fx = st.slider("Field X (cm)", 5, 35, 10, key="real_fx")
+        with rc2:
+            r_couch = st.slider("Couch Angle", 0, 360, 0, 5, key="real_couch_ang")
+            r_fy = st.slider("Field Y (cm)", 5, 35, 10, key="real_fy")
+        st.write(f"**Field: {r_fx} x {r_fy} cm | Gantry {r_gantry}° | Couch {r_couch}° | SSD 80 cm**")
+        st.caption("**Point:** Isme MLC nahi hota, sirf Jaws + Cerrobend blocks se field banta hai. Isliye IMRT / VMAT nahi ho sakta.")
+        dose_r = st.slider("Total Dose (Gy)", 10, 70, 60, key="real_dose")
+        fx_r = st.slider("Fractions", 10, 35, 30, key="real_fx")
+        time_r = (dose_r / fx_r) / decayed_r if decayed_r > 0 else 0
+        st.write(f"Dose per fraction: {dose_r/fx_r:.2f} Gy | **Real Timer: {time_r:.1f} min** at {decayed_r:.2f} Gy/min")
 
-    # Couch
-    ccx = st.slider("Couch X", -5, 5, 0, key="cobalt_couch_x")
-    ccy = st.slider("Couch Y", -5, 5, 0, key="cobalt_couch_y")
-
-    # Decay + Timer
-    years = st.slider("Source Age (Years)", 0.0, 10.0, 2.0, key="cobalt_age")
-    init_rate = 2.0
-    decayed = cobalt_decayed_rate(years, init_rate)
-    st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
-    st.caption(f"**Formula:** A = A0 x (0.5)^(t / 5.27) = {init_rate} x (0.5)^({years} / 5.27) = {decayed:.2f} Gy/min")
-    if decayed < 1.0:
-        st.warning("Source is weak — Treatment time will be long. Co-60 source replacement chahiye.")
-
-    dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key="cobalt_dose")
-    fx = st.slider("Fractions", 10, 35, 30, key="cobalt_fx")
-    dose_per_fx = dose_c / fx
-    time_per_fx = dose_per_fx / decayed if decayed > 0 else 0
-    st.write(f"Dose per fraction: {dose_per_fx:.2f} Gy | **Timer Setting: {time_per_fx:.1f} min** at {decayed:.2f} Gy/min")
-    st.caption("**Theratron Timer:** Cobalt me dose time se di jati hai. Timer galat hua to dose galat hogi. Isliye Timer QA sab se important hai.")
-
-    if cobalt_mode == "Real Cobalt-60":
-        beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key="cobalt_beam")
-        st.caption(f"**{beams}:** Palliative me single field, pelvis/chest me parallel opposed, 4-field box me dose distribution behtar.")
-        st.caption("**Point:** Co-60 me MLC nahi hota, sirf jaws + Cerrobend blocks se field banta hai. Isliye IMRT / VMAT nahi ho sakta.")
-        st.caption("**Point:** Is ka Penumbra LINAC se zyada hota hai kyunki source ka size ~2 cm hota hai. Penumbra Trimmer isko kam karta hai.")
-
-    st.pyplot(plot_theratronics_unit(source_on, c_field_x, c_field_y, cobalt_gantry, ccx, ccy))
-    st.caption("**How Co-60 works:** Source drawer bahar aata hai -> Gamma rays (1.17 + 1.33 MeV) -> Collimator Jaws -> Patient. Drawer andar gaya to radiation band, lekin source khatam nahi hota, sirf shield me chhup jata hai.")
-    st.caption("**Point:** LINAC me Power OFF = Radiation OFF. Co-60 me Source hamesha ON rehta hai, sirf drawer ke andar chhup jata hai. Isliye room me hamesha radiation monitor hota hai.")
-    st.divider()
-
-    # ===== WORKING DIAGRAM - Gantry / SSD / Couch / Field Light =====
-    st.subheader("Co-60 - WORKING DIAGRAM | Gantry / SSD / Couch / Field Light")
-    d1, d2, d3 = st.columns(3)
-    with d1:
-        d_gantry = st.slider("Gantry Angle (Diagram)", 0, 360, 0, 5, key="diag_gantry")
-        d_colli = st.slider("Collimator Angle", 0, 90, 0, 5, key="diag_colli")
-    with d2:
-        d_fx = st.slider("Field Size X - Diagram (cm)", 5, 20, 10, key="diag_fx")
-        d_fy = st.slider("Field Size Y - Diagram (cm)", 5, 20, 10, key="diag_fy")
-        d_light = st.toggle("Field Light ON", value=True, key="diag_light")
-    with d3:
-        d_ssd = st.slider("SSD - Source to Skin (cm)", 60, 100, 80, 1, key="diag_ssd")
-        d_cv = st.slider("Couch UP / DOWN", -10, 10, 0, key="diag_cv")
-        d_ch = st.slider("Couch LEFT / RIGHT", -10, 10, 0, key="diag_ch")
-    d_beam = st.toggle("BEAM ON / Shutter Open", value=True, key="diag_beam")
-    d_status = "BEAM ON - Drawer OUT" if d_beam else "BEAM OFF - Drawer IN"
-    d_beam_h = int(d_ssd * 2.2)
-    d_field_w = d_fx * 11
-    d_light_css = "block" if d_light else "none"
-    d_beam_css = "block" if d_beam else "none"
-    st.markdown(f"### {d_status} | Gantry {d_gantry}° | Field {d_fx} x {d_fy} cm | SSD {d_ssd} cm")
-    st.components.v1.html(f"""
-    <div style="background:#f8fafc; border:3px solid #0f172a; border-radius:15px; padding:20px; text-align:center; font-family:sans-serif; color:black;">
-    <div style="font-size:20px; font-weight:bold;">TREATMENT ROOM | 1.25 MeV | SSD {d_ssd} cm</div>
-    <div style="font-size:17px; color:#dc2626; font-weight:bold; margin-top:15px;">GANTRY - 0 to 360 ghoomta hai | Abhi: {d_gantry} | Collimator: {d_colli}</div>
-    <div style="width:420px; height:55px; border:6px solid #334155; border-top:none; border-radius:0 0 210px 210px; margin:0 auto;"></div>
-    <div style="width:260px; background:#facc15; border:4px solid black; border-radius:12px; margin:-8px auto 0; padding:12px; transform:rotate({d_gantry}deg);">
-    <b style="font-size:19px;">HEAD</b><br>
-    <span style="font-size:16px;">Co-60 | Shutter {'OPEN' if d_beam else 'CLOSED'}</span>
-    </div>
-    <div style="display:flex; justify-content:center; align-items:flex-start; gap:15px; margin-top:15px;">
-    <div style="font-size:16px; color:#2563eb; font-weight:bold; text-align:right; line-height:1.5;">SSD<br>{d_ssd} cm<br>Source to<br>Skin Distance</div>
-    <div style="position:relative; width:{d_field_w}px;">
-    <div style="display:{d_light_css}; width:{d_field_w}px; height:{d_beam_h}px; background:rgba(56,189,248,0.30); border:2px dashed #0284c7;"></div>
-    <div style="display:{d_light_css}; font-size:14px; color:#0284c7; font-weight:bold; margin-top:5px;">FIELD LIGHT - Pehle light se field check karo</div>
-    <div style="display:{d_beam_css}; position:absolute; top:0; left:0; width:{d_field_w}px; height:{d_beam_h}px; background:linear-gradient(to bottom, rgba(250,204,21,0.95), rgba(250,204,21,0.1));"></div>
-    </div>
-    <div style="font-size:16px; color:#ea580c; font-weight:bold; text-align:left; line-height:1.5;">FIELD<br>{d_fx} x {d_fy} cm<br>Collimator<br>Jaws se banta hai</div>
-    </div>
-    <div style="margin:{-d_cv}px auto 0; transform:translateX({d_ch*4}px); width:460px; background:white; border:3px solid black; border-radius:20px; padding:15px;">
-    <div style="font-size:19px; font-weight:bold;">COUCH + PATIENT</div>
-    <div style="font-size:15px;">Couch Up/Down: {d_cv} | Left/Right: {d_ch} | Patient ko isocentre pe lao</div>
-    <div style="width:55px; height:55px; background:#ef4444; color:white; border-radius:50%; margin:10px auto; font-size:15px; line-height:55px; border:3px dashed black; font-weight:bold;">GTV</div>
-    <div style="font-size:14px;">Isocentre - Beam ka centre yahin hona chahiye</div>
-    </div>
-    <div style="font-size:15px; margin-top:12px; background:#e2e8f0; padding:10px; border-radius:8px;">
-    <b>Yaad rakho:</b> Gantry = Angle | Field Light = Pehle light se check | SSD = 80 cm standard | Couch = Patient ko centre pe lao
-    </div>
-    </div>
-    """, height=900)
-
-    # QA
-    st.markdown("---")
-    st.markdown("### Co-60 QA - Quality Assurance")
-    c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_qa_type")
-    cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed, 2), 0.05, key="cobalt_output")
-    cq2 = st.slider("Timer Error (sec) - Set Time vs Actual Time", 0.0, 5.0, 0.5, 0.1, key="cobalt_timer")
-    cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_light")
-    cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_laser")
-    cq5 = st.checkbox("Source Drawer Moves ON and OFF Smoothly?", value=True, key="cobalt_source_move")
-    cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_door")
-    cq7 = st.checkbox("Emergency Stop + Source Retract Working?", value=True, key="cobalt_emg")
-    cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_monitor")
-    cobalt_pass = (abs(cq1 - decayed) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
-    st.table({
-        "QA Test": ["Output", "Timer Error", "Light Field Match", "Laser Alignment", "Drawer Movement", "Door Interlock", "Emergency Retract", "Room Monitor"],
-        "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "OK" if cq5 else "FAIL", "OK" if cq6 else "FAIL", "OK" if cq7 else "FAIL", "OK" if cq8 else "FAIL"],
-        "Tolerance": [f"{decayed:.2f} ± 0.05 Gy/min", "< 1 sec", "< 2 mm", "< 1 mm", "Must be OK", "Must be OK", "Must be OK", "Must be OK"],
-        "Status": ["PASS" if abs(cq1 - decayed) <= 0.05 else "FAIL", "PASS" if cq2 <= 1.0 else "FAIL", "PASS" if cq3 <= 2.0 else "FAIL", "PASS" if cq4 <= 1.0 else "FAIL", "PASS" if cq5 else "FAIL", "PASS" if cq6 else "FAIL", "PASS" if cq7 else "FAIL", "PASS" if cq8 else "FAIL"]
-    })
-    if cobalt_pass:
-        st.success(f"{c_qa_freq} PASSED - Safe for treatment.")
-    else:
-        st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
+        # Real QA
+        st.markdown("---")
+        st.markdown("### Real QA - Quality Assurance")
+        c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="real_qa_type")
+        cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed_r, 2), 0.05, key="real_output")
+        cq2 = st.slider("Timer Error (sec)", 0.0, 5.0, 0.5, 0.1, key="real_timer")
+        cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="real_light")
+        cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="real_laser")
+        cq5 = st.checkbox("Source Drawer Smoothly ON/OFF hota hai?", value=True, key="real_move")
+        cq6 = st.checkbox("Door Interlock Working?", value=True, key="real_door")
+        cq7 = st.checkbox("Emergency Stop + Source Retract Working?", value=True, key="real_emg")
+        cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="real_monitor")
+        real_pass = (abs(cq1 - decayed_r) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
+        st.table({
+            "QA Test": ["Output", "Timer Error", "Light Field Match", "Laser Alignment", "Drawer Movement", "Door Interlock", "Emergency Retract", "Room Monitor"],
+            "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "OK" if cq5 else "FAIL", "OK" if cq6 else "FAIL", "OK" if cq7 else "FAIL", "OK" if cq8 else "FAIL"],
+            "Tolerance": [f"{decayed_r:.2f} ± 0.05 Gy/min", "< 1 sec", "< 2 mm", "< 1 mm", "Must be OK", "Must be OK", "Must be OK", "Must be OK"],
+            "Status": ["PASS" if abs(cq1 - decayed_r) <= 0.05 else "FAIL", "PASS" if cq2 <= 1.0 else "FAIL", "PASS" if cq3 <= 2.0 else "FAIL", "PASS" if cq4 <= 1.0 else "FAIL", "PASS" if cq5 else "FAIL", "PASS" if cq6 else "FAIL", "PASS" if cq7 else "FAIL", "PASS" if cq8 else "FAIL"]
+        })
+        if real_pass:
+            st.success(f"{c_qa_freq} PASSED - Safe for treatment.")
+        else:
+            st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
 if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
     st.caption("This Part is Pure Optics. Each module starts with an Optics Lab experiment, then shows its medical use.")
