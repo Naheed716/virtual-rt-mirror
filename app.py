@@ -525,33 +525,35 @@ if "PART 1" in part and mirror == "C — LINAC":
         st.info("plan pehle TPS se aata hai, phir CBCT se match hota hai, phir hi beam ON hota hai.Got it na!")
 
         col_v1, col_v2, col_v3 = st.columns(3)
-        with col_v1:
-            st.markdown("**1. Plan Load**")
-            plan_id = st.text_input("Plan ID / Patient ID", "i.e: PT-2026-001")
-            technique = st.selectbox("Technique", ["VMAT", "IMRT", "3D-CRT", "SRS / SBRT"])
-desc = {
-    "VMAT": "Machine rotates 360° around you and gives fast treatment.",
-    "IMRT": "Beam is split into small parts, more dose to tumor and less dose to normal organs.",
-    "3D-CRT": "Simple straight beam that gives dose directly to the tumor.",
-    "SRS / SBRT": "Very sharp high dose for small tumors in 1-2 days."
-}
-st.caption(desc[technique])
-        with col_v2:
-            st.markdown("**2. Imaging**")
-            imaging = st.selectbox("Imaging", ["CBCT", "kV-kV Pair", "MV Portal"])
-            match_mm = st.slider("CBCT Match Shift (mm)", 0.0, 5.0, 0.8, 0.1)
-            if match_mm <= 2.0:
-                st.success(f"Shift {match_mm} mm — Within Tolerance")
-            else:
-                st.error(f"Shift {match_mm} mm — Re-setup Required")
-        with col_v3:
-            st.markdown("**3. Delivery**")
-            mu = st.number_input("Total MU", 0, 2000, 250)
-            dose_rate = st.slider("Dose Rate (MU/min)", 100, 2400, 600, 100)
-            st.write(f"Est. Time: {mu/dose_rate:.1f} min")
+            with col_v1:
+        st.markdown("**1. Plan Load**")
+        plan_id = st.text_input("Plan ID / Patient ID", "i.e: PT-2026-001")
+        technique = st.selectbox("Technique", ["VMAT", "IMRT", "3D-CRT", "SRS / SBRT"])
+        desc = {
+            "VMAT": "Machine rotates 360° around you and gives fast treatment.",
+            "IMRT": "Beam is split into small parts, more dose to tumor and less dose to normal organs.",
+            "3D-CRT": "Simple straight beam that gives dose directly to the tumor.",
+            "SRS / SBRT": "Very sharp high dose for small tumors in 1-2 days."
+        }
+        st.caption(desc[technique])
 
-        st.caption("**Varian Parts to remember:** Waveguide + Electron Gun -> Bending Magnet -> Target (X-ray) / Scattering Foil (Electron) -> Primary Collimator -> Monitor Chamber -> MLC (120 leaves) -> Jaws -> Patient")
-        st.caption("**Point:** FFF = Flattening Filter Free. Dose rate zyada, treatment time kam, SRS/SBRT me use hota hai.")
+    with col_v2:
+        st.markdown("**2. Imaging**")
+        imaging = st.selectbox("Imaging", ["CBCT", "kV-kV Pair", "MV Portal"])
+        match_mm = st.slider("CBCT Match Shift (mm)", 0.0, 5.0, 0.8, 0.1)
+        if match_mm <= 2.0:
+            st.success(f"Shift {match_mm} mm — Within Tolerance")
+        else:
+            st.error(f"Shift {match_mm} mm — Re-setup Required")
+
+    with col_v3:
+        st.markdown("**3. Delivery**")
+        mu = st.number_input("Total MU", 0, 2000, 250)
+        dose_rate = st.slider("Dose Rate (MU/min)", 100, 2400, 600, 100)
+        st.write(f"Est. Time: {mu/dose_rate:.1f} min")
+
+    st.caption("**Varian Parts to remember:** Waveguide + Electron Gun -> Bending Magnet -> Target (X-ray) / Scattering Foil (Electron) -> Primary Collimator -> Monitor Chamber -> MLC (120 leaves) -> Jaws -> Patient")
+    st.caption("**Point:** FFF = Flattening Filter Free. Dose rate zyada, treatment time kam, SRS/SBRT me use hota hai.")
 
     # ----- Beam Control -----
     cbct = st.checkbox("CBCT Matched", value=True)
