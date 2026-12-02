@@ -851,7 +851,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
     st.caption("**How CO-60 works:** Source drawer bahar aata hai -> Gamma rays (1.17 + 1.33 MeV) -> Collimator Jaws -> Patient. Drawer andar gaya to radiation band, lekin source khatam nahi hota, sirf shield me chhup jata hai.")
     st.caption("**Point:** LINAC me Power OFF = Radiation OFF. Co 60 me Source hamesha ON rehta hai, sirf drawer ke andar chhup jata hai. Isliye room me hamesha radiation monitor hota hai.")
     st.divider()
-st.subheader("☢️ Theratron - WORKING DIAGRAM | Gantry / SSD / Couch / Field Light")
+st.subheader(" CO 60 - DIAGRAM | Gantry / SSD / Couch / Field Light")
 
 c1, c2, c3 = st.columns(3)
 with c1:
@@ -860,7 +860,7 @@ with c1:
 with c2:
     field_x = st.slider("Field Size X (cm)", 5, 20, 10)
     field_y = st.slider("Field Size Y (cm)", 5, 20, 10)
-    field_light = st.toggle("💡 Field Light ON", value=True)
+    field_light = st.toggle(" Field Light ON", value=True)
 with c3:
     ssd = st.slider("SSD (cm) - Source to Skin", 60, 100, 80, 1)
     couch_v = st.slider("Couch UP / DOWN", -10, 10, 0)
@@ -916,7 +916,6 @@ st.components.v1.html(f"""
   </div>
 </div>
 """, height=900)
-
     # QA - Theratronics specific
     st.markdown("---")
     st.markdown("### Co-60 QA - Quality Assurance")
