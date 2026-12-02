@@ -529,7 +529,6 @@ if "PART 1" in part and mirror == "C — LINAC":
             st.markdown("**1. Plan Load**")
             plan_id = st.text_input("Plan ID / Patient ID", "i.e: PT-2026-001")
             technique = st.selectbox("Technique", ["VMAT", "IMRT", "3D-CRT", "SRS / SBRT"])
-            technique = st.selectbox("Technique", ["VMAT", "IMRT", "3D-CRT", "SRS / SBRT"])
 desc = {
     "VMAT": "Machine rotates 360° around you and gives fast treatment.",
     "IMRT": "Beam is split into small parts, more dose to tumor and less dose to normal organs.",
