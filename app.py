@@ -406,7 +406,7 @@ def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
 # ======================================================
 # MAIN C-LINAC BLOCK
 # ======================================================
-Beam ki direction centre ki taraf
+# Beam ki direction centre ki taraf
     bx = -hx
     by = -hy
 
