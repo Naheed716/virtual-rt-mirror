@@ -579,7 +579,7 @@ if mirror == "C — LINAC":
         st.success(f"LINAC {qa_freq} PASSED — Machine is safe for treatment.")
     else:
         st.error(f"LINAC {qa_freq} FAILED — Do NOT treat. Contact Physicist.")
-    elif mirror == "D — Cobalt-60":
+    if mirror == "D — Cobalt-60":
         st.subheader("D — Cobalt-60 Unit")
         source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
         beam_on = source_on
