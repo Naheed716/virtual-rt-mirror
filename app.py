@@ -389,61 +389,7 @@ if mirror == "B — TPS":
 
     if st.button("✦ APPROVE PLAN", use_container_width=True, key="approve_tps"):
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
-    # ======================================================
-# C — LINAC
-# ======================================================
-
-def get_field_info(x1, x2, y1, y2):
-    """Calculates field size and symmetry from jaw positions."""
-    field_x = x1 + x2
-    field_y = y1 + y2
-    shift_x = (x2 - x1) / 2
-    shift_y = (y2 - y1) / 2
-    if x1 == x2 and y1 == y2:
-        sym = "Symmetric Field — Centered"
-    else:
-        sym = f"Asymmetric Field — Shift {shift_x:.1f} cm X, {shift_y:.1f} cm Y"
-    return field_x, field_y, sym
-
-def plot_varian_linac(gantry, field_x, field_y, beam_on, cbct, energy="6 MV"):
-    """Draws Varian TrueBeam style LINAC - Working Diagram."""
-    fig, ax = plt.subplots(figsize=(7, 6))
-    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
-
-    # Room
-    ax.add_patch(patches.Rectangle((-14, -14), 28, 28, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
-    ax.text(-13, 13, "TREATMENT ROOM — VARIAN TRUEBEAM", fontsize=8, color="#6B7280", fontweight="bold")
-    ax.text(13, 13, f"{energy}", ha="right", fontsize=8, color="#6B7280", fontweight="bold")
-
-    # Couch + Patient - Isocenter at (0,0)
-    ax.add_patch(patches.Rectangle((-1.2, -5.5), 2.4, 11, facecolor="white", edgecolor="black", linewidth=1.2))
-    ax.add_patch(patches.Ellipse((0, 0), 4.5, 8, facecolor="#E5E7EB", edgecolor="black", linewidth=1.2))
-    ax.add_patch(patches.Circle((0, 0.5), 0.9, facecolor="#DC2626", edgecolor="black"))
-    ax.text(0, 0.5, "GTV", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
-    ax.text(0, -6.5, "COUCH + PATIENT", ha="center", fontsize=7, fontweight="bold", color="black")
-    # Isocenter cross
-    ax.plot([-1, 1], [0, 0], color="#DC2626", linewidth=1, linestyle="--")
-    ax.plot([0, 0], [-1, 1], color="#DC2626", linewidth=1, linestyle="--")
-    ax.text(1.4, 0.2, "ISOCENTER", fontsize=6, color="#DC2626", fontweight="bold")
-
-    # Gantry Stand - Varian style big drum
-    ax.add_patch(patches.Circle((0, -11), 3.2, facecolor="white", edgecolor="black", linewidth=1.5))
-    ax.text(0, -11, "GANTRY\nDRUM", ha="center", va="center", fontsize=7, color="black", fontweight="bold")
-
-    # Gantry Arm + Head
-    ang = math.radians(gantry)
-    dx = math.sin(ang) * 9.5
-    dy = math.cos(ang) * 9.5
-    ax.plot([0, dx], [-8, dy], color="#374151", linewidth=12, solid_capstyle='round', alpha=0.9)
-    # LINAC Head - Varian TrueBeam head
-    ax.add_patch(patches.FancyBboxPatch((dx-2.6, dy-1.8), 5.2, 3.6, boxstyle="round,pad=0.2", facecolor="white", edgecolor="black", linewidth=1.5))
-    ax.text(dx, dy+1.0, "VARIAN", ha="center", va="center", fontsize=7, color="#1E40AF", fontweight="bold")
-    ax.text(dx, dy+0.2, "TRUEBEAM HEAD", ha="center", va="center", fontsize=6, color="black", fontweight="bold")
-    ax.text(dx, dy-0.8, f"{field_x} x {field_y} cm", ha="center", va="center", fontsize=6, color="black")
-    # MLC leaves hint inside head
-    for i in range(5):
-        ax.plot([dx-1.8, dx-1.2], [dy-1.2+i*0.4, dy-1.2+i*0.4], color="#D4AF37", linewidth=2)
-
+    
     # Beam - Only when ON + CBCT matched
     if beam_on and cbct:
         ax.plot([dx, -1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
@@ -538,36 +484,191 @@ if mirror == "C — LINAC":
         if st.button("▶️ BEAM ON", use_container_width=True):
             if not cbct:
                 st.error("Cannot turn BEAM ON — CBCT Not Matched")
+        # ======================================================
+# C — LINAC | Advanced, Working Diagram
+# ======================================================
+
+def get_field_info(x1, x2, y1, y2):
+    """Field size + symmetry from jaw positions."""
+    field_x = x1 + x2
+    field_y = y1 + y2
+    shift_x = (x2 - x1) / 2
+    shift_y = (y2 - y1) / 2
+    if x1 == x2 and y1 == y2:
+        sym = "Symmetric Field — Centered"
+    else:
+        sym = f"Asymmetric Field — Shift {shift_x:.1f} cm X, {shift_y:.1f} cm Y"
+    return field_x, field_y, sym, shift_x, shift_y
+
+def plot_varian_linac(gantry, field_x, field_y, shift_x, shift_y, beam_on, cbct, energy="6 MV", couch_x=0, couch_y=0):
+    """Varian TrueBeam - Realistic working diagram. Gantry + Field + Couch sab live."""
+    fig, ax = plt.subplots(figsize=(7, 6.5))
+    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
+
+    # Room
+    ax.add_patch(patches.Rectangle((-15, -15), 30, 30, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
+    ax.text(-14, 14, "TREATMENT ROOM — VARIAN TRUEBEAM", fontsize=8, color="#6B7280", fontweight="bold")
+    ax.text(14, 14, f"{energy}", ha="right", fontsize=8, color="#6B7280", fontweight="bold")
+    ax.text(-14, -14, "SSD 100 cm  |  Isocenter at (0,0)", fontsize=7, color="#6B7280")
+
+    # Couch shift - Couch X/Y se patient thora move hoga
+    px, py = couch_x * 0.4, couch_y * 0.4
+    # Couch base
+    ax.add_patch(patches.Rectangle((-1.5+px, -7+py), 3, 14, facecolor="white", edgecolor="black", linewidth=1.2))
+    ax.add_patch(patches.Ellipse((px, py), 4.8, 8.5, facecolor="#E5E7EB", edgecolor="black", linewidth=1.2))
+    # GTV - shift ke sath move hota hai
+    ax.add_patch(patches.Circle((px, py+0.5), 0.95, facecolor="#DC2626", edgecolor="black"))
+    ax.text(px, py+0.5, "GTV", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
+    ax.text(px, py-5.8, "COUCH + PATIENT", ha="center", fontsize=7, fontweight="bold", color="black")
+    # Isocenter cross - fixed
+    ax.plot([-1.2, 1.2], [0, 0], color="#DC2626", linewidth=1, linestyle="--")
+    ax.plot([0, 0], [-1.2, 1.2], color="#DC2626", linewidth=1, linestyle="--")
+    ax.text(1.5, 0.3, "ISOCENTER", fontsize=6, color="#DC2626", fontweight="bold")
+
+    # Gantry Drum - Varian style
+    ax.add_patch(patches.Circle((0, -11.5), 3.4, facecolor="white", edgecolor="black", linewidth=1.6))
+    ax.add_patch(patches.Circle((0, -11.5), 2.2, facecolor="#E5E7EB", edgecolor="#9CA3AF"))
+    ax.text(0, -11.5, f"GANTRY\n{gantry}°", ha="center", va="center", fontsize=7, color="black", fontweight="bold")
+
+    # Gantry Arm + Head - Angle ke sath ghoomta hai
+    ang = math.radians(gantry)
+    dx = math.sin(ang) * 9.8
+    dy = math.cos(ang) * 9.8
+    ax.plot([0, dx], [-8.5, dy], color="#374151", linewidth=13, solid_capstyle='round', alpha=0.95)
+    # Head
+    ax.add_patch(patches.FancyBboxPatch((dx-2.8, dy-1.9), 5.6, 3.8, boxstyle="round,pad=0.2", facecolor="white", edgecolor="black", linewidth=1.5))
+    ax.text(dx, dy+1.05, "VARIAN", ha="center", va="center", fontsize=7, color="#1E40AF", fontweight="bold")
+    ax.text(dx, dy+0.25, "TRUEBEAM HEAD", ha="center", va="center", fontsize=6, color="black", fontweight="bold")
+    ax.text(dx, dy-0.6, f"{field_x} x {field_y} cm", ha="center", va="center", fontsize=6, color="black")
+    # MLC leaves - Field size ke hisab se khulte hain
+    leaf_w = field_x / 10.0
+    for i in range(5):
+        ax.add_patch(patches.Rectangle((dx-2.2, dy-1.5+i*0.35), leaf_w*0.4, 0.25, facecolor="#D4AF37", edgecolor="black", linewidth=0.5))
+        ax.add_patch(patches.Rectangle((dx+2.2-leaf_w*0.4, dy-1.5+i*0.35), leaf_w*0.4, 0.25, facecolor="#D4AF37", edgecolor="black", linewidth=0.5))
+
+    # Beam Cone - Field size ke hisab se chaura / patla
+    if beam_on and cbct:
+        half_w = 0.8 + field_x * 0.12
+        ax.plot([dx, px-half_w], [dy, py+0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.plot([dx, px+half_w], [dy, py+0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.add_patch(patches.Polygon([[dx, dy], [px-half_w, py+0.5], [px+half_w, py+0.5]], facecolor="#D4AF37", alpha=0.22, edgecolor="#D4AF37"))
+        ax.add_patch(patches.Circle((px, py), 1.6, facecolor="#D4AF37", alpha=0.3, edgecolor="#D4AF37"))
+        ax.text(7.5, 7.5, f"BEAM ON\n{energy}\n{field_x} x {field_y} cm\nGantry {gantry}°", ha="center", fontsize=8, fontweight="bold", color="#92400E",
+                bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
+        # Dose wash on patient
+        ax.add_patch(patches.Circle((px, py+0.5), 1.2, facecolor="#F59E0B", alpha=0.35))
+    elif beam_on and not cbct:
+        ax.text(0, 7, "BEAM BLOCKED\nCBCT Not Matched", ha="center", fontsize=9, fontweight="bold", color="white",
+                bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
+
+    ax.set_xlim(-15, 15); ax.set_ylim(-15, 15); ax.set_aspect("equal")
+    ax.set_title(f"Varian TrueBeam — Gantry {gantry}° — Field {field_x} x {field_y} cm — {energy}", fontweight="bold", color="black")
+    ax.axis("off")
+    return fig
+
+def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
+    return (98 <= q1 <= 102) and (q2 <= 3) and (q3 <= 2) and (q4 <= 1) and (q5 <= 2) and q6 and q7 and q8
+
+if mirror == "C — LINAC":
+    st.subheader("C — Linear Accelerator (LINAC)")
+    st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
+    linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True)
+
+    # Angle + Energy - Diagram inhi se chalega
+    st.markdown("### ✦ Angle Settings")
+    c_g1, c_g2 = st.columns(2)
+    with c_g1:
+        energy = st.selectbox("Energy", ["6 MV", "10 MV", "6 MV FFF", "10 MV FFF", "6 MeV Electron", "9 MeV Electron"], index=0)
+        gantry = st.slider("Gantry Angle", 0, 360, 90, 5)
+        st.caption(f"Gantry {gantry}° — 0° = Top (AP), 90° = Side, 180° = Bottom (PA), 270° = Other Side")
+    with c_g2:
+        collimator = st.slider("Collimator Angle", 0, 360, 0, 5)
+        couch_angle = st.slider("Couch Angle", 0, 360, 0, 5)
+        st.caption("Collimator = Head ke andar MLC ka rotation. Couch Angle = Non-coplanar beams ke liye.")
+
+    # Field Settings
+    st.markdown("### ✦ Field Settings — Collimator Jaws")
+    st.caption("X1 = Left Jaw | X2 = Right Jaw | Y1 = Upper Jaw | Y2 = Lower Jaw | Field X = X1 + X2 | Field Y = Y1 + Y2")
+    j1, j2 = st.columns(2)
+    with j1:
+        x1 = st.slider("X1 — Left Jaw (cm)", 0, 10, 5, 1)
+        y1 = st.slider("Y1 — Upper Jaw (cm)", 0, 10, 5, 1)
+    with j2:
+        x2 = st.slider("X2 — Right Jaw (cm)", 0, 10, 5, 1)
+        y2 = st.slider("Y2 — Lower Jaw (cm)", 0, 10, 5, 1)
+
+    field_x, field_y, sym, shift_x, shift_y = get_field_info(x1, x2, y1, y2)
+    st.markdown(f'<div style="background:white; padding:12px 14px; border-radius:8px; border:1px solid #CCCCCC; font-size:13px; color:black;"><b>Field Size: {field_x} x {field_y} cm</b> &nbsp;|&nbsp; X1 {x1} + X2 {x2} = {field_x} &nbsp;|&nbsp; Y1 {y1} + Y2 {y2} = {field_y} &nbsp;|&nbsp; {sym} &nbsp;|&nbsp; Collimator {collimator}° | Couch Angle {couch_angle}°</div>', unsafe_allow_html=True)
+
+    # Couch Position
+    st.markdown("### Couch Position")
+    cx = st.slider("Couch X", -5, 5, 0)
+    cy = st.slider("Couch Y", -5, 5, 0)
+    cz = st.slider("Couch Z", -5, 5, 0)
+    st.write(f"Gantry: {gantry}° | Collimator: {collimator}° | Couch Angle: {couch_angle}° | Field: {field_x} x {field_y} cm | Couch Shift: {cx}, {cy}, {cz} | SSD 100 cm | Energy {energy}")
+
+    if linac_mode == "Real LINAC - Varian TrueBeam":
+        st.markdown("### ✦ Varian TrueBeam — Real Machine Workflow")
+        st.info("TrueBeam me plan pehle TPS se aata hai, phir CBCT se match hota hai, phir hi beam ON hota hai.")
+        col_v1, col_v2, col_v3 = st.columns(3)
+        with col_v1:
+            st.markdown("**1. Plan Load**")
+            plan_id = st.text_input("Plan ID / Patient ID", "PT-2026-001")
+            technique = st.selectbox("Technique", ["VMAT", "IMRT", "3D-CRT", "SRS / SBRT"])
+        with col_v2:
+            st.markdown("**2. Imaging**")
+            imaging = st.selectbox("Imaging", ["CBCT", "kV-kV Pair", "MV Portal"])
+            match_mm = st.slider("CBCT Match Shift (mm)", 0.0, 5.0, 0.8, 0.1)
+            if match_mm <= 2.0:
+                st.success(f"Shift {match_mm} mm — Within Tolerance")
+            else:
+                st.error(f"Shift {match_mm} mm — Re-setup Required")
+        with col_v3:
+            st.markdown("**3. Delivery**")
+            mu = st.number_input("Total MU", 0, 2000, 250)
+            dose_rate = st.slider("Dose Rate (MU/min)", 100, 2400, 600, 100)
+            st.write(f"Est. Time: {mu/dose_rate:.1f} min")
+        st.caption("**Varian Parts:** Electron Gun -> Waveguide -> Bending Magnet (270°) -> Target (X-ray) / Scattering Foil (Electron) -> Primary Collimator -> Monitor Chamber -> MLC (120 leaves) -> Jaws -> Patient")
+        st.caption("**Point:** FFF = Flattening Filter Free. Dose rate zyada, treatment time kam, SRS/SBRT me use hota hai.")
+
+    # Beam Control
+    cbct = st.checkbox("CBCT Matched", value=True)
+    if not cbct:
+        st.warning("CBCT Not Matched — Beam will NOT turn ON")
+    if "beam_on_state" not in st.session_state:
+        st.session_state.beam_on_state = False
+    b1, b2 = st.columns(2)
+    with b1:
+        if st.button("▶️ BEAM ON", use_container_width=True):
+            if not cbct:
+                st.error("Cannot turn BEAM ON — CBCT Not Matched")
             else:
                 st.session_state.beam_on_state = True
     with b2:
         if st.button("⏸️ BEAM OFF", use_container_width=True):
             st.session_state.beam_on_state = False
-
     beam_on = st.session_state.beam_on_state
     if beam_on:
-        st.success(f"Beam is ON — Delivering {field_x} x {field_y} cm field at Gantry {gantry}° — {energy}")
+        st.success(f"Beam is ON — {field_x} x {field_y} cm at Gantry {gantry}° — {energy}")
     else:
         st.info("Beam is OFF")
 
-    st.pyplot(plot_varian_linac(gantry, field_x, field_y, beam_on, cbct, energy))
-    st.caption("**How it works:** Electron Gun -> Waveguide (microwave se accelerate) -> Bending Magnet (270°) -> Target -> X-ray -> MLC shapes the beam -> Tumor. Isocenter is where gantry axis and beam axis meet.")
-    st.caption("**Point:** LINAC me koi radioactive source nahi hota. Power OFF = Radiation OFF. Isliye Cobalt-60 se safe hai.")
+    st.pyplot(plot_varian_linac(gantry, field_x, field_y, shift_x, shift_y, beam_on, cbct, energy, cx, cy))
+    st.caption("**How it works:** Electron Gun -> Waveguide (microwave se accelerate) -> Bending Magnet -> Target -> X-ray -> MLC shapes beam -> Tumor. Isocenter = jahan gantry axis aur beam axis milte hain.")
+    st.caption("**Point:** LINAC me koi radioactive source nahi. Power OFF = Radiation OFF. Isliye Cobalt-60 se safe hai.")
 
-    # ----- LINAC QA -----
+    # QA
     st.markdown("---")
     st.markdown("### LINAC QA — Quality Assurance")
-    st.caption("QA = Quality Assurance. Verification before the first patient. Treatment is permitted only after QA passes.")
     qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="linac_qa_type")
     q1 = st.slider("Output — Measured Dose (cGy) for 100 MU", 90, 110, 100, 1, key="linac_output")
-    q2 = st.slider("Flatness (%) — Beam should be flat", 0.0, 5.0, 1.5, 0.1, key="linac_flat")
-    q3 = st.slider("Symmetry (%) — Left and Right should be equal", 0.0, 5.0, 1.0, 0.1, key="linac_sym")
+    q2 = st.slider("Flatness (%)", 0.0, 5.0, 1.5, 0.1, key="linac_flat")
+    q3 = st.slider("Symmetry (%)", 0.0, 5.0, 1.0, 0.1, key="linac_sym")
     q4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="linac_laser")
     q5 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="linac_light")
     q6 = st.checkbox("Door Interlock Working?", value=True, key="linac_door")
     q7 = st.checkbox("Emergency Stop Working?", value=True, key="linac_emg")
     q8 = st.checkbox("Gantry / Couch Movement OK?", value=True, key="linac_move")
-
     linac_pass = check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8)
     st.table({
         "QA Test": ["Output", "Flatness", "Symmetry", "Laser Alignment", "Light Field Match", "Door Interlock", "Emergency Stop", "Gantry / Couch"],
@@ -579,46 +680,186 @@ if mirror == "C — LINAC":
         st.success(f"LINAC {qa_freq} PASSED — Machine is safe for treatment.")
     else:
         st.error(f"LINAC {qa_freq} FAILED — Do NOT treat. Contact Physicist.")
-    if mirror == "D — Cobalt-60":
-        st.subheader("D — Cobalt-60 Unit")
-        source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
-        beam_on = source_on
-        draw_machine_diagram(machine, gantry, x1, x2, y1, y2, beam_on)
-        st.write("**Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV | SSD 80 cm**")
-        st.markdown("### Collimator Jaws")
-        cx1 = st.slider("X1 - Left Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx1_{key_prefix}")
-        cy1 = st.slider("Y1 - Upper Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy1_{key_prefix}")
-        cx2 = st.slider("X2 - Right Jaw (cm)", 0.0, 20.0, 5.0, key=f"cx2_{key_prefix}")
-        cy2 = st.slider("Y2 - Lower Jaw (cm)", 0.0, 20.0, 5.0, key=f"cy2_{key_prefix}")
-        c_field_x = cx1 + cx2
-        c_field_y = cy1 + cy2
-        c_shift_x = (cx2 - cx1) / 2
-        c_shift_y = (cy2 - cy1) / 2
-        c_sym = "Symmetric Field" if cx1 == cx2 and cy1 == cy2 else f"Asymmetric Field - Shift X: {c_shift_x} cm, Y: {c_shift_y} cm"
-        st.markdown(f"**Field Size: {c_field_x} x {c_field_y} cm | {c_sym}**")
-        years = st.slider("Source Age (Years)", 0.0, 10.0, 2.0, key=f"age_{key_prefix}")
-        init_rate = 2.0
-        decayed = init_rate * (0.5 ** (years / 5.27))
-        st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
-        beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key=f"beam_{key_prefix}")
-        dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key=f"dose_{key_prefix}")
-        fx = st.slider("Fractions", 10, 35, 30, key=f"fx_{key_prefix}")
-        st.markdown("---")
-        st.markdown("### Cobalt-60 QA - Quality Assurance")
-        st.caption("QA = Quality Assurance. Verification before the first patient. Source movement and timer must be correct.")
-        c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_qa_type")
-        cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed, 2), 0.05, key="cobalt_output")
-        cq2 = st.slider("Timer Error (sec) - Set Time vs Actual Time", 0.0, 5.0, 0.5, 0.1, key="cobalt_timer")
-        cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_light")
-        cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_laser")
-        cq5 = st.checkbox("Source Moves ON and OFF Smoothly?", value=True, key="cobalt_source_move")
-        cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_door")
-        cq7 = st.checkbox("Emergency Stop Working?", value=True, key="cobalt_emg")
-        cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_monitor")
-        cobalt_pass = (abs(cq1 - decayed) <= 2)
-        st.table({"QA Test": ["Output"]})
-        st.success("Cobalt-60 PASSED - Safe") if cobalt_pass else st.error("Cobalt-60 FAILED - Do NOT treat")
-if "PART 2" in part:
+# ======================================================
+# D — COBALT-60 | THERATRONICS THERATRON
+# ======================================================
+
+def cobalt_decayed_rate(years, init_rate=2.0, half_life=5.27):
+    """Decay: A = A0 * (0.5)^(t / T_half)"""
+    return init_rate * (0.5 ** (years / half_life))
+
+def plot_theratronics_unit(source_on, field_x, field_y, gantry=0, couch_x=0, couch_y=0):
+    """Theratronics Theratron - C-Arm style, Realistic diagram."""
+    fig, ax = plt.subplots(figsize=(7, 6.5))
+    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
+    ax.add_patch(patches.Rectangle((-15, -15), 30, 30, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
+    ax.text(-14, 14, "TREATMENT ROOM — THERATRONICS THERATRON", fontsize=8, color="#6B7280", fontweight="bold")
+    ax.text(14, 14, "Co-60 | 1.25 MeV | SSD 80 cm", ha="right", fontsize=8, color="#6B7280", fontweight="bold")
+    ax.text(-14, -14, "Theratronics International Ltd. — Canada", fontsize=7, color="#6B7280")
+
+    # Couch + Patient
+    px, py = couch_x * 0.4, couch_y * 0.4
+    ax.add_patch(patches.Rectangle((-1.5+px, -7+py), 3, 14, facecolor="white", edgecolor="black", linewidth=1.2))
+    ax.add_patch(patches.Ellipse((px, py), 4.8, 8.5, facecolor="#E5E7EB", edgecolor="black", linewidth=1.2))
+    ax.add_patch(patches.Circle((px, py+0.5), 0.95, facecolor="#DC2626", edgecolor="black"))
+    ax.text(px, py+0.5, "GTV", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
+    ax.text(px, py-5.8, "COUCH + PATIENT", ha="center", fontsize=7, fontweight="bold", color="black")
+    # Isocenter
+    ax.plot([-1.2, 1.2], [0, 0], color="#DC2626", linewidth=1, linestyle="--")
+    ax.plot([0, 0], [-1.2, 1.2], color="#DC2626", linewidth=1, linestyle="--")
+    ax.text(1.5, 0.3, "ISOCENTER", fontsize=6, color="#DC2626", fontweight="bold")
+
+    # Theratronics C-Arm - Yehi iski pehchan hai, LINAC jaisa drum nahi hota
+    # Base stand
+    ax.add_patch(patches.Rectangle((-2.5, -13), 5, 3, facecolor="#374151", edgecolor="black"))
+    ax.text(0, -11.5, "THERATRONICS\nBASE", ha="center", va="center", fontsize=6, color="white", fontweight="bold")
+    # C-Arm curve - Gantry angle ke sath ghoomta hai
+    ang = math.radians(gantry)
+    dx = math.sin(ang) * 9.8
+    dy = math.cos(ang) * 9.8
+    # C-Arm arc
+    theta = np.linspace(math.radians(gantry-70), math.radians(gantry+70), 50)
+    arc_x = np.sin(theta) * 9.8
+    arc_y = np.cos(theta) * 9.8
+    ax.plot(arc_x, arc_y, color="#374151", linewidth=8, alpha=0.9, solid_capstyle='round')
+    ax.plot([0, dx], [-10, dy], color="#6B7280", linewidth=4, linestyle="--", alpha=0.5)
+
+    # Theratron Head - Heavy lead shielded head
+    ax.add_patch(patches.FancyBboxPatch((dx-3.0, dy-2.0), 6.0, 4.0, boxstyle="round,pad=0.2", facecolor="#FEF3C7", edgecolor="black", linewidth=1.6))
+    ax.text(dx, dy+1.15, "THERATRONICS", ha="center", va="center", fontsize=7, color="#92400E", fontweight="bold")
+    ax.text(dx, dy+0.35, "THERATRON HEAD", ha="center", va="center", fontsize=6, color="black", fontweight="bold")
+    ax.text(dx, dy-0.45, f"{field_x} x {field_y} cm", ha="center", va="center", fontsize=6, color="black")
+    ax.text(dx, dy-1.15, "Pb Shielded", ha="center", va="center", fontsize=5, color="#6B7280")
+
+    # Source Drawer - Theratronics me source drawer me hota hai
+    if source_on:
+        # Source drawer bahar - beam window pe
+        ax.add_patch(patches.Rectangle((dx-0.9, dy-1.6), 1.8, 0.8, facecolor="#D4AF37", edgecolor="black"))
+        ax.text(dx, dy-1.2, "Co-60", ha="center", va="center", fontsize=6, fontweight="bold")
+        half_w = 0.8 + field_x * 0.12
+        ax.plot([dx, px-half_w], [dy, py+0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.plot([dx, px+half_w], [dy, py+0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.add_patch(patches.Polygon([[dx, dy], [px-half_w, py+0.5], [px+half_w, py+0.5]], facecolor="#D4AF37", alpha=0.22, edgecolor="#D4AF37"))
+        ax.add_patch(patches.Circle((px, py), 1.6, facecolor="#D4AF37", alpha=0.3, edgecolor="#D4AF37"))
+        # Penumbra - Theratron ka penumbra bara hota hai
+        ax.add_patch(patches.Circle((px, py+0.5), 2.3, facecolor="none", edgecolor="#D4AF37", linewidth=1, linestyle="--"))
+        ax.text(7.5, 7.5, f"BEAM ON\nTheratron\n{field_x} x {field_y} cm\nGantry {gantry}°", ha="center", fontsize=8, fontweight="bold", color="#92400E",
+                bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
+        ax.text(-7.5, 7.5, "PENUMBRA\nWider than LINAC\nSource size ~2 cm", ha="center", fontsize=7, fontweight="bold", color="#6B7280",
+                bbox=dict(facecolor="white", edgecolor="#CCCCCC", boxstyle="round,pad=0.3"))
+    else:
+        # Source drawer andar - shielded position
+        ax.add_patch(patches.Rectangle((dx-0.9, dy+1.0), 1.8, 0.8, facecolor="#6B7280", edgecolor="black"))
+        ax.text(dx, dy+1.4, "Co-60", ha="center", va="center", fontsize=6, fontweight="bold", color="white")
+        ax.text(7.5, 7.5, "SOURCE PARKED\nIN SHIELD\nDrawer IN", ha="center", fontsize=8, fontweight="bold", color="black",
+                bbox=dict(facecolor="white", edgecolor="black", boxstyle="round,pad=0.4"))
+
+    ax.set_xlim(-15, 15); ax.set_ylim(-15, 15); ax.set_aspect("equal")
+    status = "SOURCE ON - Drawer OUT" if source_on else "SOURCE OFF - Drawer IN / SHIELDED"
+    ax.set_title(f"Theratronics Theratron — Gantry {gantry}° — Field {field_x} x {field_y} cm — {status}", fontweight="bold", color="black")
+    ax.axis("off")
+    return fig
+
+if mirror == "D — Cobalt-60":
+    st.subheader("D — Cobalt-60 Unit — Theratronics Theratron")
+    st.caption("Theratronics Theratron — Made by Theratronics International Ltd., Canada. Most common Cobalt unit in Pakistan.")
+    cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Real Cobalt-60 - Theratronics Theratron"], horizontal=True)
+
+    # Theratron Model select - Real wala
+    if cobalt_mode == "Real Cobalt-60 - Theratronics Theratron":
+        thera_model = st.selectbox("Theratronics Model", ["Theratron 780", "Theratron Equinox 100", "Theratron Phoenix", "Theratron 780-C"], index=0)
+        model_info = {
+            "Theratron 780": "Classic model — Fixed SSD 80 cm — Field up to 35 x 35 cm — Most hospitals me yehi hai",
+            "Theratron Equinox 100": "Newer model — Digital timer + Better penumbra trimmer — SSD 80 / 100 cm",
+            "Theratron Phoenix": "Latest — Fully digital console — MLC option — Advanced safety interlocks",
+            "Theratron 780-C": "780 ka upgraded version — Improved couch + Collimator"
+        }
+        st.info(f"**{thera_model}:** {model_info[thera_model]}")
+    else:
+        thera_model = "Theratron 780 (Simulated)"
+
+    # Angle Settings
+    st.markdown("### ✦ Angle Settings")
+    c_g1, c_g2 = st.columns(2)
+    with c_g1:
+        cobalt_gantry = st.slider("Gantry Angle", 0, 360, 0, 5)
+        st.caption(f"Gantry {cobalt_gantry}° — 0° = Top (AP), 90° = Side, 180° = Bottom (PA)")
+    with c_g2:
+        cobalt_couch_angle = st.slider("Couch Angle", 0, 360, 0, 5)
+        st.caption("Couch Angle = Non-coplanar setup ke liye.")
+
+    source_on = st.radio("Source", ["ON - Drawer Bahar", "OFF - Drawer Andar"], key="cobalt_source") == "ON - Drawer Bahar"
+    st.write(f"**Machine: {thera_model} | Source: Co-60 | Half-Life 5.27 years | Energy 1.17 + 1.33 MeV (Avg 1.25 MeV) | SSD 80 cm**")
+
+    # Field Settings - Theratronics ke jaws
+    st.markdown("### ✦ Field Settings — Theratron Collimator")
+    st.caption("Theratron me 2 pairs jaws hote hain + Penumbra Trimmer. Field SSD 80 cm pe measure hota hai.")
+    cx1 = st.slider("X1 - Left Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cx1")
+    cy1 = st.slider("Y1 - Upper Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cy1")
+    cx2 = st.slider("X2 - Right Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cx2")
+    cy2 = st.slider("Y2 - Lower Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cy2")
+    c_field_x = cx1 + cx2
+    c_field_y = cy1 + cy2
+    c_shift_x = (cx2 - cx1) / 2
+    c_shift_y = (cy2 - cy1) / 2
+    c_sym = "Symmetric Field" if cx1 == cx2 and cy1 == cy2 else f"Asymmetric Field - Shift X: {c_shift_x} cm, Y: {c_shift_y} cm"
+    st.markdown(f"**Field Size: {c_field_x} x {c_field_y} cm | {c_sym} | Couch Angle {cobalt_couch_angle}° | SSD 80 cm**")
+
+    # Couch
+    ccx = st.slider("Couch X", -5, 5, 0, key="cobalt_couch_x")
+    ccy = st.slider("Couch Y", -5, 5, 0, key="cobalt_couch_y")
+
+    # Decay + Timer - Theratronics ka timer sab se important hai
+    years = st.slider("Source Age (Years)", 0.0, 10.0, 2.0, key="cobalt_age")
+    init_rate = 2.0
+    decayed = cobalt_decayed_rate(years, init_rate)
+    st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
+    st.caption(f"**Formula:** A = A0 x (0.5)^(t / 5.27) = {init_rate} x (0.5)^({years} / 5.27) = {decayed:.2f} Gy/min")
+    if decayed < 1.0:
+        st.warning("Source is weak — Treatment time will be long. Theratronics se source replacement chahiye.")
+
+    dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key="cobalt_dose")
+    fx = st.slider("Fractions", 10, 35, 30, key="cobalt_fx")
+    dose_per_fx = dose_c / fx
+    time_per_fx = dose_per_fx / decayed if decayed > 0 else 0
+    st.write(f"Dose per fraction: {dose_per_fx:.2f} Gy | **Timer Setting: {time_per_fx:.1f} min** at {decayed:.2f} Gy/min")
+    st.caption("**Theratron Timer:** Theratron me dose time se di jati hai. Timer galat hua to dose galat hogi. Isliye Timer QA sab se important hai.")
+
+    if cobalt_mode == "Real Cobalt-60 - Theratronics Theratron":
+        beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key="cobalt_beam")
+        st.caption(f"**{beams}:** Palliative me single field, pelvis/chest me parallel opposed, 4-field box me dose distribution behtar.")
+        st.caption("**Point:** Theratron me MLC nahi hota, sirf jaws + Cerrobend blocks se field banta hai. Isliye IMRT / VMAT nahi ho sakta.")
+        st.caption("**Point:** Theratron ka Penumbra LINAC se zyada hota hai kyunki source ka size ~2 cm hota hai. Penumbra Trimmer isko kam karta hai.")
+
+    st.pyplot(plot_theratronics_unit(source_on, c_field_x, c_field_y, cobalt_gantry, ccx, ccy))
+    st.caption("**How Theratron works:** Source drawer bahar aata hai -> Gamma rays (1.17 + 1.33 MeV) -> Collimator Jaws -> Patient. Drawer andar gaya to radiation band, lekin source khatam nahi hota, sirf shield me chhup jata hai.")
+    st.caption("**Point:** LINAC me Power OFF = Radiation OFF. Theratron me Source hamesha ON rehta hai, sirf drawer ke andar chhup jata hai. Isliye room me hamesha radiation monitor hota hai.")
+
+    # QA - Theratronics specific
+    st.markdown("---")
+    st.markdown("### Theratronics Theratron QA - Quality Assurance")
+    c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_qa_type")
+    cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed, 2), 0.05, key="cobalt_output")
+    cq2 = st.slider("Timer Error (sec) - Set Time vs Actual Time", 0.0, 5.0, 0.5, 0.1, key="cobalt_timer")
+    cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_light")
+    cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_laser")
+    cq5 = st.checkbox("Source Drawer Moves ON and OFF Smoothly?", value=True, key="cobalt_source_move")
+    cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_door")
+    cq7 = st.checkbox("Emergency Stop + Source Retract Working?", value=True, key="cobalt_emg")
+    cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_monitor")
+    cobalt_pass = (abs(cq1 - decayed) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
+    st.table({
+        "QA Test": ["Output", "Timer Error", "Light Field Match", "Laser Alignment", "Drawer Movement", "Door Interlock", "Emergency Retract", "Room Monitor"],
+        "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "OK" if cq5 else "FAIL", "OK" if cq6 else "FAIL", "OK" if cq7 else "FAIL", "OK" if cq8 else "FAIL"],
+        "Tolerance": [f"{decayed:.2f} ± 0.05 Gy/min", "< 1 sec", "< 2 mm", "< 1 mm", "Must be OK", "Must be OK", "Must be OK", "Must be OK"],
+        "Status": ["PASS" if abs(cq1 - decayed) <= 0.05 else "FAIL", "PASS" if cq2 <= 1.0 else "FAIL", "PASS" if cq3 <= 2.0 else "FAIL", "PASS" if cq4 <= 1.0 else "FAIL", "PASS" if cq5 else "FAIL", "PASS" if cq6 else "FAIL", "PASS" if cq7 else "FAIL", "PASS" if cq8 else "FAIL"]
+    })
+    if cobalt_pass:
+        st.success(f"Theratronics {c_qa_freq} PASSED - Safe for treatment.")
+    else:
+        st.error(f"Theratronics {c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
+        
+        if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
     st.write("The clinical workflow shown in Part 1 is explained here through fundamental optics.")
     optics_mirror = st.radio("Select Optics Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
