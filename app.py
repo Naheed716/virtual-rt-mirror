@@ -394,14 +394,14 @@ if "PART 1" in part and mirror == "B — TPS":
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
     
     # Beam - Only when ON + CBCT matched
-    if beam_on and cbct:
+    if "PART 1" in part and mirror == "C — LINAC" and beam_on and cbct:
         ax.plot([dx, -1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
         ax.plot([dx, 1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
         ax.add_patch(patches.Polygon([[dx, dy], [-1.5, 0.5], [1.5, 0.5]], facecolor="#D4AF37", alpha=0.25, edgecolor="#D4AF37"))
         ax.add_patch(patches.Circle((0, 0), 1.8, facecolor="#D4AF37", alpha=0.3, edgecolor="#D4AF37"))
         ax.text(7, 7, f"BEAM ON\n{energy}\n{field_x} x {field_y} cm", ha="center", fontsize=8, fontweight="bold", color="#92400E",
                 bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
-    elif beam_on and not cbct:
+    elif "PART 1" in part and mirror == "C — LINAC" and beam_on and not cbct:
         ax.text(0, 7, "BEAM BLOCKED\nCBCT Not Matched", ha="center", fontsize=9, fontweight="bold", color="white",
                 bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
 
