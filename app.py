@@ -746,7 +746,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_d_q6")
         cq7 = st.checkbox("Emergency Stop + Source Retract Working?", value=True, key="cobalt_d_q7")
         cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_d_q8")
-                real_pass = (abs(cq1 - decayed_r) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
+        real_pass = (abs(cq1 - decayed_r) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
         st.table({
             "QA Test": ["Output", "Timer", "Light Field", "Laser", "Drawer", "Door", "Emergency", "Monitor"],
             "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "OK" if cq5 else "FAIL", "OK" if cq6 else "FAIL", "OK" if cq7 else "FAIL", "OK" if cq8 else "FAIL"],
