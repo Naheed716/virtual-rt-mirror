@@ -746,18 +746,17 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_d_q6")
         cq7 = st.checkbox("Emergency Stop + Source Retract Working?", value=True, key="cobalt_d_q7")
         cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_d_q8")
-        real_pass = (abs(cq1 - decayed_r) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
+                real_pass = (abs(cq1 - decayed_r) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
         st.table({
-            "QA Test": ["Output", "Timer Error", "Light Field Match", "Laser Alignment", "Drawer Movement", "Door Interlock", "Emergency Retract", "Room Monitor"],
+            "QA Test": ["Output", "Timer", "Light Field", "Laser", "Drawer", "Door", "Emergency", "Monitor"],
             "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "OK" if cq5 else "FAIL", "OK" if cq6 else "FAIL", "OK" if cq7 else "FAIL", "OK" if cq8 else "FAIL"],
-            "Tolerance": [f"{decayed_r:.2f} +/- 0.05 Gy/min", "< 1 sec", "< 2 mm", "< 1 mm", "Must be OK", "Must be OK", "Must be OK", "Must be OK"],
+            "Tolerance": ["+/- 0.05", "< 1 sec", "< 2 mm", "< 1 mm", "Must be OK", "Must be OK", "Must be OK", "Must be OK"],
             "Status": ["PASS" if abs(cq1 - decayed_r) <= 0.05 else "FAIL", "PASS" if cq2 <= 1.0 else "FAIL", "PASS" if cq3 <= 2.0 else "FAIL", "PASS" if cq4 <= 1.0 else "FAIL", "PASS" if cq5 else "FAIL", "PASS" if cq6 else "FAIL", "PASS" if cq7 else "FAIL", "PASS" if cq8 else "FAIL"]
         })
         if real_pass:
             st.success(f"{c_qa_freq} PASSED - Safe for treatment.")
-            else:
-                st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
-
+        else:
+            st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
 if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
     st.caption("This Part is Pure Optics. Each module starts with an Optics Lab experiment, then shows its medical use.")
