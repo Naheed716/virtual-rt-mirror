@@ -11,17 +11,30 @@ import matplotlib.patches as patches
 st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
     page_icon="🩻",
-    layout="centered"
+    layout="wide",
+    initial_sidebar_state="collapsed"
+    st.markdown("""
+<style>
+    [data-testid="stSidebar"] {display: none;}
+    [data-testid="collapsedControl"] {display: none;}
+    #MainMenu {visibility: hidden;}
+    header {visibility: hidden;}
+    footer {visibility: hidden;}
+    .block-container {padding-top: 8px; padding-bottom: 10px; max-width: 1000px;}
+    div[data-testid="stSegmentedControl"] button {
+        border-radius: 20px !important;
+        font-weight: 600 !important;
+        padding: 6px 14px !important;
+    }
+    div[data-testid="stSegmentedControl"] button[aria-pressed="true"] {
+        background: #D4AF37 !important;
+        color: black !important;
+    }
+</style>
+""", unsafe_allow_html=True)
 )
-# ===== SIDEBAR =====
-page = st.sidebar.radio(
-    "Go To Module",
-    ["RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"]
-)
-st.sidebar.markdown("---")
-st.sidebar.info("Virtual RT Mirror")
-
-if page == "👩🏻‍⚕️ AI Tutor":
+page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
+if page == "👩🏻‍⚕️ AI Tutor":page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
     st.title("👩🏻‍⚕️ AI Tutor")
     st.caption("Ask anything about RT ✨")
 
@@ -97,8 +110,7 @@ p = PATIENTS["BRAIN"]
 patient = "BRAIN"
 def prof_card(label, value, accent="#D4AF37"):
     st.markdown(f'<div style="background:#141414; padding:16px 12px; border-radius:12px; border:1px solid #2A2A2A; border-top:3px solid {accent}; text-align:center;"><div style="font-size:11px; letter-spacing:1.2px; color:#999999; font-weight:700;">{label}</div><div style="font-size:15px; color:#FFFFFF; font-weight:700; margin-top:6px; line-height:1.3;">{value}</div></div>', unsafe_allow_html=True)
-part = st.radio("Select Section", ["PART 1 — Virtual RT Mirror", "PART 2 — Optics Behind It"], horizontal=True)
-mirror = "A — CT Sim"
+part = st.segmented_control("Select Section", ["PART 1 — Virtual RT Mirror", "PART 2 — Optics Behind It"], default="PART 1 — Virtual RT Mirror", key="part_tabs")
 ct_mode = "Simulated CT"
 tps_mode = "Simulated TPS"
 
@@ -130,8 +142,8 @@ if "PART 1" in part:
     else: st.caption("Prone — Patient lying face down. Used in Breast to spare Heart, in CSI to keep Spine straight.")
     st.divider()
     st.subheader("Select Module")
-    mirror = st.radio("Select Module", ["A — CT Sim", "B — TPS", "C — LINAC", "D — Cobalt-60"], horizontal=True)
-      # Default values taake NameError na aaye
+    mirror = st.segmented_control("Select Module", ["A — CT Sim", "B — TPS", "C — LINAC", "D — Cobalt-60"], default="A — CT Sim", key="mirror_tabs")
+    # Default values taake NameError na aaye
     ct_mode = "Simulated CT"
     tps_mode = "Simulated TPS"
 
