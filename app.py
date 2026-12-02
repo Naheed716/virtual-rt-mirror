@@ -391,7 +391,7 @@ if mirror == "B — TPS":
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
     
     # Beam - Only when ON + CBCT matched
-        if beam_on and cbct:
+    if beam_on and cbct:
         ax.plot([dx, -1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
         ax.plot([dx, 1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
         ax.add_patch(patches.Polygon([[dx, dy], [-1.5, 0.5], [1.5, 0.5]], facecolor="#D4AF37", alpha=0.25, edgecolor="#D4AF37"))
