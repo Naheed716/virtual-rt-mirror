@@ -389,58 +389,196 @@ if mirror == "B — TPS":
 
     if st.button("✦ APPROVE PLAN", use_container_width=True, key="approve_tps"):
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
-    elif mirror == "C — LINAC":
-        st.subheader(" C — Linear Accelerator (LINAC)")
-        if mirror == "C — LINAC":
-           gantry = st.slider("Gantry Angle", 0, 360, 90, 5)
-        st.markdown("### ✦ Collimator Jaws — Field Setting")
-        st.caption("X1 = Left Jaw | X2 = Right Jaw | Y1 = Upper Jaw | Y2 = Lower Jaw | Field X = X1 + X2 | Field Y = Y1 + Y2")
-        j1, j2 = st.columns(2)
-        with j1:
-            x1 = st.slider("X1 — Left Jaw (cm)", 0, 10, 5, 1)
-            y1 = st.slider("Y1 — Upper Jaw (cm)", 0, 10, 5, 1)
-        with j2:
-            x2 = st.slider("X2 — Right Jaw (cm)", 0, 10, 5, 1)
-            y2 = st.slider("Y2 — Lower Jaw (cm)", 0, 10, 5, 1)
-        field_x = x1 + x2; field_y = y1 + y2
-        shift_x = (x2 - x1) / 2; shift_y = (y2 - y1) / 2
-        if x1 == x2 and y1 == y2: sym = "Symmetric Field — Centered"
-        else: sym = f"Asymmetric Field — Shift {shift_x:.1f} cm X, {shift_y:.1f} cm Y"
-        st.markdown(f'<div style="background:white; padding:12px 14px; border-radius:8px; border:1px solid #CCCCCC; font-size:13px; color:black;"><b style="color:black;">Field Size: {field_x} x {field_y} cm</b> &nbsp;|&nbsp; X1 {x1} + X2 {x2} = {field_x} &nbsp;|&nbsp; Y1 {y1} + Y2 {y2} = {field_y} &nbsp;|&nbsp; {sym}</div>', unsafe_allow_html=True)
-        cx = st.slider("Couch X", -5, 5, 0); cy = st.slider("Couch Y", -5, 5, 0); cz = st.slider("Couch Z", -5, 5, 0)
-        st.write(f"Gantry: {gantry}° | Field: {field_x} x {field_y} cm | Couch: {cx}, {cy}, {cz} | SSD 100 cm | Energy 6 MV")
-        cbct = st.checkbox("CBCT Matched", value=True)
-        if not cbct: st.warning("CBCT Not Matched — Beam will NOT turn ON")
-        b1, b2 = st.columns(2)
-        with b1: beam_on = st.button("▶️ BEAM ON", use_container_width=True)
-        with b2: beam_off = st.button("⏸️ BEAM OFF", use_container_width=True)
-        fig, ax = plt.subplots(figsize=(6, 6))
-        fig.patch.set_facecolor('white'); ax.set_facecolor('white'); ax.title.set_color('black')
-        ax.add_patch(patches.Rectangle((-13, -13), 26, 26, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
-        ax.text(-12, 12, "TREATMENT ROOM", fontsize=8, color="#6B7280", fontweight="bold")
-        ax.add_patch(patches.Rectangle((-2, -12), 4, 6, facecolor="white", edgecolor="black"))
-        ax.text(0, -9, "GANTRY\nSTAND", ha="center", va="center", fontsize=7, color="black", fontweight="bold")
-        ang = math.radians(gantry); dx = math.sin(ang)*10; dy = math.cos(ang)*10
-        ax.plot([0, dx], [-6, dy], color="#9CA3AF", linewidth=10, solid_capstyle='round')
-        ax.add_patch(patches.FancyBboxPatch((dx-2.2, dy-1.5), 4.4, 3, boxstyle="round,pad=0.2", facecolor="white", edgecolor="black", linewidth=1.2))
-        ax.text(dx, dy+0.5, "LINAC HEAD", ha="center", va="center", fontsize=7, color="black", fontweight="bold")
-        st.markdown("---")
-        st.markdown("### LINAC QA — Quality Assurance")
-        st.caption("QA = Quality Assurance. Verification before the first patient. Treatment is permitted only after QA passes.")
-        qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="linac_qa_type")
-        q1 = st.slider("Output — Measured Dose (cGy) for 100 MU", 90, 110, 100, 1, key="linac_output")
-        q2 = st.slider("Flatness (%) — Beam should be flat", 0.0, 5.0, 1.5, 0.1, key="linac_flat")
-        q3 = st.slider("Symmetry (%) — Left and Right should be equal", 0.0, 5.0, 1.0, 0.1, key="linac_sym")
-        q4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="linac_laser")
-        q5 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="linac_light")
-        q6 = st.checkbox("Door Interlock Working?", value=True, key="linac_door")
-        q7 = st.checkbox("Emergency Stop Working?", value=True, key="linac_emg")
-        q8 = st.checkbox("Gantry / Couch Movement OK?", value=True, key="linac_move")
-        linac_pass = (98 <= q1 <= 102) and (q2 <= 3) and (q3 <= 2) and (q4 <= 1) and (q5 <= 2) and q6 and q7 and q8
-        st.table({"QA Test": ["Output", "Flatness", "Symmetry", "Laser Alignment", "Light Field Match", "Door Interlock", "Emergency Stop", "Gantry / Couch"], "Result": [f"{q1} cGy", f"{q2}%", f"{q3}%", f"{q4} mm", f"{q5} mm", "OK" if q6 else "FAIL", "OK" if q7 else "FAIL", "OK" if q8 else "FAIL"], "Tolerance": ["98–102 cGy", "< 3%", "< 2%", "< 1 mm", "< 2 mm", "Must be OK", "Must be OK", "Must be OK"], "Status": ["PASS" if 98 <= q1 <= 102 else "FAIL", "PASS" if q2 <= 3 else "FAIL", "PASS" if q3 <= 2 else "FAIL", "PASS" if q4 <= 1 else "FAIL", "PASS" if q5 <= 2 else "FAIL", "PASS" if q6 else "FAIL", "PASS" if q7 else "FAIL", "PASS" if q8 else "FAIL"]})
-        if linac_pass: st.success(f"LINAC {qa_freq} PASSED — Machine is safe for treatment.")
-        else: st.error(f"LINAC {qa_freq} FAILED — Do NOT treat. Contact Physicist.")
-        
+    # ======================================================
+# C — LINAC
+# ======================================================
+
+def get_field_info(x1, x2, y1, y2):
+    """Calculates field size and symmetry from jaw positions."""
+    field_x = x1 + x2
+    field_y = y1 + y2
+    shift_x = (x2 - x1) / 2
+    shift_y = (y2 - y1) / 2
+    if x1 == x2 and y1 == y2:
+        sym = "Symmetric Field — Centered"
+    else:
+        sym = f"Asymmetric Field — Shift {shift_x:.1f} cm X, {shift_y:.1f} cm Y"
+    return field_x, field_y, sym
+
+def plot_varian_linac(gantry, field_x, field_y, beam_on, cbct, energy="6 MV"):
+    """Draws Varian TrueBeam style LINAC - Working Diagram."""
+    fig, ax = plt.subplots(figsize=(7, 6))
+    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
+
+    # Room
+    ax.add_patch(patches.Rectangle((-14, -14), 28, 28, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
+    ax.text(-13, 13, "TREATMENT ROOM — VARIAN TRUEBEAM", fontsize=8, color="#6B7280", fontweight="bold")
+    ax.text(13, 13, f"{energy}", ha="right", fontsize=8, color="#6B7280", fontweight="bold")
+
+    # Couch + Patient - Isocenter at (0,0)
+    ax.add_patch(patches.Rectangle((-1.2, -5.5), 2.4, 11, facecolor="white", edgecolor="black", linewidth=1.2))
+    ax.add_patch(patches.Ellipse((0, 0), 4.5, 8, facecolor="#E5E7EB", edgecolor="black", linewidth=1.2))
+    ax.add_patch(patches.Circle((0, 0.5), 0.9, facecolor="#DC2626", edgecolor="black"))
+    ax.text(0, 0.5, "GTV", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
+    ax.text(0, -6.5, "COUCH + PATIENT", ha="center", fontsize=7, fontweight="bold", color="black")
+    # Isocenter cross
+    ax.plot([-1, 1], [0, 0], color="#DC2626", linewidth=1, linestyle="--")
+    ax.plot([0, 0], [-1, 1], color="#DC2626", linewidth=1, linestyle="--")
+    ax.text(1.4, 0.2, "ISOCENTER", fontsize=6, color="#DC2626", fontweight="bold")
+
+    # Gantry Stand - Varian style big drum
+    ax.add_patch(patches.Circle((0, -11), 3.2, facecolor="white", edgecolor="black", linewidth=1.5))
+    ax.text(0, -11, "GANTRY\nDRUM", ha="center", va="center", fontsize=7, color="black", fontweight="bold")
+
+    # Gantry Arm + Head
+    ang = math.radians(gantry)
+    dx = math.sin(ang) * 9.5
+    dy = math.cos(ang) * 9.5
+    ax.plot([0, dx], [-8, dy], color="#374151", linewidth=12, solid_capstyle='round', alpha=0.9)
+    # LINAC Head - Varian TrueBeam head
+    ax.add_patch(patches.FancyBboxPatch((dx-2.6, dy-1.8), 5.2, 3.6, boxstyle="round,pad=0.2", facecolor="white", edgecolor="black", linewidth=1.5))
+    ax.text(dx, dy+1.0, "VARIAN", ha="center", va="center", fontsize=7, color="#1E40AF", fontweight="bold")
+    ax.text(dx, dy+0.2, "TRUEBEAM HEAD", ha="center", va="center", fontsize=6, color="black", fontweight="bold")
+    ax.text(dx, dy-0.8, f"{field_x} x {field_y} cm", ha="center", va="center", fontsize=6, color="black")
+    # MLC leaves hint inside head
+    for i in range(5):
+        ax.plot([dx-1.8, dx-1.2], [dy-1.2+i*0.4, dy-1.2+i*0.4], color="#D4AF37", linewidth=2)
+
+    # Beam - Only when ON + CBCT matched
+    if beam_on and cbct:
+        ax.plot([dx, -1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.plot([dx, 1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.add_patch(patches.Polygon([[dx, dy], [-1.5, 0.5], [1.5, 0.5]], facecolor="#D4AF37", alpha=0.25, edgecolor="#D4AF37"))
+        ax.add_patch(patches.Circle((0, 0), 1.8, facecolor="#D4AF37", alpha=0.3, edgecolor="#D4AF37"))
+        ax.text(7, 7, f"BEAM ON\n{energy}\n{field_x} x {field_y} cm", ha="center", fontsize=8, fontweight="bold", color="#92400E",
+                bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
+    elif beam_on and not cbct:
+        ax.text(0, 7, "BEAM BLOCKED\nCBCT Not Matched", ha="center", fontsize=9, fontweight="bold", color="white",
+                bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
+
+    ax.set_xlim(-14, 14); ax.set_ylim(-14, 14); ax.set_aspect("equal")
+    ax.set_title(f"Varian TrueBeam — Gantry {gantry}° — Field {field_x} x {field_y} cm — {energy}", fontweight="bold", color="black")
+    ax.axis("off")
+    return fig
+
+def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
+    """Returns True if all QA tolerances pass."""
+    return (98 <= q1 <= 102) and (q2 <= 3) and (q3 <= 2) and (q4 <= 1) and (q5 <= 2) and q6 and q7 and q8
+
+# ======================================================
+# MAIN C-LINAC BLOCK
+# ======================================================
+elif mirror == "C — LINAC":
+    st.subheader("C — Linear Accelerator (LINAC)")
+    st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
+    linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True)
+
+    # ===== COMMON CONTROLS =====
+    energy = st.selectbox("Energy", ["6 MV", "10 MV", "6 MV FFF", "10 MV FFF", "6 MeV Electron", "9 MeV Electron"], index=0)
+    gantry = st.slider("Gantry Angle", 0, 360, 90, 5)
+
+    # ----- Collimator Jaws -----
+    st.markdown("### ✦ Collimator Jaws — Field Setting")
+    st.caption("X1 = Left Jaw | X2 = Right Jaw | Y1 = Upper Jaw | Y2 = Lower Jaw | Field X = X1 + X2 | Field Y = Y1 + Y2")
+    j1, j2 = st.columns(2)
+    with j1:
+        x1 = st.slider("X1 — Left Jaw (cm)", 0, 10, 5, 1)
+        y1 = st.slider("Y1 — Upper Jaw (cm)", 0, 10, 5, 1)
+    with j2:
+        x2 = st.slider("X2 — Right Jaw (cm)", 0, 10, 5, 1)
+        y2 = st.slider("Y2 — Lower Jaw (cm)", 0, 10, 5, 1)
+
+    field_x, field_y, sym = get_field_info(x1, x2, y1, y2)
+    st.markdown(f'<div style="background:white; padding:12px 14px; border-radius:8px; border:1px solid #CCCCCC; font-size:13px; color:black;"><b style="color:black;">Field Size: {field_x} x {field_y} cm</b> &nbsp;|&nbsp; X1 {x1} + X2 {x2} = {field_x} &nbsp;|&nbsp; Y1 {y1} + Y2 {y2} = {field_y} &nbsp;|&nbsp; {sym}</div>', unsafe_allow_html=True)
+
+    # ----- Couch -----
+    st.markdown("### Couch Position")
+    cx = st.slider("Couch X", -5, 5, 0)
+    cy = st.slider("Couch Y", -5, 5, 0)
+    cz = st.slider("Couch Z", -5, 5, 0)
+    st.write(f"Gantry: {gantry}° | Field: {field_x} x {field_y} cm | Couch: {cx}, {cy}, {cz} | SSD 100 cm | Energy {energy}")
+
+    # ===== REAL LINAC - VARIAN EXTRA =====
+    if linac_mode == "Real LINAC - Varian TrueBeam":
+        st.markdown("### ✦ Varian TrueBeam — Real Machine Workflow")
+        st.info("TrueBeam me plan pehle TPS se aata hai, phir CBCT se match hota hai, phir hi beam ON hota hai.")
+
+        col_v1, col_v2, col_v3 = st.columns(3)
+        with col_v1:
+            st.markdown("**1. Plan Load**")
+            plan_id = st.text_input("Plan ID / Patient ID", "PT-2026-001")
+            technique = st.selectbox("Technique", ["VMAT", "IMRT", "3D-CRT", "SRS / SBRT"])
+        with col_v2:
+            st.markdown("**2. Imaging**")
+            imaging = st.selectbox("Imaging", ["CBCT", "kV-kV Pair", "MV Portal"])
+            match_mm = st.slider("CBCT Match Shift (mm)", 0.0, 5.0, 0.8, 0.1)
+            if match_mm <= 2.0:
+                st.success(f"Shift {match_mm} mm — Within Tolerance")
+            else:
+                st.error(f"Shift {match_mm} mm — Re-setup Required")
+        with col_v3:
+            st.markdown("**3. Delivery**")
+            mu = st.number_input("Total MU", 0, 2000, 250)
+            dose_rate = st.slider("Dose Rate (MU/min)", 100, 2400, 600, 100)
+            st.write(f"Est. Time: {mu/dose_rate:.1f} min")
+
+        st.caption("**Varian Parts to remember:** Waveguide + Electron Gun -> Bending Magnet -> Target (X-ray) / Scattering Foil (Electron) -> Primary Collimator -> Monitor Chamber -> MLC (120 leaves) -> Jaws -> Patient")
+        st.caption("**Point:** FFF = Flattening Filter Free. Dose rate zyada, treatment time kam, SRS/SBRT me use hota hai.")
+
+    # ----- Beam Control -----
+    cbct = st.checkbox("CBCT Matched", value=True)
+    if not cbct:
+        st.warning("CBCT Not Matched — Beam will NOT turn ON")
+
+    if "beam_on_state" not in st.session_state:
+        st.session_state.beam_on_state = False
+
+    b1, b2 = st.columns(2)
+    with b1:
+        if st.button("▶️ BEAM ON", use_container_width=True):
+            if not cbct:
+                st.error("Cannot turn BEAM ON — CBCT Not Matched")
+            else:
+                st.session_state.beam_on_state = True
+    with b2:
+        if st.button("⏸️ BEAM OFF", use_container_width=True):
+            st.session_state.beam_on_state = False
+
+    beam_on = st.session_state.beam_on_state
+    if beam_on:
+        st.success(f"Beam is ON — Delivering {field_x} x {field_y} cm field at Gantry {gantry}° — {energy}")
+    else:
+        st.info("Beam is OFF")
+
+    st.pyplot(plot_varian_linac(gantry, field_x, field_y, beam_on, cbct, energy))
+    st.caption("**How it works:** Electron Gun -> Waveguide (microwave se accelerate) -> Bending Magnet (270°) -> Target -> X-ray -> MLC shapes the beam -> Tumor. Isocenter is where gantry axis and beam axis meet.")
+    st.caption("**Point:** LINAC me koi radioactive source nahi hota. Power OFF = Radiation OFF. Isliye Cobalt-60 se safe hai.")
+
+    # ----- LINAC QA -----
+    st.markdown("---")
+    st.markdown("### LINAC QA — Quality Assurance")
+    st.caption("QA = Quality Assurance. Verification before the first patient. Treatment is permitted only after QA passes.")
+    qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="linac_qa_type")
+    q1 = st.slider("Output — Measured Dose (cGy) for 100 MU", 90, 110, 100, 1, key="linac_output")
+    q2 = st.slider("Flatness (%) — Beam should be flat", 0.0, 5.0, 1.5, 0.1, key="linac_flat")
+    q3 = st.slider("Symmetry (%) — Left and Right should be equal", 0.0, 5.0, 1.0, 0.1, key="linac_sym")
+    q4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="linac_laser")
+    q5 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="linac_light")
+    q6 = st.checkbox("Door Interlock Working?", value=True, key="linac_door")
+    q7 = st.checkbox("Emergency Stop Working?", value=True, key="linac_emg")
+    q8 = st.checkbox("Gantry / Couch Movement OK?", value=True, key="linac_move")
+
+    linac_pass = check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8)
+    st.table({
+        "QA Test": ["Output", "Flatness", "Symmetry", "Laser Alignment", "Light Field Match", "Door Interlock", "Emergency Stop", "Gantry / Couch"],
+        "Result": [f"{q1} cGy", f"{q2}%", f"{q3}%", f"{q4} mm", f"{q5} mm", "OK" if q6 else "FAIL", "OK" if q7 else "FAIL", "OK" if q8 else "FAIL"],
+        "Tolerance": ["98–102 cGy", "< 3%", "< 2%", "< 1 mm", "< 2 mm", "Must be OK", "Must be OK", "Must be OK"],
+        "Status": ["PASS" if 98 <= q1 <= 102 else "FAIL", "PASS" if q2 <= 3 else "FAIL", "PASS" if q3 <= 2 else "FAIL", "PASS" if q4 <= 1 else "FAIL", "PASS" if q5 <= 2 else "FAIL", "PASS" if q6 else "FAIL", "PASS" if q7 else "FAIL", "PASS" if q8 else "FAIL"]
+    })
+    if linac_pass:
+        st.success(f"LINAC {qa_freq} PASSED — Machine is safe for treatment.")
+    else:
+        st.error(f"LINAC {qa_freq} FAILED — Do NOT treat. Contact Physicist.")
     elif mirror == "D — Cobalt-60":
         st.subheader("D — Cobalt-60 Unit")
         source_on = st.radio("Source", ["ON - Bahar", "OFF - Andar"], key=f"s_{key_prefix}") == "ON - Bahar"
