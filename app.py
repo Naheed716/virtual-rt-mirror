@@ -125,7 +125,6 @@ if "PART 1" in part:
     position = st.selectbox("Position", ["Supine", "Prone"], index=0)
     if "Supine" in position: st.caption("Supine — Patient lying straight, face up. Most commonly used.")
     else: st.caption("Prone — Patient lying face down. Used in Breast to spare Heart, in CSI to keep Spine straight.")
-    mask = st.checkbox(f"Mask / Immobilization {'(Required)' if p['mask'] else '(Not Used)'}", value=p["mask"])
     st.divider()
     st.subheader("Select Module")
     mirror = st.radio("Select Module", ["A — CT Sim", "B — TPS", "C — LINAC", "D — Cobalt-60"], horizontal=True)
