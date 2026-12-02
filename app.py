@@ -778,7 +778,7 @@ def plot_theratronics_unit(source_on, field_x, field_y, gantry=0, couch_x=0, cou
 
 if "PART 1" in part and mirror == "D — Cobalt-60":
     st.subheader("D — Cobalt-60 Unit — Theratronics Theratron")
-    st.caption("Theratronics Theratron — Made by Theratronics International Ltd., Canada. Most common Cobalt unit in Pakistan.")
+    st.caption("Machine:Theratron — Made by Theratronics International Ltd., Canada, is Cobalt unit that I observed at Cenar, Quetta.")
     cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Real Cobalt-60 - Theratronics Theratron"], horizontal=True)
 
     # Theratron Model select - Real wala
@@ -809,7 +809,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
 
     # Field Settings - Theratronics ke jaws
     st.markdown("### ✦ Field Settings — Theratron Collimator")
-    st.caption("Theratron me 2 pairs jaws hote hain + Penumbra Trimmer. Field SSD 80 cm pe measure hota hai.")
+    st.caption(" CO 60 Theratron me 2 pairs jaws hote hain + Penumbra Trimmer. Field SSD 80 cm pe measure hota hai.")
     cx1 = st.slider("X1 - Left Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cx1")
     cy1 = st.slider("Y1 - Upper Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cy1")
     cx2 = st.slider("X2 - Right Jaw (cm)", 0.0, 20.0, 5.0, key="cobalt_cx2")
@@ -832,24 +832,90 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
     st.info(f"Calibration: {init_rate} Gy/min -> Decayed Rate: {decayed:.2f} Gy/min after {years} years")
     st.caption(f"**Formula:** A = A0 x (0.5)^(t / 5.27) = {init_rate} x (0.5)^({years} / 5.27) = {decayed:.2f} Gy/min")
     if decayed < 1.0:
-        st.warning("Source is weak — Treatment time will be long. Theratronics se source replacement chahiye.")
+        st.warning("Source is weak — Treatment time will be long. co 60 se source replacement chahiye.")
 
     dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key="cobalt_dose")
     fx = st.slider("Fractions", 10, 35, 30, key="cobalt_fx")
     dose_per_fx = dose_c / fx
     time_per_fx = dose_per_fx / decayed if decayed > 0 else 0
     st.write(f"Dose per fraction: {dose_per_fx:.2f} Gy | **Timer Setting: {time_per_fx:.1f} min** at {decayed:.2f} Gy/min")
-    st.caption("**Theratron Timer:** Theratron me dose time se di jati hai. Timer galat hua to dose galat hogi. Isliye Timer QA sab se important hai.")
+    st.caption("**Theratron Timer:** Cobalt me dose time se di jati hai. Timer galat hua to dose galat hogi. Isliye Timer QA sab se important hai.")
 
     if cobalt_mode == "Real Cobalt-60":
         beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key="cobalt_beam")
         st.caption(f"**{beams}:** Palliative me single field, pelvis/chest me parallel opposed, 4-field box me dose distribution behtar.")
-        st.caption("**Point:** Theratron me MLC nahi hota, sirf jaws + Cerrobend blocks se field banta hai. Isliye IMRT / VMAT nahi ho sakta.")
-        st.caption("**Point:** Theratron ka Penumbra LINAC se zyada hota hai kyunki source ka size ~2 cm hota hai. Penumbra Trimmer isko kam karta hai.")
+        st.caption("**Point:** cobalt 60 me MLC nahi hota, sirf jaws + Cerrobend blocks se field banta hai. Isliye IMRT / VMAT nahi ho sakta.")
+        st.caption("**Point:** Is ka Penumbra LINAC se zyada hota hai kyunki source ka size ~2 cm hota hai. Penumbra Trimmer isko kam karta hai.")
 
     st.pyplot(plot_theratronics_unit(source_on, c_field_x, c_field_y, cobalt_gantry, ccx, ccy))
     st.caption("**How CO-60 works:** Source drawer bahar aata hai -> Gamma rays (1.17 + 1.33 MeV) -> Collimator Jaws -> Patient. Drawer andar gaya to radiation band, lekin source khatam nahi hota, sirf shield me chhup jata hai.")
     st.caption("**Point:** LINAC me Power OFF = Radiation OFF. Co 60 me Source hamesha ON rehta hai, sirf drawer ke andar chhup jata hai. Isliye room me hamesha radiation monitor hota hai.")
+    st.divider()
+st.subheader("☢️ Theratron - WORKING DIAGRAM | Gantry / SSD / Couch / Field Light")
+
+c1, c2, c3 = st.columns(3)
+with c1:
+    gantry = st.slider("1. Gantry Angle", 0, 360, 0, 5)
+    colli = st.slider("Collimator Angle", 0, 90, 0, 5)
+with c2:
+    field_x = st.slider("Field Size X (cm)", 5, 20, 10)
+    field_y = st.slider("Field Size Y (cm)", 5, 20, 10)
+    field_light = st.toggle("💡 Field Light ON", value=True)
+with c3:
+    ssd = st.slider("SSD (cm) - Source to Skin", 60, 100, 80, 1)
+    couch_v = st.slider("Couch UP / DOWN", -10, 10, 0)
+    couch_h = st.slider("Couch LEFT / RIGHT", -10, 10, 0)
+
+beam_on = st.toggle("🔴 BEAM ON / Shutter Open", value=True)
+status = "🟢 BEAM ON - Source Drawer OUT" if beam_on else "🔴 BEAM OFF - Source Drawer IN"
+
+beam_h = int(ssd * 2.2)  # pehle 1.4 tha, ab 2.2 - beam lambi
+field_w = field_x * 11   # pehle 6 tha, ab 11 - beam moti
+light = "block" if field_light else "none"
+beam_show = "block" if beam_on else "none"
+
+st.markdown(f"### {status} | Gantry {gantry}° | Field {field_x} x {field_y} cm | SSD {ssd} cm")
+
+st.components.v1.html(f"""
+<div style="background:#f8fafc; border:3px solid #0f172a; border-radius:15px; padding:20px; text-align:center; font-family:sans-serif; color:black;">
+
+  <div style="font-size:20px; font-weight:bold;">TREATMENT ROOM — THERATRONICS THERATRON | 1.25 MeV | SSD {ssd} cm</div>
+
+  <!-- GANTRY -->
+  <div style="font-size:17px; color:#dc2626; font-weight:bold; margin-top:15px;">↺ GANTRY — 0° to 360° ghoomta hai &nbsp; | &nbsp; Abhi: {gantry}° &nbsp; | &nbsp; Collimator: {colli}°</div>
+  <div style="width:420px; height:55px; border:6px solid #334155; border-top:none; border-radius:0 0 210px 210px; margin:0 auto;"></div>
+
+  <!-- HEAD - BARA KAR DIYA -->
+  <div style="width:260px; background:#facc15; border:4px solid black; border-radius:12px; margin:-8px auto 0; padding:12px; transform:rotate({gantry}deg);">
+    <b style="font-size:19px;">THERATRONICS HEAD</b><br>
+    <span style="font-size:16px;">Co-60 ☢️ | Shutter {'OPEN' if beam_on else 'CLOSED'}</span>
+  </div>
+
+  <div style="display:flex; justify-content:center; align-items:flex-start; gap:15px; margin-top:15px;">
+    <div style="font-size:16px; color:#2563eb; font-weight:bold; text-align:right; line-height:1.5;">◀ SSD<br>{ssd} cm<br>Source to<br>Skin Distance</div>
+
+    <div style="position:relative; width:{field_w}px;">
+      <div style="display:{light}; width:{field_w}px; height:{beam_h}px; background:rgba(56,189,248,0.30); border:2px dashed #0284c7; clip-path:polygon(35% 0, 65% 0, 100% 100%, 0 100%);"></div>
+      <div style="display:{light}; font-size:14px; color:#0284c7; font-weight:bold; margin-top:5px;">💡 FIELD LIGHT - Pehle light se field check karo</div>
+      <div style="display:{beam_show}; position:absolute; top:0; left:0; width:{field_w}px; height:{beam_h}px; background:linear-gradient(to bottom, rgba(250,204,21,0.95), rgba(250,204,21,0.1)); clip-path:polygon(35% 0, 65% 0, 100% 100%, 0 100%);"></div>
+    </div>
+
+    <div style="font-size:16px; color:#ea580c; font-weight:bold; text-align:left; line-height:1.5;">FIELD ▶<br>{field_x} x {field_y} cm<br>Collimator<br>Jaws se banta hai</div>
+  </div>
+
+  <!-- COUCH - BARA KAR DIYA -->
+  <div style="margin:{-couch_v}px auto 0; transform:translateX({couch_h*4}px); width:460px; background:white; border:3px solid black; border-radius:20px; padding:15px;">
+    <div style="font-size:19px; font-weight:bold;">🛏️ COUCH + PATIENT</div>
+    <div style="font-size:15px;">Couch Up/Down: {couch_v} &nbsp; Left/Right: {couch_h} &nbsp; | &nbsp; Patient ko isocentre pe lao</div>
+    <div style="width:55px; height:55px; background:#ef4444; color:white; border-radius:50%; margin:10px auto; font-size:15px; line-height:55px; border:3px dashed black; font-weight:bold;">GTV</div>
+    <div style="font-size:14px;">⬆ Isocentre — Beam ka centre yahin hona chahiye</div>
+  </div>
+
+  <div style="font-size:15px; margin-top:12px; background:#e2e8f0; padding:10px; border-radius:8px;">
+    <b>Yaad rakho:</b> Gantry = Angle | Field Light = Pehle light se check | SSD = 80 cm standard | Couch = Patient ko centre pe lao
+  </div>
+</div>
+""", height=900)
 
     # QA - Theratronics specific
     st.markdown("---")
