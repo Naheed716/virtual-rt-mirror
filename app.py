@@ -340,8 +340,8 @@ if "PART 1" in part and mirror == "B — TPS":
             if seen:
                 ax.legend()
             st.pyplot(fig)
-            st.success("This is the real TPS marking — the exact contour made by the doctor!")
-            st.caption("**Viva Point:** In RTSTRUCT, contours are in DICOM coordinates (mm), so they are converted to pixels using ImagePositionPatient and PixelSpacing.")
+            st.success("This is the real TPS marking — the contour made by the doctor.Got it na!")
+            st.caption("**Point:** In RTSTRUCT, contours are in DICOM coordinates (mm), so they are converted to pixels using ImagePositionPatient and PixelSpacing.")
         st.stop()
 
     # ----- 2. SIMULATED TPS - For All Patients -----
@@ -394,21 +394,11 @@ if "PART 1" in part and mirror == "B — TPS":
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
     
     # Beam - Only when ON + CBCT matched
-    if "PART 1" in part and mirror == "C — LINAC" and beam_on and cbct:
-        ax.plot([dx, -1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
-        ax.plot([dx, 1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
-        ax.add_patch(patches.Polygon([[dx, dy], [-1.5, 0.5], [1.5, 0.5]], facecolor="#D4AF37", alpha=0.25, edgecolor="#D4AF37"))
-        ax.add_patch(patches.Circle((0, 0), 1.8, facecolor="#D4AF37", alpha=0.3, edgecolor="#D4AF37"))
-        ax.text(7, 7, f"BEAM ON\n{energy}\n{field_x} x {field_y} cm", ha="center", fontsize=8, fontweight="bold", color="#92400E",
-                bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
-    elif "PART 1" in part and mirror == "C — LINAC" and beam_on and not cbct:
-        ax.text(0, 7, "BEAM BLOCKED\nCBCT Not Matched", ha="center", fontsize=9, fontweight="bold", color="white",
-                bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
-
-    ax.set_xlim(-14, 14); ax.set_ylim(-14, 14); ax.set_aspect("equal")
-    ax.set_title(f"Varian TrueBeam — Gantry {gantry}° — Field {field_x} x {field_y} cm — {energy}", fontweight="bold", color="black")
-    ax.axis("off")
-    st.pyplot(fig)
+def get_field_info(x1, x2, y1, y2):
+    field_x = x1 + x2
+    field_y = y1 + y2
+    sym = "Symmetric" if x1 == x2 and y1 == y2 else "Asymmetric"
+    return field_x, field_y, sym
 def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
     """Returns True if all QA tolerances pass."""
     return (98 <= q1 <= 102) and (q2 <= 3) and (q3 <= 2) and (q4 <= 1) and (q5 <= 2) and q6 and q7 and q8
@@ -445,6 +435,31 @@ if "PART 1" in part and mirror == "C — LINAC":
     cy = st.slider("Couch Y", -5, 5, 0)
     cz = st.slider("Couch Z", -5, 5, 0)
     st.write(f"Gantry: {gantry}° | Field: {field_x} x {field_y} cm | Couch: {cx}, {cy}, {cz} | SSD 100 cm | Energy {energy}")
+        # ----- Beam / CBCT Controls -----
+    beam_on = st.checkbox("Beam ON", value=True)
+    cbct = st.checkbox("CBCT Matched", value=True)
+
+    # ----- Drawing -----
+    fig, ax = plt.subplots(figsize=(5, 5))
+    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
+    dx = cx
+    dy = cy
+
+    if beam_on and cbct:
+        ax.plot([dx, -1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.plot([dx, 1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.add_patch(patches.Polygon([[dx, dy], [-1.5, 0.5], [1.5, 0.5]], facecolor="#D4AF37", alpha=0.25, edgecolor="#D4AF37"))
+        ax.add_patch(patches.Circle((0, 0), 1.8, facecolor="#D4AF37", alpha=0.3, edgecolor="#D4AF37"))
+        ax.text(7, 7, f"BEAM ON\n{energy}\n{field_x} x {field_y} cm", ha="center", fontsize=8, fontweight="bold", color="#92400E",
+                bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
+    elif beam_on and not cbct:
+        ax.text(0, 7, "BEAM BLOCKED\nCBCT Not Matched", ha="center", fontsize=9, fontweight="bold", color="white",
+                bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
+
+    ax.set_xlim(-14, 14); ax.set_ylim(-14, 14); ax.set_aspect("equal")
+    ax.set_title(f"Varian TrueBeam — Gantry {gantry}° — Field {field_x} x {field_y} cm — {energy}", fontweight="bold", color="black")
+    ax.axis("off")
+    st.pyplot(fig)
 
     # ===== REAL LINAC - VARIAN EXTRA =====
     if linac_mode == "Real LINAC - Varian TrueBeam":
