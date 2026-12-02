@@ -859,153 +859,213 @@ if mirror == "D — Cobalt-60":
     else:
         st.error(f"Theratronics {c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
         
-        if "PART 2" in part:
+       if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
-    st.write("The clinical workflow shown in Part 1 is explained here through fundamental optics.")
+    st.caption("This Part is Pure Optics. Each module starts with an Optics Lab experiment, then shows its medical use. No medical background is needed to understand it.")
     optics_mirror = st.radio("Select Optics Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
+
+    def white_fig(w=6, h=3.2):
+        fig, ax = plt.subplots(figsize=(w, h))
+        fig.patch.set_facecolor('white'); ax.set_facecolor('white')
+        ax.tick_params(colors='black'); ax.xaxis.label.set_color('black'); ax.yaxis.label.set_color('black'); ax.title.set_color('black')
+        for s in ax.spines.values():
+            s.set_color('#CCCCCC')
+        return fig, ax
+
+    # ======================================================
+    # 1. CT SIM — ABSORPTION / BEER-LAMBERT
+    # ======================================================
     if optics_mirror == "CT Sim":
-        st.markdown("### 1. CT Sim — Beer-Lambert Law + Wavelength")
-        st.write("**Definition:** Beer-Lambert Law states that radiation intensity decreases exponentially as it passes through tissue.")
+        st.markdown("### 1. CT Sim — Absorption of Light (Beer-Lambert Law)")
+        st.info("**In Optics:** When light passes through a coloured glass or solution, some light is absorbed. The darker the colour, the more absorption. This is the Beer-Lambert Law we study in Optics Lab.")
+        st.success("**In Medical:** Here, instead of light we have X-Rays, and instead of coloured glass we have human tissue. Bone = Dark Colour (high absorption), Lung = Light Colour (low absorption).")
         st.latex(r"I = I_0 e^{-\mu x}")
-        st.latex(r"c = f \lambda \quad , \quad E = hf = \frac{hc}{\lambda}")
-        mu = st.slider("Attenuation Coefficient μ (cm⁻¹) — Tissue Density", 0.1, 1.0, 0.3, 0.05)
+        st.caption("In Optics: I0 = Incident Intensity, μ = Absorption Coefficient, x = Thickness. In Medical: μ = Tissue Density.")
+
+        mu = st.slider("Absorption Coefficient μ — Make the glass colour darker", 0.1, 1.0, 0.3, 0.05)
+        st.caption("0.1 = Light glass (like Lung) | 0.3 = Medium glass (like Soft Tissue) | 1.0 = Dark glass (like Bone)")
+
         x_arr = np.linspace(0, 20, 100)
         I_arr = np.exp(-mu * x_arr)
-        fig, ax = plt.subplots(figsize=(5, 3))
-        fig.patch.set_facecolor('#141414'); ax.set_facecolor('#0A0A0A')
-        ax.tick_params(colors='white'); ax.xaxis.label.set_color('white'); ax.yaxis.label.set_color('white'); ax.title.set_color('white')
-        for s in ax.spines.values(): s.set_color('#333333')
-        ax.plot(x_arr, I_arr, color="#D4AF37", linewidth=2.5, label=f"μ = {mu}")
-        ax.fill_between(x_arr, I_arr, alpha=0.15, color="#D4AF37")
-        ax.set_xlabel("Thickness x (cm)"); ax.set_ylabel("Intensity I / I0"); ax.set_title("Beer-Lambert Law — CT Sim", fontweight="bold", color="white"); ax.grid(True, alpha=0.25, color="#333333"); ax.legend(facecolor="#141414", edgecolor="#333333", labelcolor="white")
+        fig, ax = white_fig()
+        ax.plot(x_arr, I_arr, color="#1E40AF", linewidth=3, label=f"μ = {mu} (Your sample)")
+        ax.fill_between(x_arr, I_arr, alpha=0.15, color="#1E40AF")
+        ax.plot(x_arr, np.exp(-0.8*x_arr), color="#9CA3AF", linewidth=1.5, linestyle="--", label="Dark glass μ=0.8 (Bone)")
+        ax.set_xlabel("Thickness x (cm) — Thickness of glass"); ax.set_ylabel("Outgoing Light I / I0")
+        ax.set_title("Beer-Lambert Law — Darker Colour = Faster Fall in Light", fontweight="bold")
+        ax.grid(True, alpha=0.3); ax.legend()
         st.pyplot(fig)
-        st.write("**Plain Scan:** Low μ = Dark Image | **Contrast Scan:** High μ = Bright Image")
-        st.write("**Concept:** X-Ray Source → Patient (μ varies) → Detector. Where bone is present, absorption is high, image is bright.")
-        fig2, ax2 = plt.subplots(figsize=(5, 2.5))
-        fig2.patch.set_facecolor('#141414'); ax2.set_facecolor('#0A0A0A'); ax2.title.set_color('white')
-        ax2.add_patch(patches.Rectangle((-4, 0.5), 1, 1, facecolor="#D4AF37", edgecolor="white")); ax2.text(-3.5, 1, "X-Ray", ha="center", fontsize=7, fontweight="bold", color="black")
-        ax2.add_patch(patches.Ellipse((0, 1), 4, 2, facecolor="#1E1E1E", edgecolor="white")); ax2.text(0, 1, "PATIENT\nμ1 Bone / μ2 Soft", ha="center", fontsize=7, fontweight="bold", color="white")
-        ax2.add_patch(patches.Rectangle((3, 0.5), 1, 1, facecolor="#444444", edgecolor="white")); ax2.text(3.5, 1, "DETECTOR", ha="center", fontsize=7, fontweight="bold", color="white")
-        ax2.annotate("", xy=(-1.5, 1), xytext=(-3, 1), arrowprops=dict(arrowstyle="->", color="#DC2626", lw=2))
-        ax2.annotate("", xy=(3, 1), xytext=(1.5, 1), arrowprops=dict(arrowstyle="->", color="#D4AF37", lw=2))
-        ax2.set_xlim(-5, 5); ax2.set_ylim(-0.5, 2.5); ax2.axis("off"); ax2.set_title("CT Sim — Ray Diagram", fontweight="bold", color="white")
+
+        fig2, ax2 = plt.subplots(figsize=(6, 2.5))
+        fig2.patch.set_facecolor('white'); ax2.set_facecolor('white')
+        ax2.add_patch(patches.Rectangle((-4.5, 0.5), 1.2, 1, facecolor="#1E40AF", edgecolor="black")); ax2.text(-3.9, 1, "Torch\nI0", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
+        ax2.add_patch(patches.Rectangle((-1.5, 0.2), 3, 1.6, facecolor="#DBEAFE", edgecolor="black")); ax2.text(0, 1.3, "COLOURED GLASS", ha="center", fontsize=8, fontweight="bold", color="black")
+        ax2.text(0, 0.6, "In Optics: Glass | In Medical: Patient", ha="center", fontsize=6, color="#6B7280")
+        ax2.add_patch(patches.Rectangle((3.3, 0.5), 1.2, 1, facecolor="#111827", edgecolor="black")); ax2.text(3.9, 1, "SCREEN\nI", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
+        ax2.annotate("", xy=(-1.5, 1), xytext=(-3.3, 1), arrowprops=dict(arrowstyle="->", color="#DC2626", lw=2))
+        ax2.annotate("", xy=(3.3, 1), xytext=(1.5, 1), arrowprops=dict(arrowstyle="->", color="#1E40AF", lw=2))
+        ax2.set_xlim(-5, 5); ax2.set_ylim(-0.2, 2.2); ax2.axis("off"); ax2.set_title("Optics Lab Diagram — Torch → Glass → Screen", fontweight="bold", color="black")
         st.pyplot(fig2)
+        st.caption("**To explain to Ma'am:** Ma'am, CT scan is the same as the Absorption experiment in Optics. The only difference is that here we use X-Rays instead of visible light, because we need to see inside the tissue.")
+
+    # ======================================================
+    # 2. TPS — INTERFERENCE
+    # ======================================================
     elif optics_mirror == "TPS":
-        st.markdown("### 2. TPS — Ray Tracing + Young's Interference")
-        st.write("**Definition:** Ray Tracing is drawing each beam as a ray. Interference is two rays meeting and adding up or cancelling.")
-        st.latex(r"E = hf = \frac{hc}{\lambda}")
+        st.markdown("### 2. TPS — Young's Double Slit Interference")
+        st.info("**In Optics:** In Young's experiment, light comes from 2 slits and forms Bright and Dark fringes on the screen. Where 2 waves add up = Bright Fringe. Where they cancel = Dark Fringe.")
+        st.success("**In Medical:** Here, instead of slits we have Beams. Where many beams meet = Bright Fringe = Tumour (high dose). Where beams do not meet = Dark Fringe = Normal Organ (low dose). The job of TPS is to create these fringes.")
         st.latex(r"I = I_1 + I_2 + 2\sqrt{I_1 I_2}\cos\delta")
-        st.write("**Dose Wash = Interference Pattern:** Where rays overlap = Constructive = Red (High Dose). Where rays do not overlap = Destructive = Blue (Low Dose).")
+        st.caption("In Optics: δ = Path Difference. δ = 0 → Bright, δ = λ/2 → Dark. In Medical: δ = Overlap of beams.")
+
+        n_beams = st.slider("Number of Slits / Beams", 1, 9, 6, 1)
+        st.caption(f"In Optics: {n_beams} slits. In Medical: {n_beams} beams meeting at the tumour.")
+
         y = np.linspace(-5, 5, 500)
         I_y = (np.cos(y*2)**2) * np.exp(-y**2/8) * 100
-        fig, ax = plt.subplots(figsize=(5, 3))
-        fig.patch.set_facecolor('#141414'); ax.set_facecolor('#0A0A0A')
-        ax.tick_params(colors='white'); ax.xaxis.label.set_color('white'); ax.yaxis.label.set_color('white'); ax.title.set_color('white')
-        for s in ax.spines.values(): s.set_color('#333333')
-        ax.plot(y, I_y, color="#D4AF37", linewidth=2.5)
-        ax.fill_between(y, I_y, alpha=0.15, color="#D4AF37")
-        ax.set_xlabel("Position (Like Young's Screen)"); ax.set_ylabel("Intensity / Dose"); ax.set_title("Young's Fringes = Dose Wash", fontweight="bold", color="white"); ax.grid(True, alpha=0.25, color="#333333")
+        fig, ax = white_fig()
+        ax.plot(y, I_y, color="#DC2626", linewidth=3)
+        ax.fill_between(y, I_y, alpha=0.15, color="#DC2626")
+        ax.set_xlabel("Position on Screen (Young's Screen)"); ax.set_ylabel("Intensity / Dose")
+        ax.set_title("Young's Fringes = Dose Wash in TPS", fontweight="bold")
+        ax.grid(True, alpha=0.3)
+        ax.text(0, 95, "BRIGHT FRINGE\nTumour = High Dose", ha="center", fontsize=7, fontweight="bold", color="#DC2626", bbox=dict(facecolor="white", edgecolor="#DC2626", boxstyle="round,pad=0.3"))
+        ax.text(2.4, 10, "DARK FRINGE\nNormal Organ = Low Dose", ha="center", fontsize=7, color="black")
         st.pyplot(fig)
-        fig2, ax2 = plt.subplots(figsize=(5, 3))
-        fig2.patch.set_facecolor('#141414'); ax2.set_facecolor('#0A0A0A'); ax2.title.set_color('white')
-        ax2.add_patch(patches.Circle((0, 0), 1.0, facecolor="#DC2626", alpha=0.9)); ax2.text(0, 0, "TUMOR", ha="center", va="center", fontsize=7, color="white", fontweight="bold")
-        for ang in [30, 90, 150, 210, 270, 330]:
-            a = math.radians(ang); ax2.plot([0, math.cos(a)*3], [0, math.sin(a)*3], color="#D4AF37", linewidth=2, alpha=0.85)
-        ax2.add_patch(patches.Ellipse((0, 0), 7, 7, facecolor="none", edgecolor="white"))
-        ax2.text(0, 3.8, "Ray Tracing — 6 Beams Meeting at Tumor", ha="center", fontsize=7, fontweight="bold", color="white")
-        ax2.set_xlim(-4, 4); ax2.set_ylim(-4, 4); ax2.set_aspect("equal"); ax2.axis("off"); ax2.set_title("TPS — Ray Tracing Diagram", fontweight="bold", color="white")
-        st.pyplot(fig2)
-        st.write("**DVH:** Analogous to Young's Intensity vs Position graph. PTV = Bright Fringe, OAR = Dark Fringe.")
 
+        fig2, ax2 = plt.subplots(figsize=(5.5, 4))
+        fig2.patch.set_facecolor('white'); ax2.set_facecolor('white')
+        ax2.add_patch(patches.Circle((0, 0), 1.0, facecolor="#DC2626", edgecolor="black")); ax2.text(0, 0, "SCREEN\nTUMOUR", ha="center", va="center", fontsize=7, color="white", fontweight="bold")
+        for i in range(n_beams):
+            ang = math.radians(i * (360 / max(n_beams, 1)))
+            ax2.plot([0, math.cos(ang)*3.2], [0, math.sin(ang)*3.2], color="#D4AF37", linewidth=2.5, alpha=0.9)
+            ax2.text(math.cos(ang)*3.6, math.sin(ang)*3.6, f"S{i+1}", ha="center", fontsize=7, fontweight="bold", color="black")
+        ax2.text(0, 4.2, f"Young's Experiment — {n_beams} Slits, Waves Meeting at Tumour", ha="center", fontsize=8, fontweight="bold", color="black")
+        ax2.set_xlim(-4.5, 4.5); ax2.set_ylim(-4.5, 4.5); ax2.set_aspect("equal"); ax2.axis("off"); ax2.set_title("Optics → Medical Mapping", fontweight="bold", color="black")
+        st.pyplot(fig2)
+        st.caption("**To explain to Ma'am:** Ma'am, TPS is nothing new, it is just the use of Young's Interference. We want a Bright Fringe on the tumour and a Dark Fringe on the normal organ.")
+
+    # ======================================================
+    # 3. LINAC — REFLECTION + REFRACTION (LENS)
+    # ======================================================
     elif optics_mirror == "LINAC":
-        st.markdown("### 3. LINAC — Mirror Reflection + Laser + Lens")
-        st.write("**Definition:** Reflection is light bouncing from a mirror. Laser is coherent light used for alignment. Collimator functions like an aperture / lens.")
+        st.markdown("### 3. LINAC — Reflection (Mirror) + Refraction (Lens) + Laser")
+        st.info("**In Optics:** 1) Mirror: i = r, light is reflected back. 2) Lens: Light is converged / diverged. 3) Laser: Coherent light, single wavelength, travels in a straight line.")
+        st.success("**In Medical:** 1) Mirror = 45° mirror inside LINAC head, which throws the light field onto the patient. 2) Lens = Collimator / MLC, which shapes the beam like a lens shapes light. 3) Laser = Only for alignment, not for treatment.")
         st.latex(r"i = r \quad \text{(Law of Reflection)}")
         st.latex(r"c = f \lambda \quad , \quad E = \frac{hc}{\lambda}")
-        lam = st.slider("Wavelength λ (nm)", 0.001, 700.0, 635.0)
-        c = 3e8; f = c / (lam * 1e-9); E = 6.626e-34 * f
+        st.caption("In Optics: Large λ → Low E (Laser). Small λ → High E (X-Ray / Gamma). That is why Laser is only visible on skin, while X-Ray reaches the tumour.")
+
+        lam = st.slider("Wavelength λ (nm) — Optics Lab slider", 0.001, 700.0, 635.0)
+        c_light = 3e8; f = c_light / (lam * 1e-9); E = 6.626e-34 * f
         col1, col2, col3 = st.columns(3)
         with col1: st.metric("Wavelength λ", f"{lam} nm")
         with col2: st.metric("Frequency f", f"{f:.2e} Hz")
         with col3: st.metric("Energy E", f"{E:.2e} J")
+        if lam < 1:
+            st.error("In Optics: Gamma / X-Ray — Very small λ → Very high Energy → Deep penetration")
+        elif lam < 400:
+            st.warning("In Optics: UV — Medium Energy")
+        else:
+            st.success("In Optics: Visible Laser 635 nm — Low Energy → Only on surface, will not go inside")
+
         lam_arr = np.array([0.001, 0.01, 1, 100, 635, 700])
         E_arr = 6.626e-34 * 3e8 / (lam_arr*1e-9)
-        fig, ax = plt.subplots(figsize=(5, 3))
-        fig.patch.set_facecolor('#141414'); ax.set_facecolor('#0A0A0A')
-        ax.tick_params(colors='white'); ax.xaxis.label.set_color('white'); ax.yaxis.label.set_color('white'); ax.title.set_color('white')
-        for s in ax.spines.values(): s.set_color('#333333')
-        ax.plot(lam_arr, E_arr, marker="o", color="#D4AF37", linewidth=2.5, markersize=6)
-        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("Wavelength λ (nm) — Log"); ax.set_ylabel("Energy E (J) — Log"); ax.set_title("Small λ = High E", fontweight="bold", color="white"); ax.grid(True, alpha=0.25, color="#333333")
-        ax.annotate("Gamma", xy=(0.001, E_arr[0]), fontsize=7, fontweight="bold", color="white")
-        ax.annotate("Laser 635nm", xy=(635, E_arr[4]), fontsize=7, fontweight="bold", color="white")
+        fig, ax = white_fig()
+        ax.plot(lam_arr, E_arr, marker="o", color="#1E40AF", linewidth=3, markersize=7)
+        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("Wavelength λ (nm) — Log"); ax.set_ylabel("Energy E (J) — Log")
+        ax.set_title("Optics Rule: Small λ = High Energy", fontweight="bold"); ax.grid(True, alpha=0.3)
+        ax.annotate("Gamma\nTreatment", xy=(0.001, E_arr[0]), fontsize=7, fontweight="bold", color="black")
+        ax.annotate("Laser 635nm\nAlignment only", xy=(635, E_arr[4]), fontsize=7, fontweight="bold", color="black")
         st.pyplot(fig)
-        fig2, ax2 = plt.subplots(figsize=(5, 3))
-        fig2.patch.set_facecolor('#141414'); ax2.set_facecolor('#0A0A0A'); ax2.title.set_color('white')
-        ax2.plot([-2, 2], [-1, 1], color="#666666", linewidth=9, alpha=0.9); ax2.text(0, 0.5, "45° MIRROR", ha="center", fontsize=7, fontweight="bold", color="white")
-        ax2.annotate("", xy=(0, 0), xytext=(-2, 2), arrowprops=dict(arrowstyle="->", color="#DC2626", lw=2)); ax2.text(-1.8, 2.1, "Incident i", fontsize=7, color="#DC2626")
-        ax2.annotate("", xy=(2, 0), xytext=(0, 0), arrowprops=dict(arrowstyle="->", color="#D4AF37", lw=2)); ax2.text(1.5, 0.4, "Reflected r", fontsize=7, color="#D4AF37")
-        ax2.text(0, -1.5, "i = r  |  Mirror Reflects Light Field on Patient", ha="center", fontsize=7, fontweight="bold", color="black", bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
-        ax2.set_xlim(-3, 3); ax2.set_ylim(-2, 3); ax2.set_aspect("equal"); ax2.axis("off"); ax2.set_title("LINAC Mirror — Reflection Diagram", fontweight="bold", color="white")
-        st.pyplot(fig2)
-        st.write("**Laser (635 nm):** Coherent — Sharp line, used for alignment. **Collimator:** Aperture / Lens type, shapes the beam.")
-        st.success("Laser is visible only on skin. X-Ray reaches the tumor because its λ is very small, therefore its energy is high.")
 
+        fig2, ax2 = plt.subplots(figsize=(5.5, 3.2))
+        fig2.patch.set_facecolor('white'); ax2.set_facecolor('white')
+        ax2.plot([-2, 2], [-1, 1], color="#9CA3AF", linewidth=10, alpha=0.9); ax2.text(0, 0.6, "45° MIRROR", ha="center", fontsize=7, fontweight="bold", color="black")
+        ax2.annotate("", xy=(0, 0), xytext=(-2, 2), arrowprops=dict(arrowstyle="->", color="#DC2626", lw=2.5)); ax2.text(-1.9, 2.2, "Incident i", fontsize=7, color="#DC2626", fontweight="bold")
+        ax2.annotate("", xy=(2, 0), xytext=(0, 0), arrowprops=dict(arrowstyle="->", color="#D4AF37", lw=2.5)); ax2.text(1.6, 0.5, "Reflected r", fontsize=7, color="#92400E", fontweight="bold")
+        ax2.text(0, -1.6, "Optics Lab: i = r | Medical: Mirror throws Light Field onto Patient", ha="center", fontsize=7, fontweight="bold", color="black", bbox=dict(facecolor="#FEF3C7", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
+        ax2.set_xlim(-3, 3); ax2.set_ylim(-2.2, 3); ax2.set_aspect("equal"); ax2.axis("off"); ax2.set_title("Reflection Diagram — From Optics to Medical", fontweight="bold", color="black")
+        st.pyplot(fig2)
+        st.caption("**To explain to Ma'am:** Ma'am, the LINAC mirror is the same 45° mirror we study in Optics. And the Collimator does the same work as a Lens — focusing / shaping the beam.")
+
+    # ======================================================
+    # 4. COBALT — DIFFRACTION / PENUMBRA + INVERSE SQUARE
+    # ======================================================
     elif optics_mirror == "Cobalt-60":
-        st.markdown("### 4. Cobalt-60 — Young's Double Slit + Penumbra + Inverse Square Law")
-        st.write("**Definition:** Penumbra is the blurred edge. Inverse Square Law states intensity falls with distance squared.")
-        st.latex(r"\beta = \frac{\lambda D}{d}")
+        st.markdown("### 4. Cobalt-60 — Diffraction (Penumbra) + Inverse Square Law")
+        st.info("**In Optics:** When light passes through a wide slit, its edge is not sharp, it is blurred. This is called Diffraction. And if distance from a Point Source increases, Intensity falls as 1/d² — this is the Inverse Square Law.")
+        st.success("**In Medical:** Cobalt source is 2 cm wide, not a point source. So its beam edge is blurred. This blur is called Penumbra. This is Diffraction.")
+        st.latex(r"\text{Penumbra} = \text{Source Size} \times \frac{\text{SSD + Depth}}{\text{SSD}}")
         st.latex(r"I \propto \frac{1}{d^2}")
-        st.write("**Two Edges of Source = Two Slits of Young.** Where rays meet = Umbra (High Dose) = Bright Fringe. Where rays do not meet = Penumbra (Low Dose) = Dark Fringe.")
-        d_src = st.slider("Source Size d (cm)", 1.0, 3.0, 2.0, 0.1)
-        penumbra = d_src * 0.8
-        st.metric("Penumbra Width", f"{penumbra:.2f} cm", f"Source {d_src} cm")
-        fig, ax = plt.subplots(figsize=(5, 3))
-        fig.patch.set_facecolor('#141414'); ax.set_facecolor('#0A0A0A'); ax.title.set_color('white')
-        ax.add_patch(patches.Rectangle((-1, 2.5), 2, 0.5, facecolor="#444444", edgecolor="white")); ax.text(0, 2.75, f"Source d={d_src}cm", ha="center", fontsize=7, fontweight="bold", color="white")
-        ax.plot([-d_src/2, -1], [2.5, -1], color="#DC2626", linewidth=2); ax.plot([d_src/2, 1], [2.5, -1], color="#DC2626", linewidth=2)
-        ax.plot([-d_src/2, 1], [2.5, -1], color="#D4AF37", linewidth=1.5, linestyle="--"); ax.plot([d_src/2, -1], [2.5, -1], color="#D4AF37", linewidth=1.5, linestyle="--")
-        ax.add_patch(patches.Rectangle((-1, -1.5), 2, 0.5, facecolor="#DC2626", alpha=0.85)); ax.text(0, -1.25, "UMBRA", ha="center", fontsize=7, fontweight="bold", color="white")
-        ax.add_patch(patches.Rectangle((-1.8, -1.5), 0.8, 0.5, facecolor="#D4AF37", alpha=0.9)); ax.add_patch(patches.Rectangle((1.0, -1.5), 0.8, 0.5, facecolor="#D4AF37", alpha=0.9))
-        ax.text(-1.4, -1.9, "PENUMBRA", ha="center", fontsize=6, color="white"); ax.text(1.4, -1.9, "PENUMBRA", ha="center", fontsize=6, color="white")
-        ax.set_xlim(-3, 3); ax.set_ylim(-2.5, 3.5); ax.axis("off"); ax.set_title("Cobalt Penumbra = Young's Fringes", fontweight="bold", color="white")
-        st.pyplot(fig)
-        dist = np.linspace(50, 150, 100); inten = 10000 / (dist**2) * 100
-        fig2, ax2 = plt.subplots(figsize=(5, 3))
-        fig2.patch.set_facecolor('#141414'); ax2.set_facecolor('#0A0A0A')
-        ax2.tick_params(colors='white'); ax2.xaxis.label.set_color('white'); ax2.yaxis.label.set_color('white'); ax2.title.set_color('white')
-        for s in ax2.spines.values(): s.set_color('#333333')
-        ax2.plot(dist, inten, color="#D4AF37", linewidth=2.5); ax2.set_xlabel("Distance d (cm)"); ax2.set_ylabel("Intensity"); ax2.set_title("Inverse Square Law — I ∝ 1/d²", fontweight="bold", color="white"); ax2.grid(True, alpha=0.25, color="#333333")
-        st.pyplot(fig2)
-        st.write("**Gamma Wavelength:** Approx. 0.001 nm — Smallest, Energy highest, Penetration highest.")
 
+        d_src = st.slider("Slit / Source Size d (cm) — Width of slit in Optics", 1.0, 3.0, 2.0, 0.1)
+        ssd = st.slider("Distance / SSD (cm)", 60, 100, 80, 5)
+        penumbra = d_src * 1.2
+        st.metric("Penumbra / Blur Width", f"{penumbra:.2f} cm", f"Slit {d_src} cm | Distance {ssd} cm")
+        st.caption("Optics Rule: Wider slit → More blur. Medical Rule: Bigger source → Bigger penumbra.")
+
+        fig, ax = white_fig()
+        ax.add_patch(patches.Rectangle((-1, 2.5), 2, 0.5, facecolor="#374151", edgecolor="black")); ax.text(0, 2.75, f"Slit / Source d={d_src}cm", ha="center", fontsize=7, fontweight="bold", color="white")
+        ax.plot([-d_src/2, -1], [2.5, -1], color="#DC2626", linewidth=2.5); ax.plot([d_src/2, 1], [2.5, -1], color="#DC2626", linewidth=2.5)
+        ax.plot([-d_src/2, 1], [2.5, -1], color="#D4AF37", linewidth=1.5, linestyle="--"); ax.plot([d_src/2, -1], [2.5, -1], color="#D4AF37", linewidth=1.5, linestyle="--")
+        ax.add_patch(patches.Rectangle((-1, -1.5), 2, 0.5, facecolor="#DC2626", alpha=0.9)); ax.text(0, -1.25, "UMBRA — Full Light", ha="center", fontsize=7, fontweight="bold", color="white")
+        ax.add_patch(patches.Rectangle((-1.8, -1.5), 0.8, 0.5, facecolor="#FEF3C7", edgecolor="black")); ax.add_patch(patches.Rectangle((1.0, -1.5), 0.8, 0.5, facecolor="#FEF3C7", edgecolor="black"))
+        ax.text(-1.4, -1.9, "PENUMBRA", ha="center", fontsize=6, color="black", fontweight="bold"); ax.text(1.4, -1.9, "PENUMBRA", ha="center", fontsize=6, color="black", fontweight="bold")
+        ax.set_xlim(-3, 3); ax.set_ylim(-2.5, 3.5); ax.axis("off"); ax.set_title("Diffraction — Blur Edge of Light from a Slit", fontweight="bold", color="black")
+        st.pyplot(fig)
+
+        dist = np.linspace(50, 150, 100); inten = 10000 / (dist**2) * 100
+        fig2, ax2 = white_fig()
+        ax2.plot(dist, inten, color="#1E40AF", linewidth=3)
+        ax2.set_xlabel("Distance d (cm) — From Source to Screen"); ax2.set_ylabel("Intensity")
+        ax2.set_title("Inverse Square Law — Most Basic Rule of Optics", fontweight="bold"); ax2.grid(True, alpha=0.3)
+        ax2.text(80, 25, "80 cm → 100%\n100 cm → 64%", fontsize=7, fontweight="bold", color="black", bbox=dict(facecolor="white", edgecolor="#CCCCCC", boxstyle="round,pad=0.3"))
+        st.pyplot(fig2)
+        st.caption("**To explain to Ma'am:** Ma'am, Penumbra is the same as the blur edge in Diffraction. Cobalt source is big, so its blur is big. LINAC source is small, so its edge is sharp.")
+
+    # ======================================================
+    # 5. CSI — INTERFERENCE AT JUNCTION
+    # ======================================================
     else:
-        st.markdown("### 5. CSI Junction — Young's Interference")
-        st.write("**Definition:** Junction is where two fields meet. Hot Spot = Excess dose, Cold Spot = Underdose.")
+        st.markdown("### 5. CSI Junction — Interference at Junction")
+        st.info("**In Optics:** When 2 waves meet at the same place, sometimes they add up to a bigger wave (Constructive), sometimes they cancel each other (Destructive). This is Young's Interference.")
+        st.success("**In Medical:** In CSI, Brain field and Spine field meet at the junction. If they overlap → Constructive = Hot Spot (extra dose). If there is a gap → Destructive = Cold Spot (less dose).")
         st.latex(r"I = I_1 + I_2 + 2\sqrt{I_1 I_2}\cos\delta")
-        st.write("In CSI, 3 fields join: Brain + Upper Spine + Lower Spine. At their junction, Hot Spot / Cold Spot is formed.")
-        gap = st.slider("Junction Gap / Overlap (cm)", -1.0, 1.0, 0.0, 0.1)
+
+        gap = st.slider("Junction Gap / Overlap (cm) — Path difference of 2 waves", -1.0, 1.0, 0.0, 0.1)
+        st.caption("0 = Perfect Interference | + Gap = Destructive | - Overlap = Constructive")
         x = np.linspace(-3, 3, 300)
         b1 = np.exp(-((x+gap/2+1)**2)/0.5); b2 = np.exp(-((x-gap/2-1)**2)/0.5)
         total = b1 + b2
-        fig, ax = plt.subplots(figsize=(5, 3))
-        fig.patch.set_facecolor('#141414'); ax.set_facecolor('#0A0A0A')
-        ax.tick_params(colors='white'); ax.xaxis.label.set_color('white'); ax.yaxis.label.set_color('white'); ax.title.set_color('white')
-        for s in ax.spines.values(): s.set_color('#333333')
-        ax.plot(x, b1, color="#DC2626", linestyle="--", label="Brain Field", linewidth=2)
-        ax.plot(x, b2, color="#FFFFFF", linestyle="--", label="Spine Field", linewidth=2)
-        ax.plot(x, total, color="#D4AF37", linewidth=3, label="Total Dose at Junction")
+        fig, ax = white_fig()
+        ax.plot(x, b1, color="#DC2626", linestyle="--", label="Wave 1 — Brain Field", linewidth=2)
+        ax.plot(x, b2, color="#111827", linestyle="--", label="Wave 2 — Spine Field", linewidth=2)
+        ax.plot(x, total, color="#D4AF37", linewidth=3, label="Total — Interference Result")
         ax.fill_between(x, total, alpha=0.15, color="#D4AF37")
-        ax.set_xlabel("Position"); ax.set_ylabel("Dose"); ax.set_title(f"CSI Junction — Gap {gap} cm", fontweight="bold", color="white"); ax.legend(facecolor="#141414", edgecolor="#333333", labelcolor="white"); ax.grid(True, alpha=0.25, color="#333333")
+        ax.set_xlabel("Position — On Screen"); ax.set_ylabel("Intensity / Dose"); ax.set_title(f"Interference at Junction — Gap {gap} cm", fontweight="bold"); ax.legend(); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
-        if gap == 0: st.success("Perfect Junction — No Hot / Cold Spot")
-        elif gap > 0: st.error(f"Gap {gap} cm = Cold Spot — Analogous to Young's Destructive Interference")
-        else: st.error(f"Overlap {abs(gap)} cm = Hot Spot — Analogous to Young's Constructive Interference")
+        if gap == 0:
+            st.success("Perfect — Both waves met correctly, no Hot / Cold Spot")
+        elif gap > 0:
+            st.error(f"Gap {gap} cm = Destructive Interference = Cold Spot — Dose will be low")
+        else:
+            st.error(f"Overlap {abs(gap)} cm = Constructive Interference = Hot Spot — Dose will be high")
+        st.caption("**To explain to Ma'am:** Ma'am, CSI Junction is the same as 2 waves meeting in Young. We correct it by Feathering, meaning we shift the junction a little every time, so that Hot Spot does not form at one place.")
+
+    st.markdown("---")
+    st.markdown("**Optics → Medical Summary Table (For Ma'am):**")
+    st.table({
+        "Optics Concept (BS Physics)": ["Absorption — Beer-Lambert", "Interference — Young", "Reflection — Mirror i=r", "Refraction — Lens", "Diffraction — Blur Edge", "Inverse Square Law"],
+        "Optics Lab Example": ["Light decreasing through Coloured Glass", "Bright / Dark Fringes from 2 Slits", "Light bending from 45° Mirror", "Lens focusing Light", "Blur from Wide Slit", "Light decreasing as Torch moves away"],
+        "Medical Use": ["CT Sim — Bone Bright, Lung Dark", "TPS — Tumour Bright, Organ Dark", "LINAC — Mirror throws Light Field onto Patient", "LINAC Collimator — Shapes the Beam", "Cobalt — Penumbra (Blur Edge)", "Cobalt / LINAC — Dose falls as Distance increases"]
+    })
 
 st.markdown("---")
 st.markdown("""
-<div style="background: #000000; border: 1px solid #2A2A2A; border-top: 3px solid #D4AF37; padding: 20px 22px; border-radius: 12px; text-align: center; color: white;">
-  <div style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: white;">Optics Behind Virtual RT Mirror App</div>
-  <div style="font-size: 12.5px; color: #AAAAAA; margin-top: 4px;">Part 1: Simulation &nbsp;|&nbsp; Part 2: Wavelength, Reflection & Young's Interference</div>
-  <div style="font-size: 12px; color: #D4AF37; font-weight: 600; margin-top: 8px; letter-spacing: 0.5px;">DEVELOPED BY: NAHEED &nbsp;|&nbsp; BS PHYSICS</div>
+<div style="background: white; border: 1px solid #CCCCCC; border-top: 4px solid #D4AF37; padding: 20px 22px; border-radius: 12px; text-align: center; color: black;">
+  <div style="font-size: 18px; font-weight: 700; color: black;">Optics Behind Virtual RT Mirror App</div>
+  <div style="font-size: 12.5px; color: #6B7280; margin-top: 4px;">Part 1: Simulation &nbsp;|&nbsp; Part 2: Pure Optics — Absorption, Reflection, Refraction, Interference, Diffraction</div>
+  <div style="font-size: 12px; color: #92400E; font-weight: 600; margin-top: 8px; letter-spacing: 0.5px;">DEVELOPED BY: NAHEED &nbsp;|&nbsp; BS PHYSICS</div>
 </div>
-""", unsafe_allow_html=True)
+""", unsafe_allow_html=True) 
