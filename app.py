@@ -12,7 +12,7 @@ st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
     page_icon="🩻",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
     st.markdown("""
 <style>
     [data-testid="stSidebar"] {display: none;}
