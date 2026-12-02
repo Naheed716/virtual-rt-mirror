@@ -391,7 +391,7 @@ if mirror == "B — TPS":
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
     
     # Beam - Only when ON + CBCT matched
-    if beam_on and cbct:
+        if beam_on and cbct:
         ax.plot([dx, -1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
         ax.plot([dx, 1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
         ax.add_patch(patches.Polygon([[dx, dy], [-1.5, 0.5], [1.5, 0.5]], facecolor="#D4AF37", alpha=0.25, edgecolor="#D4AF37"))
@@ -406,7 +406,6 @@ if mirror == "B — TPS":
     ax.set_title(f"Varian TrueBeam — Gantry {gantry}° — Field {field_x} x {field_y} cm — {energy}", fontweight="bold", color="black")
     ax.axis("off")
     return fig
-
 def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
     """Returns True if all QA tolerances pass."""
     return (98 <= q1 <= 102) and (q2 <= 3) and (q3 <= 2) and (q4 <= 1) and (q5 <= 2) and q6 and q7 and q8
