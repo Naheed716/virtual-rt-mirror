@@ -12,8 +12,10 @@ st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
     page_icon="🩻",
     layout="wide",
-    initial_sidebar_state="collapsed",
-    st.markdown("""
+    initial_sidebar_state="collapsed"
+)
+
+st.markdown("""
 <style>
     [data-testid="stSidebar"] {display: none;}
     [data-testid="collapsedControl"] {display: none;}
@@ -32,9 +34,10 @@ st.set_page_config(
     }
 </style>
 """, unsafe_allow_html=True)
-    
+
 page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
-if page == "👩🏻‍⚕️ AI Tutor":page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
+
+if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
     st.caption("Ask anything about RT ✨")
 
@@ -60,7 +63,8 @@ if page == "👩🏻‍⚕️ AI Tutor":page = st.segmented_control(" ", ["🩻 
                     st.session_state.messages.append({"role": "assistant", "content": ans})
                 except Exception as e:
                     st.error(f"Error: {e} - Try again")
-    st.stop()  # Tutor khula ho to neeche wala Main App na chale, isse p wala NameError bhi khatam
+    st.stop()   
+     # Tutor khula ho to neeche wala Main App na chale, isse p wala NameError bhi khatam
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
