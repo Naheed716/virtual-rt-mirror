@@ -468,7 +468,7 @@ def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
 # ======================================================
 # MAIN C-LINAC BLOCK
 # ======================================================
-elif mirror == "C — LINAC":
+if mirror == "C — LINAC":
     st.subheader("C — Linear Accelerator (LINAC)")
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
     linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True)
