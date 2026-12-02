@@ -32,7 +32,7 @@ st.set_page_config(
     }
 </style>
 """, unsafe_allow_html=True)
-)
+    
 page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
 if page == "👩🏻‍⚕️ AI Tutor":page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
     st.title("👩🏻‍⚕️ AI Tutor")
