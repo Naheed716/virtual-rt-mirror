@@ -691,9 +691,72 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         st.caption("Enter real machine data. Upload treatment sheet / decay chart like DICOM in CTsim.")
         thera_model = st.selectbox("Theratron Model", ["Theratron 780", "Theratron Equinox 100", "Theratron Phoenix", "Theratron 780-C"], index=0, key="cobalt_d_model")
         model_info = {
-            "Theratron 780": "Classic - Fixed SSD 80 cm - Field up to 35 x 35 cm - Most common",
-            "Theratron Equinox 100": "Newer - Digital timer + Better penumbra trimmer - SSD 80 / 100 cm",
-            "Theratron Phoenix": "Latest - Fully digital console - M
+            "Theratron 780": "Classic - SSD 80 cm - Most common",
+            "Theratron Equinox 100": "Newer - Digital timer - SSD 80 / 100 cm",
+            "Theratron Phoenix": "Latest - Digital console - MLC option",
+            "Theratron 780-C": "780 upgraded - Better couch"
+        }
+        st.info(f"{thera_model}: {model_info[thera_model]}")
+        st.markdown("#### Real Source Data")
+        r1, r2 = st.columns(2)
+        with r1:
+            cal_date = st.date_input("Calibration Date", key="cobalt_d_cal")
+            init_rate_r = st.number_input("Dose Rate at Calibration (Gy/min)", value=2.0, step=0.1, key="cobalt_d_init")
+        with r2:
+            today_date = st.date_input("Today Date", key="cobalt_d_today")
+        try:
+            elapsed_days = (today_date - cal_date).days
+            elapsed_years = elapsed_days / 365.25 if elapsed_days >= 0 else 0
+        except:
+            elapsed_years = 0
+        decayed_r = cobalt_decayed_rate(elapsed_years, init_rate_r)
+        st.success(f"Source Age: {elapsed_years:.2f} years | Current Dose Rate: {decayed_r:.2f} Gy/min (Was {init_rate_r} Gy/min)")
+        if decayed_r < 1.0:
+            st.warning("Source is weak - Treatment time will be long. Source replacement needed.")
+        st.markdown("#### Treatment Sheet / Decay Chart Upload")
+        up = st.file_uploader("Upload Treatment Sheet / QA Sheet photo or PDF", type=["png", "jpg", "jpeg", "pdf"], key="cobalt_d_sheet")
+        if up is not None:
+            st.success(f"Uploaded: {up.name} - Verify Timer and Dose from this sheet.")
+            if up.type and "image" in up.type:
+                st.image(up, caption="Uploaded Treatment Sheet", use_column_width=True)
+        st.markdown("#### Treatment Setup")
+        beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key="cobalt_d_beam")
+        rc1, rc2 = st.columns(2)
+        with rc1:
+            r_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="cobalt_d_r_gantry")
+            r_fx = st.slider("Field X (cm)", 5, 35, 10, key="cobalt_d_r_fx")
+        with rc2:
+            r_couch = st.slider("Couch Angle", 0, 360, 0, 5, key="cobalt_d_r_couch")
+            r_fy = st.slider("Field Y (cm)", 5, 35, 10, key="cobalt_d_r_fy")
+        st.write(f"Field: {r_fx} x {r_fy} cm | Gantry {r_gantry} deg | Couch {r_couch} deg | SSD 80 cm | Arrangement: {beams}")
+        st.caption("No MLC in Cobalt. Field made by Jaws + Cerrobend blocks only. IMRT / VMAT not possible.")
+        dose_r = st.slider("Total Dose (Gy)", 10, 70, 60, key="cobalt_d_r_dose")
+        fx_r = st.slider("Fractions", 10, 35, 30, key="cobalt_d_r_fx")
+        time_r = (dose_r / fx_r) / decayed_r if decayed_r > 0 else 0
+        st.write(f"Dose per fraction: {dose_r/fx_r:.2f} Gy | Real Timer: {time_r:.1f} min at {decayed_r:.2f} Gy/min")
+        st.pyplot(plot_theratron_cobalt(r_gantry, r_fx, r_fy, True, True, decayed_r, 80))
+        st.markdown("---")
+        st.markdown("### Real QA - Quality Assurance")
+        c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_d_qa_type")
+        cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed_r, 2), 0.05, key="cobalt_d_q1")
+        cq2 = st.slider("Timer Error (sec)", 0.0, 5.0, 0.5, 0.1, key="cobalt_d_q2")
+        cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_d_q3")
+        cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_d_q4")
+        cq5 = st.checkbox("Source Drawer Moves Smoothly ON/OFF?", value=True, key="cobalt_d_q5")
+        cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_d_q6")
+        cq7 = st.checkbox("Emergency Stop + Source Retract Working?", value=True, key="cobalt_d_q7")
+        cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_d_q8")
+        real_pass = (abs(cq1 - decayed_r) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
+        st.table({
+            "QA Test": ["Output", "Timer Error", "Light Field Match", "Laser Alignment", "Drawer Movement", "Door Interlock", "Emergency Retract", "Room Monitor"],
+            "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "OK" if cq5 else "FAIL", "OK" if cq6 else "FAIL", "OK" if cq7 else "FAIL", "OK" if cq8 else "FAIL"],
+            "Tolerance": [f"{decayed_r:.2f} +/- 0.05 Gy/min", "< 1 sec", "< 2 mm", "< 1 mm", "Must be OK", "Must be OK", "Must be OK", "Must be OK"],
+            "Status": ["PASS" if abs(cq1 - decayed_r) <= 0.05 else "FAIL", "PASS" if cq2 <= 1.0 else "FAIL", "PASS" if cq3 <= 2.0 else "FAIL", "PASS" if cq4 <= 1.0 else "FAIL", "PASS" if cq5 else "FAIL", "PASS" if cq6 else "FAIL", "PASS" if cq7 else "FAIL", "PASS" if cq8 else "FAIL"]
+        })
+        if real_pass:
+            st.success(f"{c_qa_freq} PASSED - Safe for treatment.")
+            else:
+                st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
 
 if "PART 2" in part:
     st.subheader("Part 2 — Optics Behind It")
