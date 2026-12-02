@@ -811,7 +811,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
             if up.type and "image" in up.type:
                 st.image(up, caption="Uploaded Treatment Sheet", use_column_width=True)
         else:
-            st.caption("Abhi upload nahi kiya. Upload karne se viva me acha lagega ke tumne real sheet dekhi hai.")
+            st.caption("Abhi upload nahi kiya.")
 
         st.markdown("#### Real Treatment Setup")
         beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key="real_beam")
@@ -826,7 +826,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         st.write(f"**Field: {r_fx} x {r_fy} cm | Gantry {r_gantry}° | Couch {r_couch}° | SSD 80 cm**")
         st.caption("**Point:** Isme MLC nahi hota, sirf Jaws + Cerrobend blocks se field banta hai. Isliye IMRT / VMAT nahi ho sakta.")
         dose_r = st.slider("Total Dose (Gy)", 10, 70, 60, key="real_dose")
-        fx_r = st.slider("Fractions", 10, 35, 30, key="real_fx")
+        fx_r = st.slider("Fractions", 10, 35, 30, key="cobalt_real_fx_2")
         time_r = (dose_r / fx_r) / decayed_r if decayed_r > 0 else 0
         st.write(f"Dose per fraction: {dose_r/fx_r:.2f} Gy | **Real Timer: {time_r:.1f} min** at {decayed_r:.2f} Gy/min")
 
@@ -1045,12 +1045,12 @@ if "PART 2" in part:
             st.error(f"Gap {gap} cm = Destructive Interference = Cold Spot — Dose will be low")
         else:
             st.error(f"Overlap {abs(gap)} cm = Constructive Interference = Hot Spot — Dose will be high")
-        st.caption("**To explain to Ma'am:** Ma'am, CSI Junction is the same as 2 waves meeting in Young. We correct it by Feathering, meaning we shift the junction a little every time, so that Hot Spot does not form at one place.")
+        st.caption("**CSI Junction is the same as 2 waves meeting in Young. We correct it by Feathering, meaning we shift the junction a little every time, so that Hot Spot does not form at one place.")
 
     st.markdown("---")
-    st.markdown("**Optics → Medical Summary Table (For Ma'am):**")
+    st.markdown("**Optics → Medical Summary Table:**")
     st.table({
-        "Optics Concept (BS Physics)": ["Absorption — Beer-Lambert", "Interference — Young", "Reflection — Mirror i=r", "Refraction — Lens", "Diffraction — Blur Edge", "Inverse Square Law"],
+        "Optics Concept": ["Absorption — Beer-Lambert", "Interference — Young", "Reflection — Mirror i=r", "Refraction — Lens", "Diffraction — Blur Edge", "Inverse Square Law"],
         "Optics Lab Example": ["Light decreasing through Coloured Glass", "Bright / Dark Fringes from 2 Slits", "Light bending from 45° Mirror", "Lens focusing Light", "Blur from Wide Slit", "Light decreasing as Torch moves away"],
         "Medical Use": ["CT Sim — Bone Bright, Lung Dark", "TPS — Tumour Bright, Organ Dark", "LINAC — Mirror throws Light Field onto Patient", "LINAC Collimator — Shapes the Beam", "Cobalt — Penumbra (Blur Edge)", "Cobalt / LINAC — Dose falls as Distance increases"]
     })
