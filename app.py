@@ -406,49 +406,7 @@ def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
 # ======================================================
 # MAIN C-LINAC BLOCK
 # ======================================================
-if "PART 1" in part and mirror == "C — LINAC":
-    st.subheader("C — Linear Accelerator (LINAC)")
-    st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
-    linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True)
-
-    # ===== COMMON CONTROLS =====
-    energy = st.selectbox("Energy", ["6 MV", "10 MV", "6 MV FFF", "10 MV FFF", "6 MeV Electron", "9 MeV Electron"], index=0)
-    gantry = st.slider("Gantry Angle", 0, 360, 90, 5)
-
-    # ----- Collimator Jaws -----
-    st.markdown("### ✦ Collimator Jaws — Field Setting")
-    st.caption("X1 = Left Jaw | X2 = Right Jaw | Y1 = Upper Jaw | Y2 = Lower Jaw | Field X = X1 + X2 | Field Y = Y1 + Y2")
-    j1, j2 = st.columns(2)
-    with j1:
-        x1 = st.slider("X1 — Left Jaw (cm)", 0, 10, 5, 1)
-        y1 = st.slider("Y1 — Upper Jaw (cm)", 0, 10, 5, 1)
-    with j2:
-        x2 = st.slider("X2 — Right Jaw (cm)", 0, 10, 5, 1)
-        y2 = st.slider("Y2 — Lower Jaw (cm)", 0, 10, 5, 1)
-
-    field_x, field_y, sym = get_field_info(x1, x2, y1, y2)
-    st.markdown(f'<div style="background:white; padding:12px 14px; border-radius:8px; border:1px solid #CCCCCC; font-size:13px; color:black;"><b style="color:black;">Field Size: {field_x} x {field_y} cm</b> &nbsp;|&nbsp; X1 {x1} + X2 {x2} = {field_x} &nbsp;|&nbsp; Y1 {y1} + Y2 {y2} = {field_y} &nbsp;|&nbsp; {sym}</div>', unsafe_allow_html=True)
-
-    # ----- Couch -----
-    st.markdown("### Couch Position")
-    cx = st.slider("Couch X", -5, 5, 0)
-    cy = st.slider("Couch Y", -5, 5, 0)
-    cz = st.slider("Couch Z", -5, 5, 0)
-    st.write(f"Gantry: {gantry}° | Field: {field_x} x {field_y} cm | Couch: {cx}, {cy}, {cz} | SSD 100 cm | Energy {energy}")
-        # ----- Beam / CBCT Controls -----
-    beam_on = st.checkbox("Beam ON", value=True, key="beam_on_2")
-    cbct = st.checkbox("CBCT Matched", value=True, key="cbct_2")
-    # ----- Working LINAC Diagram -----
-    import math
-    fig, ax = plt.subplots(figsize=(6, 6))
-    fig.patch.set_facecolor('white'); ax.set_facecolor('#F8FAFC')
-
-    # Gantry angle -> Head ki position
-    # 0° = upar, 90° = right, 180° = neeche, 270° = left
-    ang = math.radians(gantry)
-    hx = 10 * math.sin(ang)   # Head X
-    hy = 10 * math.cos(ang)   # Head Y
-    # Beam ki direction centre ki taraf
+Beam ki direction centre ki taraf
     bx = -hx
     by = -hy
 
@@ -493,32 +451,7 @@ if "PART 1" in part and mirror == "C — LINAC":
         # Beam OFF - sirf light field dikhega
         ax.add_patch(patches.Polygon([[hx, hy-2.6], [-half_field, 0], [half_field, 0]], facecolor="white", alpha=0.35, edgecolor="#94A3B8", linestyle=":", zorder=3))
         ax.text(hx, hy+3.2, "BEAM OFF\nLight Field Only", ha="center", fontsize=7, fontweight="bold", color="#475569",
-                bbox=dict(facecolor="white", edgecolor="#94A3B8", boxstyle="round,pad=0.4"), zorder=8)
-
-    # 6. Couch + Patient
-    ax.add_patch(patches.Rectangle((-5 + cx*0.5, -1.5 + cy*0.3), 10, 1.2, facecolor="#0F766E", edgecolor="#134E4A", linewidth=1.2, zorder=4))
-    ax.text(0 + cx*0.5, -0.9 + cy*0.3, f"COUCH  X:{cx}  Y:{cy}  Z:{cz}", ha="center", va="center", fontsize=7, fontweight="bold", color="white", zorder=5)
-    # Patient body - simple
-    ax.add_patch(patches.Ellipse((0 + cx*0.5, 0.3), 4.5, 1.4, facecolor="#FDBA74", edgecolor="#9A3412", zorder=4))
-    ax.text(0 + cx*0.5, 0.3, "PATIENT", ha="center", va="center", fontsize=6, fontweight="bold", color="#7C2D12", zorder=5)
-
-    # 7. Isocenter Cross
-    ax.plot([-0.8, 0.8], [0, 0], color="#DC2626", linewidth=1.5, zorder=6)
-    ax.plot([0, 0], [-0.8, 0.8], color="#DC2626", linewidth=1.5, zorder=6)
-    ax.text(1.0, 1.0, "ISOCENTER", fontsize=6, fontweight="bold", color="#DC2626", zorder=6)
-
-    # 8. Gantry Angle Indicator
-    ax.text(-12.5, 12.5, f"GANTRY\n{gantry}°", ha="center", fontsize=8, fontweight="bold", color="#1E293B",
-            bbox=dict(facecolor="#E0E7FF", edgecolor="#6366F1", boxstyle="round,pad=0.4"), zorder=8)
-    ax.text(12.5, 12.5, f"FIELD\n{field_x} x {field_y} cm\nX1 {x1} + X2 {x2}\nY1 {y1} + Y2 {y2}", ha="center", fontsize=7, fontweight="bold", color="#1E293B",
-            bbox=dict(facecolor="#FEF3C7", edgecolor="#F59E0B", boxstyle="round,pad=0.4"), zorder=8)
-    ax.text(-12.5, -11.5, f"CBCT: {'MATCHED ✅' if cbct else 'NOT MATCHED ❌'}", ha="center", fontsize=7, fontweight="bold", color="white",
-            bbox=dict(facecolor="#16A34A" if cbct else "#DC2626", boxstyle="round,pad=0.4"), zorder=8)
-
-    ax.set_xlim(-14, 14); ax.set_ylim(-14, 14); ax.set_aspect("equal")
-    ax.set_title(f"Varian TrueBeam — Gantry {gantry}° — Field {field_x} x {field_y} cm — {energy}", fontweight="bold", color="black", fontsize=10)
-    ax.axis("off")
-    st.pyplot(fig)
+                bbox=dict(facecolor="white", edgecolor="#94A3B8", boxstyle="round,pad=0.4"), zorder=8) 
     # ===== REAL LINAC - VARIAN EXTRA =====
     if linac_mode == "Real LINAC - Varian TrueBeam":
         st.markdown("### ✦ Varian TrueBeam — LINAC Machine Workflow")
