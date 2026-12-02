@@ -436,31 +436,89 @@ if "PART 1" in part and mirror == "C — LINAC":
     cz = st.slider("Couch Z", -5, 5, 0)
     st.write(f"Gantry: {gantry}° | Field: {field_x} x {field_y} cm | Couch: {cx}, {cy}, {cz} | SSD 100 cm | Energy {energy}")
         # ----- Beam / CBCT Controls -----
-    beam_on = st.checkbox("Beam ON", value=True)
-    cbct = st.checkbox("CBCT Matched", value=True)
+    beam_on = st.checkbox("Beam ON", value=True, key="beam_on_2")
+    cbct = st.checkbox("CBCT Matched", value=True, key="cbct_2")
+    # ----- Working LINAC Diagram -----
+    import math
+    fig, ax = plt.subplots(figsize=(6, 6))
+    fig.patch.set_facecolor('white'); ax.set_facecolor('#F8FAFC')
 
-    # ----- Drawing -----
-    fig, ax = plt.subplots(figsize=(5, 5))
-    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
-    dx = cx
-    dy = cy
+    # Gantry angle -> Head ki position
+    # 0° = upar, 90° = right, 180° = neeche, 270° = left
+    ang = math.radians(gantry)
+    hx = 10 * math.sin(ang)   # Head X
+    hy = 10 * math.cos(ang)   # Head Y
+    # Beam ki direction centre ki taraf
+    bx = -hx
+    by = -hy
 
+    # 1. Room - Floor / Wall
+    ax.add_patch(patches.Rectangle((-14, -14), 28, 1.5, facecolor="#CBD5E1", edgecolor="none"))
+    ax.text(0, -13.2, "TREATMENT ROOM FLOOR  |  SSD 100 cm  |  Isocenter", ha="center", fontsize=7, color="#475569", fontweight="bold")
+
+    # 2. Gantry - Ghoomne wala circle + Arm
+    ax.add_patch(patches.Circle((0, 0), 11.5, facecolor="none", edgecolor="#94A3B8", linewidth=1, linestyle="--", alpha=0.6))
+    ax.plot([0, hx], [0, hy], color="#334155", linewidth=10, solid_capstyle="round", alpha=0.9)
+    ax.add_patch(patches.Circle((0, 0), 1.2, facecolor="#1E293B", edgecolor="white", linewidth=2, zorder=5))
+
+    # 3. LINAC Head - Gantry pe
+    ax.add_patch(patches.FancyBboxPatch((hx-2.2, hy-1.6), 4.4, 3.2, boxstyle="round,pad=0.2", facecolor="#2563EB", edgecolor="#1E3A8A", linewidth=1.5, zorder=6))
+    ax.text(hx, hy+0.3, "LINAC HEAD", ha="center", va="center", fontsize=7, fontweight="bold", color="white", zorder=7)
+    ax.text(hx, hy-0.8, f"{energy}", ha="center", va="center", fontsize=6, fontweight="bold", color="#BFDBFE", zorder=7)
+
+    # 4. Collimator Jaws - Head ke neeche
+    jaw_w = field_x / 10 * 1.2  # Field ke hisaab se jaws khulenge / band honge
+    # Jaw X1 left, X2 right
+    ax.add_patch(patches.Rectangle((hx-1.8, hy-2.6), 1.2, 1.0, facecolor="#F59E0B", edgecolor="black", zorder=6))
+    ax.add_patch(patches.Rectangle((hx+0.6, hy-2.6), 1.2, 1.0, facecolor="#F59E0B", edgecolor="black", zorder=6))
+    ax.text(hx-1.2, hy-2.1, f"X1 {x1}", ha="center", va="center", fontsize=6, fontweight="bold", zorder=7)
+    ax.text(hx+1.2, hy-2.1, f"X2 {x2}", ha="center", va="center", fontsize=6, fontweight="bold", zorder=7)
+
+    # 5. Field Light / Beam Cone
+    # Head se Isocenter tak cone
+    # Cone ki chaurai field size pe depend karegi
+    half_field = field_x / 10 * 1.8
     if beam_on and cbct:
-        ax.plot([dx, -1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
-        ax.plot([dx, 1.5], [dy, 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
-        ax.add_patch(patches.Polygon([[dx, dy], [-1.5, 0.5], [1.5, 0.5]], facecolor="#D4AF37", alpha=0.25, edgecolor="#D4AF37"))
-        ax.add_patch(patches.Circle((0, 0), 1.8, facecolor="#D4AF37", alpha=0.3, edgecolor="#D4AF37"))
-        ax.text(7, 7, f"BEAM ON\n{energy}\n{field_x} x {field_y} cm", ha="center", fontsize=8, fontweight="bold", color="#92400E",
-                bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
+        # Yellow Beam ON
+        ax.add_patch(patches.Polygon([[hx, hy-2.6], [-half_field, 0], [half_field, 0]], facecolor="#FDE68A", alpha=0.55, edgecolor="#F59E0B", linewidth=1.2, zorder=3))
+        ax.add_patch(patches.Polygon([[hx, hy-2.6], [-half_field, 0], [half_field, 0]], facecolor="none", edgecolor="#F59E0B", linestyle="--", alpha=0.5, zorder=3))
+        ax.text(hx, hy+3.2, f"BEAM ON\n{energy}\n{field_x} x {field_y} cm", ha="center", fontsize=7, fontweight="bold", color="#92400E",
+                bbox=dict(facecolor="white", edgecolor="#F59E0B", boxstyle="round,pad=0.4"), zorder=8)
     elif beam_on and not cbct:
-        ax.text(0, 7, "BEAM BLOCKED\nCBCT Not Matched", ha="center", fontsize=9, fontweight="bold", color="white",
-                bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
+        # Red - CBCT mismatch
+        ax.add_patch(patches.Polygon([[hx, hy-2.6], [-half_field, 0], [half_field, 0]], facecolor="#FCA5A5", alpha=0.4, edgecolor="#DC2626", hatch="///", zorder=3))
+        ax.text(0, 8, "BEAM BLOCKED\nCBCT Not Matched", ha="center", fontsize=8, fontweight="bold", color="white",
+                bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"), zorder=8)
+    else:
+        # Beam OFF - sirf light field dikhega
+        ax.add_patch(patches.Polygon([[hx, hy-2.6], [-half_field, 0], [half_field, 0]], facecolor="white", alpha=0.35, edgecolor="#94A3B8", linestyle=":", zorder=3))
+        ax.text(hx, hy+3.2, "BEAM OFF\nLight Field Only", ha="center", fontsize=7, fontweight="bold", color="#475569",
+                bbox=dict(facecolor="white", edgecolor="#94A3B8", boxstyle="round,pad=0.4"), zorder=8)
+
+    # 6. Couch + Patient
+    ax.add_patch(patches.Rectangle((-5 + cx*0.5, -1.5 + cy*0.3), 10, 1.2, facecolor="#0F766E", edgecolor="#134E4A", linewidth=1.2, zorder=4))
+    ax.text(0 + cx*0.5, -0.9 + cy*0.3, f"COUCH  X:{cx}  Y:{cy}  Z:{cz}", ha="center", va="center", fontsize=7, fontweight="bold", color="white", zorder=5)
+    # Patient body - simple
+    ax.add_patch(patches.Ellipse((0 + cx*0.5, 0.3), 4.5, 1.4, facecolor="#FDBA74", edgecolor="#9A3412", zorder=4))
+    ax.text(0 + cx*0.5, 0.3, "PATIENT", ha="center", va="center", fontsize=6, fontweight="bold", color="#7C2D12", zorder=5)
+
+    # 7. Isocenter Cross
+    ax.plot([-0.8, 0.8], [0, 0], color="#DC2626", linewidth=1.5, zorder=6)
+    ax.plot([0, 0], [-0.8, 0.8], color="#DC2626", linewidth=1.5, zorder=6)
+    ax.text(1.0, 1.0, "ISOCENTER", fontsize=6, fontweight="bold", color="#DC2626", zorder=6)
+
+    # 8. Gantry Angle Indicator
+    ax.text(-12.5, 12.5, f"GANTRY\n{gantry}°", ha="center", fontsize=8, fontweight="bold", color="#1E293B",
+            bbox=dict(facecolor="#E0E7FF", edgecolor="#6366F1", boxstyle="round,pad=0.4"), zorder=8)
+    ax.text(12.5, 12.5, f"FIELD\n{field_x} x {field_y} cm\nX1 {x1} + X2 {x2}\nY1 {y1} + Y2 {y2}", ha="center", fontsize=7, fontweight="bold", color="#1E293B",
+            bbox=dict(facecolor="#FEF3C7", edgecolor="#F59E0B", boxstyle="round,pad=0.4"), zorder=8)
+    ax.text(-12.5, -11.5, f"CBCT: {'MATCHED ✅' if cbct else 'NOT MATCHED ❌'}", ha="center", fontsize=7, fontweight="bold", color="white",
+            bbox=dict(facecolor="#16A34A" if cbct else "#DC2626", boxstyle="round,pad=0.4"), zorder=8)
 
     ax.set_xlim(-14, 14); ax.set_ylim(-14, 14); ax.set_aspect("equal")
-    ax.set_title(f"Varian TrueBeam — Gantry {gantry}° — Field {field_x} x {field_y} cm — {energy}", fontweight="bold", color="black")
+    ax.set_title(f"Varian TrueBeam — Gantry {gantry}° — Field {field_x} x {field_y} cm — {energy}", fontweight="bold", color="black", fontsize=10)
     ax.axis("off")
     st.pyplot(fig)
-
     # ===== REAL LINAC - VARIAN EXTRA =====
     if linac_mode == "Real LINAC - Varian TrueBeam":
         st.markdown("### ✦ Varian TrueBeam — Real Machine Workflow")
