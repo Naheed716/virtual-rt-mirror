@@ -699,6 +699,57 @@ if "PART 1" in part and mirror == "C — LINAC":
 # ======================================================
 # D — COBALT-60 | THERATRONICS THERATRON
 # ======================================================
+def cobalt_decayed_rate(years, init_rate=2.0, half_life=5.27):
+    """Decay: A = A0 * (0.5)^(t / T_half)"""
+    return init_rate * (0.5 ** (years / half_life))
+
+def plot_theratronics_unit(source_on, field_x, field_y, gantry=0, couch_x=0, couch_y=0):
+    """diagram."""
+    fig, ax = plt.subplots(figsize=(7, 6.5))
+    fig.patch.set_facecolor('white'); ax.set_facecolor('white')
+    ax.add_patch(patches.Rectangle((-15, -15), 30, 30, facecolor="#F3F4F6", edgecolor="#CCCCCC"))
+    ax.text(-14, 14, "TREATMENT ROOM - THERATRON", fontsize=8, color="#6B7280", fontweight="bold")
+    ax.text(14, 14, "Co-60 | 1.25 MeV | SSD 80 cm", ha="right", fontsize=8, color="#6B7280", fontweight="bold")
+    px, py = couch_x * 0.4, couch_y * 0.4
+    ax.add_patch(patches.Rectangle((-1.5+px, -7+py), 3, 14, facecolor="white", edgecolor="black", linewidth=1.2))
+    ax.add_patch(patches.Ellipse((px, py), 4.8, 8.5, facecolor="#E5E7EB", edgecolor="black", linewidth=1.2))
+    ax.add_patch(patches.Circle((px, py+0.5), 0.95, facecolor="#DC2626", edgecolor="black"))
+    ax.text(px, py+0.5, "GTV", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
+    ax.text(px, py-5.8, "COUCH + PATIENT", ha="center", fontsize=7, fontweight="bold", color="black")
+    ax.plot([-1.2, 1.2], [0, 0], color="#DC2626", linewidth=1, linestyle="--")
+    ax.plot([0, 0], [-1.2, 1.2], color="#DC2626", linewidth=1, linestyle="--")
+    ax.text(1.5, 0.3, "ISOCENTER", fontsize=6, color="#DC2626", fontweight="bold")
+    ax.add_patch(patches.Rectangle((-2.5, -13), 5, 3, facecolor="#374151", edgecolor="black"))
+    ax.text(0, -11.5, "BASE", ha="center", va="center", fontsize=6, color="white", fontweight="bold")
+    ang = math.radians(gantry)
+    dx = math.sin(ang) * 9.8
+    dy = math.cos(ang) * 9.8
+    theta = np.linspace(math.radians(gantry-70), math.radians(gantry+70), 50)
+    arc_x = np.sin(theta) * 9.8
+    arc_y = np.cos(theta) * 9.8
+    ax.plot(arc_x, arc_y, color="#374151", linewidth=8, alpha=0.9, solid_capstyle='round')
+    ax.add_patch(patches.FancyBboxPatch((dx-3.0, dy-2.0), 6.0, 4.0, boxstyle="round,pad=0.2", facecolor="#FEF3C7", edgecolor="black", linewidth=1.6))
+    ax.text(dx, dy+1.15, "THERATRON", ha="center", va="center", fontsize=7, color="#92400E", fontweight="bold")
+    ax.text(dx, dy+0.35, "HEAD", ha="center", va="center", fontsize=6, color="black", fontweight="bold")
+    ax.text(dx, dy-0.45, f"{field_x} x {field_y} cm", ha="center", va="center", fontsize=6, color="black")
+    if source_on:
+        ax.add_patch(patches.Rectangle((dx-0.9, dy-1.6), 1.8, 0.8, facecolor="#D4AF37", edgecolor="black"))
+        ax.text(dx, dy-1.2, "Co-60", ha="center", va="center", fontsize=6, fontweight="bold")
+        half_w = 0.8 + field_x * 0.12
+        ax.plot([dx, px-half_w], [dy, py+0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.plot([dx, px+half_w], [dy, py+0.5], color="#D4AF37", linewidth=2, alpha=0.7)
+        ax.add_patch(patches.Polygon([[dx, dy], [px-half_w, py+0.5], [px+half_w, py+0.5]], facecolor="#D4AF37", alpha=0.22, edgecolor="#D4AF37"))
+        ax.text(7.5, 7.5, f"BEAM ON\nTheratron\n{field_x} x {field_y} cm\nGantry {gantry}°", ha="center", fontsize=8, fontweight="bold", color="#92400E", bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
+    else:
+        ax.add_patch(patches.Rectangle((dx-0.9, dy+1.0), 1.8, 0.8, facecolor="#6B7280", edgecolor="black"))
+        ax.text(dx, dy+1.4, "Co-60", ha="center", va="center", fontsize=6, fontweight="bold", color="white")
+        ax.text(7.5, 7.5, "SOURCE PARKED\nIN SHIELD\nDrawer IN", ha="center", fontsize=8, fontweight="bold", color="black", bbox=dict(facecolor="white", edgecolor="black", boxstyle="round,pad=0.4"))
+    ax.set_xlim(-15, 15); ax.set_ylim(-15, 15); ax.set_aspect("equal")
+    status = "SOURCE ON - Drawer OUT" if source_on else "SOURCE OFF - Drawer IN / SHIELDED"
+    ax.set_title(f"Theratron — Gantry {gantry}° — Field {field_x} x {field_y} cm — {status}", fontweight="bold", color="black")
+    ax.axis("off")
+    return fig
+    
 if "PART 1" in part and mirror == "D — Cobalt-60":
     st.subheader("D — Cobalt-60 Unit — Theratronics Theratron")
     st.caption("Machine: Theratron — Made by Theratronics International Ltd., Canada. Ye Cobalt unit maine CENAR, Quetta me observe kiya.")
