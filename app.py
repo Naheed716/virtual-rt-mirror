@@ -822,7 +822,7 @@ if "PART 2" in part:
         ax2.annotate("", xy=(3.3, 1), xytext=(1.5, 1), arrowprops=dict(arrowstyle="->", color="#1E40AF", lw=2))
         ax2.set_xlim(-5, 5); ax2.set_ylim(-0.2, 2.2); ax2.axis("off"); ax2.set_title("Optics Lab Diagram — Torch → Glass → Screen", fontweight="bold", color="black")
         st.pyplot(fig2)
-        st.caption("**To explain to Ma'am:** Ma'am, CT scan is the same as the Absorption experiment in Optics. The only difference is that here we use X-Rays instead of visible light, because we need to see inside the tissue.")
+        st.caption("CT scan is the same as the Absorption experiment in Optics. The only difference is that here we use X-Rays instead of visible light, because we need to see inside the tissue.")
 
     # ======================================================
     # 2. TPS — INTERFERENCE
@@ -859,7 +859,7 @@ if "PART 2" in part:
         ax2.text(0, 4.2, f"Young's Experiment — {n_beams} Slits, Waves Meeting at Tumour", ha="center", fontsize=8, fontweight="bold", color="black")
         ax2.set_xlim(-4.5, 4.5); ax2.set_ylim(-4.5, 4.5); ax2.set_aspect("equal"); ax2.axis("off"); ax2.set_title("Optics → Medical Mapping", fontweight="bold", color="black")
         st.pyplot(fig2)
-        st.caption("**TPS is nothing new, it is just the use of Young's Interference. We want a Bright Fringe on the tumour and a Dark Fringe on the normal organ.")
+        st.caption("TPS is nothing new, it is just the use of Young's Interference. We want a Bright Fringe on the tumour and a Dark Fringe on the normal organ.")
 
     # ======================================================
     # 3. LINAC — REFLECTION + REFRACTION (LENS)
@@ -903,7 +903,7 @@ if "PART 2" in part:
         ax2.text(0, -1.6, "Optics Lab: i = r | Medical: Mirror throws Light Field onto Patient", ha="center", fontsize=7, fontweight="bold", color="black", bbox=dict(facecolor="#FEF3C7", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
         ax2.set_xlim(-3, 3); ax2.set_ylim(-2.2, 3); ax2.set_aspect("equal"); ax2.axis("off"); ax2.set_title("Reflection Diagram — From Optics to Medical", fontweight="bold", color="black")
         st.pyplot(fig2)
-        st.caption("**The LINAC mirror is the same 45° mirror we study in Optics. And the Collimator does the same work as a Lens — focusing / shaping the beam.")
+        st.caption("The LINAC mirror is the same 45° mirror we study in Optics. And the Collimator does the same work as a Lens — focusing / shaping the beam.")
 
     # ======================================================
     # 4. COBALT — DIFFRACTION / PENUMBRA + INVERSE SQUARE
@@ -938,7 +938,7 @@ if "PART 2" in part:
         ax2.set_title("Inverse Square Law — Most Basic Rule of Optics", fontweight="bold"); ax2.grid(True, alpha=0.3)
         ax2.text(80, 25, "80 cm → 100%\n100 cm → 64%", fontsize=7, fontweight="bold", color="black", bbox=dict(facecolor="white", edgecolor="#CCCCCC", boxstyle="round,pad=0.3"))
         st.pyplot(fig2)
-        st.caption("**Penumbra is the same as the blur edge in Diffraction. Cobalt source is big, so its blur is big. LINAC source is small, so its edge is sharp.")
+        st.caption("Penumbra is the same as the blur edge in Diffraction. Cobalt source is big, so its blur is big. LINAC source is small, so its edge is sharp.")
 
     # ======================================================
     # 5. CSI — INTERFERENCE AT JUNCTION
@@ -967,7 +967,7 @@ if "PART 2" in part:
             st.error(f"Gap {gap} cm = Destructive Interference = Cold Spot — Dose will be low")
         else:
             st.error(f"Overlap {abs(gap)} cm = Constructive Interference = Hot Spot — Dose will be high")
-        st.caption("**CSI Junction is the same as 2 waves meeting in Young. We correct it by Feathering, meaning we shift the junction a little every time, so that Hot Spot does not form at one place.")
+        st.caption("CSI Junction is the same as 2 waves meeting in Young. We correct it by Feathering, meaning we shift the junction a little every time, so that Hot Spot does not form at one place.")
 
     st.markdown("---")
     st.markdown("**Optics → Medical Summary Table:**")
