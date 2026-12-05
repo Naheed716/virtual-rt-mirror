@@ -15,6 +15,25 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+if "mode" not in st.session_state: st.session_state.mode = "Click"
+if "g_ai" not in st.session_state: st.session_state.g_ai = False
+if "g_beam" not in st.session_state: st.session_state.g_beam = False
+if "g_plan" not in st.session_state: st.session_state.g_plan = "Pending"
+if "g_idx" not in st.session_state: st.session_state.g_idx = 0
+if "g_part" not in st.session_state: st.session_state.g_part = 1
+if "gesture_log" not in st.session_state: st.session_state.gesture_log = []
+
+gest = st.query_params.get("gesture", "")
+if gest != "":
+    st.query_params.clear()
+    st.session_state.gesture_log.append(f"{gest} | Mode: {st.session_state.mode}")
+    if st.session_state.mode == "Gesture":
+        if gest == "AI": st.session_state.g_ai = not st.session_state.g_ai
+        elif gest == "PART": st.session_state.g_part = 2 if st.session_state.g_part == 1 else 1
+        elif gest == "NEXT": st.session_state.g_idx = min(3, st.session_state.g_idx + 1)
+        elif gest == "PREV": st.session_state.g_idx = max(0, st.session_state.g_idx - 1)
+        elif gest == "APPROVE": st.session_state.g_plan = "Approved ✅"; st.session_state.g_beam = True
+        elif gest == "BEAMOFF": st.session_state.g_beam = False
 
 st.markdown("""
 <style>
@@ -86,32 +105,59 @@ if page == "👩🏻‍⚕️ AI Tutor":
     st.stop()  
     
 st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
-# ===== GESTURE STATE - 5 Gestures =====
-if "g_ai" not in st.session_state: st.session_state.g_ai = False
-if "g_beam" not in st.session_state: st.session_state.g_beam = False
-if "g_plan" not in st.session_state: st.session_state.g_plan = "Pending"
-if "g_idx" not in st.session_state: st.session_state.g_idx = 0
-# Tumhare purane variables se link:
-# part = PART 1 / PART 2, mirror = A/B/C/D, patient = BRAIN etc, beam_on_state = LINAC beam
-# ===== MOBILE GESTURE PANEL - 5 Gestures - Works on Mobile Chrome =====
-st.markdown("### 👋 Gesture Control - 5 Gestures")
-st.info(f"Gesture | Plan: {st.session_state.g_plan} | Beam: {'ON 🟢' if st.session_state.g_beam else 'OFF 🔴'} | AI: {'Open' if st.session_state.g_ai else 'Closed'}")
+c1, c2 = st.columns(2)
+with c1:
+    if st.button("🖱️ Click Mode", use_container_width=True):
+        st.session_state.mode = "Click"; st.rerun()
+with c2:
+    if st.button("✋ Gesture Mode", use_container_width=True):
+        st.session_state.mode = "Gesture"; st.rerun()
 
-g1, g2, g3, g4, g5 = st.columns(5)
-with g1:
-    if st.button("✋ AI Open/Close"): st.session_state.g_ai = not st.session_state.g_ai
-with g2:
-    if st.button("✊ Part 1/2"): st.session_state.g_plan = "Part Toggled"
-with g3:
-    if st.button("☝️ NEXT"): st.session_state.g_idx += 1
-with g4:
-    if st.button("✌️ PREV"): st.session_state.g_idx -= 1
-with g5:
-    if st.button("👍 Approve + Beam ON"):
-        st.session_state.g_plan = "Approved ✅"
-        st.session_state.g_beam = True
-if st.button("👎 Beam OFF"):
-    st.session_state.g_beam = False
+if st.session_state.mode == "Click":
+    g1,g2,g3,g4,g5 = st.columns(5)
+    with g1:
+        if st.button("✋ AI", use_container_width=True): st.session_state.g_ai = not st.session_state.g_ai; st.rerun()
+    with g2:
+        if st.button("✊ Part", use_container_width=True): st.session_state.g_part = 2 if st.session_state.g_part == 1 else 1; st.rerun()
+    with g3:
+        if st.button("☝️ NEXT", use_container_width=True): st.session_state.g_idx = min(3, st.session_state.g_idx+1); st.rerun()
+    with g4:
+        if st.button("✌️ PREV", use_container_width=True): st.session_state.g_idx = max(0, st.session_state.g_idx-1); st.rerun()
+    with g5:
+        if st.button("👍 Approve", use_container_width=True): st.session_state.g_plan = "Approved ✅"; st.session_state.g_beam = True; st.rerun()
+
+if st.session_state.mode == "Gesture":
+    components.html("""
+    <div style="background:#111827;color:white;padding:12px;border-radius:12px;"><b>📸 Gesture Camera</b> <span id="gStatus">Camera Starting...</span><video id="cam" style="width:100%" autoplay playsinline muted></video></div>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script>
+    function sendGesture(code){ let url=new URL(window.parent.location.href); url.searchParams.set("gesture",code); window.parent.location.href=url.toString(); }
+    function detect(lm){ let f=[]; f.push(lm[4].x<lm[3].x?1:0); [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>{f.push(lm[t].y<lm[p].y?1:0);}); let td=lm[4].y>lm[3].y?1:0; let s=JSON.stringify(f); if(s=="[1,1,1,1,1]") return {name:"AI",code:"AI"}; if(s=="[0,0,0,0,0]"&&td==0) return {name:"PART",code:"PART"}; if(s=="[0,1,0,0,0]") return {name:"NEXT",code:"NEXT"}; if(s=="[0,1,1,0,0]") return {name:"PREV",code:"PREV"}; if(s=="[1,0,0,0,0]") return {name:"APPROVE",code:"APPROVE"}; if(td==1) return {name:"BEAMOFF",code:"BEAMOFF"}; return null; }
+    let hold=null,hs=0,ls=0; const video=document.getElementById('cam'); const hands=new Hands({locateFile:(f)=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`}); hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.7,minTrackingConfidence:0.7});
+    hands.onResults(res=>{ if(res.multiHandLandmarks&&res.multiHandLandmarks.length>0){ let a=detect(res.multiHandLandmarks[0]); let now=Date.now(); if(a){ if(hold!==a.code){hold=a.code;hs=now;document.getElementById('gStatus').innerText="Hold... "+a.name;} else if(now-hs>1200&&now-ls>2500){document.getElementById('gStatus').innerText="Done ✅ "+a.name; sendGesture(a.code); ls=now; hold=null;}} else hold=null;} else hold=null; });
+    const cam=new Camera(video,{onFrame:async()=>{await hands.send({image:video});},width:640,height:480}); cam.start();
+    </script>
+    """, height=550)
+# URL se gesture aaya to action banao
+gest = st.query_params.get("gesture", "")
+if gest != "":
+    st.query_params.clear()
+    st.session_state.gesture_log.append(f"{gest} | Mode: {st.session_state.mode}")
+    if st.session_state.mode == "Gesture":
+        if gest == "AI":
+            st.session_state.g_ai = not st.session_state.g_ai
+        elif gest == "PART":
+            st.session_state.g_part = 2 if st.session_state.g_part == 1 else 1
+        elif gest == "NEXT":
+            st.session_state.g_idx = min(3, st.session_state.g_idx + 1)
+        elif gest == "PREV":
+            st.session_state.g_idx = max(0, st.session_state.g_idx - 1)
+        elif gest == "APPROVE":
+            st.session_state.g_plan = "Approved ✅"
+            st.session_state.g_beam = True
+        elif gest == "BEAMOFF":
+            st.session_state.g_beam = False
 
 components.html("""
 <div style="background:#111; border:2px solid #D4AF37; border-radius:15px; padding:12px; text-align:center;">
