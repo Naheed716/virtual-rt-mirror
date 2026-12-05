@@ -56,7 +56,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
         voice_label = "Voice Tutor - Roman Urdu"
         mic_text = "🎤 - Bolain"
 
-    st.markdown(f"### 🎙️ {voice_label}")
+    st.markdown(f"### {voice_label}")
 
     # ---- 2. VOICE TUTOR - Language ke saath ----
     components.html(f"""
