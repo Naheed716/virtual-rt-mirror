@@ -20,35 +20,74 @@ page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕�
 
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
-    st.caption("Ask anything about RT ✨")
-    st.markdown("### 🎙️ Voice Tutor")
-    components.html("""
+    st.caption("Ask anything about RT ✨ | RT کے بارے میں کچھ بھی پوچھیں ✨")
+
+    # ---- 1. LANGUAGE SELECT ----
+    lang_choice = st.radio(
+        "Choose Language / زبان چنیں:",
+        ["🇺🇸 English", "🇵🇰 اردو (Urdu)", "🇵🇰 Roman Urdu"],
+        horizontal=True
+    )
+
+    # Language ke hisaab se setting
+    if "English" in lang_choice:
+        speak_lang = "en-US"
+        rec_lang = "en-US"
+        ai_instruction = "Answer in simple English. Definition, Clinical Significance and Example. Max 150 words."
+        placeholder = "Ask anything - e.g. What is QUANTEC?"
+        voice_label = "Voice Tutor"
+        mic_text = "🎤 Mic - Speak"
+    elif "اردو" in lang_choice:
+        speak_lang = "ur-PK"
+        rec_lang = "ur-PK"
+        ai_instruction = "Jawab Urdu script me do. Pehle Tareef, phir Clinical Ahmiyat, phir Misal. Max 150 words, aasan Urdu me."
+        placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"
+        voice_label = "وائس ٹیوٹر"
+        mic_text = "🎤 مائیک - بولیں"
+    else:
+        speak_lang = "ur-PK"
+        rec_lang = "ur-PK"
+        ai_instruction = "Jawab Roman Urdu me do. Pehle Definition, phir Clinical Significance, phir Example. Max 150 words, aasan Roman Urdu me."
+        placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"
+        voice_label = "Voice Tutor - Roman Urdu"
+        mic_text = "🎤 Mic - Bolain"
+
+    st.markdown(f"### 🎙️ {voice_label}")
+
+    # ---- 2. VOICE TUTOR - Language ke saath ----
+    components.html(f"""
     <div style="text-align:center; background:#1a1a1a; padding:15px; border-radius:12px; border:2px solid #D4AF37;">
-      <button id="micBtn" style="background:#D4AF37; padding:12px 25px; border-radius:50px; font-weight:bold;">🎤 Mic - Speak</button>
-      <button id="stopBtn" style="background:#ff4444; color:white; padding:10px 20px; border-radius:50px; margin-left:8px;">⏹️ Stop</button>
-      <p id="youSaid" style="color:white;">You said: ---</p>
+      <button id="micBtn" style="background:#D4AF37; padding:12px 25px; border-radius:50px; font-weight:bold; cursor:pointer;">{mic_text}</button>
+      <button id="stopBtn" style="background:#ff4444; color:white; padding:10px 20px; border-radius:50px; margin-left:8px; cursor:pointer;">⏹️ Stop</button>
+      <p id="youSaid" style="color:white;">You said / Aap ne kaha: ---</p>
       <p id="aiSaid" style="color:#D4AF37; background:#2a2a2a; padding:10px; border-radius:8px; text-align:left;">AI Answer here...</p>
     </div>
     <script>
     const micBtn=document.getElementById('micBtn'), stopBtn=document.getElementById('stopBtn');
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=new SR(); rec.lang='en-US';
-    function speak(t){ window.speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t); u.lang='en-US'; window.speechSynthesis.speak(u); }
-    micBtn.onclick=()=>{ document.getElementById('youSaid').innerText="Listening..."; micBtn.innerText="🔴 Recording..."; rec.start(); };
-    stopBtn.onclick=()=>{ window.speechSynthesis.cancel(); rec.stop(); micBtn.innerText="🎤 Mic - Speak"; };
-    rec.onresult=async(e)=>{ const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="🎤 Mic - Speak"; document.getElementById('aiSaid').innerText="AI is thinking...";
-    const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT, TPS, LINAC, Cobalt-60, CSI. Max 150 words, simple English. Question: ${q}`;
-    try{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); const a=await r.text(); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }catch(err){ document.getElementById('aiSaid').innerText="Error - Check internet"; } };
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=new SR(); rec.lang='{rec_lang}'; rec.interimResults=false;
+    function speak(t){{ window.speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t); u.lang='{speak_lang}'; u.rate=0.9; window.speechSynthesis.speak(u); }}
+    micBtn.onclick=()=>{{ document.getElementById('youSaid').innerText="Listening... / Sun rahi hoon..."; micBtn.innerText="🔴 Recording..."; rec.start(); }};
+    stopBtn.onclick=()=>{{ window.speechSynthesis.cancel(); try{{rec.stop();}}catch(e){{}} micBtn.innerText="{mic_text}"; }};
+    rec.onresult=async(e)=>{{ const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="{mic_text}"; document.getElementById('aiSaid').innerText="AI is thinking... / Soch rahi hoon...";
+    const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT, TPS, LINAC, Cobalt-60, CSI. {ai_instruction} Question: ${{q}}`;
+    try{{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); const a=await r.text(); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }}catch(err){{ document.getElementById('aiSaid').innerText="Error - Check internet"; }} }};
+    rec.onerror=(e)=>{{ document.getElementById('youSaid').innerText="Mic Error: "+e.error+" - Dobara try karain"; micBtn.innerText="{mic_text}"; }};
     </script>
     """, height=300)
-    
-    if prompt := st.chat_input("Ask anything - e.g. What is QUANTEC?"):
+
+    # ---- 3. TEXT CHAT - Purani chat dikhao ----
+    for msg in st.session_state.messages:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+
+    if prompt := st.chat_input(placeholder):
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
         with st.chat_message("assistant"):
-            with st.spinner("Thinking..."):
+            with st.spinner("Thinking... / Soch rahi hoon..."):
                 try:
-                    full_prompt = f"You are an Advanced Radiotherapy Physics professor. Answer formally in 150 words with Definition, Clinical Significance and Example. Question: {prompt}"
+                    full_prompt = f"You are an Advanced Radiotherapy Physics professor. {ai_instruction} Question: {prompt}"
                     encoded = urllib.parse.quote(full_prompt)
                     r = requests.get(f"https://text.pollinations.ai/{encoded}", timeout=30)
                     ans = r.text.strip() or "No answer received, try again."
@@ -56,10 +95,9 @@ if page == "👩🏻‍⚕️ AI Tutor":
                     st.session_state.messages.append({"role": "assistant", "content": ans})
                 except Exception as e:
                     st.error(f"Error: {e} - Try again")
-    st.stop()  
-    
-st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
 
+    st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
+    st.stop()
      # Tutor khula ho to neeche wala Main App na chale, isse p wala NameError bhi khatam
 st.markdown("""
 <style>
