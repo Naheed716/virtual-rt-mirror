@@ -37,13 +37,6 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
-# ===== GESTURE STATE - 5 Gestures =====
-if "g_ai" not in st.session_state: st.session_state.g_ai = False
-if "g_beam" not in st.session_state: st.session_state.g_beam = False
-if "g_plan" not in st.session_state: st.session_state.g_plan = "Pending"
-if "g_idx" not in st.session_state: st.session_state.g_idx = 0
-# Tumhare purane variables se link:
-# part = PART 1 / PART 2, mirror = A/B/C/D, patient = BRAIN etc, beam_on_state = LINAC beam
 
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
@@ -93,8 +86,15 @@ if page == "👩🏻‍⚕️ AI Tutor":
     st.stop()  
     
 st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
+# ===== GESTURE STATE - 5 Gestures =====
+if "g_ai" not in st.session_state: st.session_state.g_ai = False
+if "g_beam" not in st.session_state: st.session_state.g_beam = False
+if "g_plan" not in st.session_state: st.session_state.g_plan = "Pending"
+if "g_idx" not in st.session_state: st.session_state.g_idx = 0
+# Tumhare purane variables se link:
+# part = PART 1 / PART 2, mirror = A/B/C/D, patient = BRAIN etc, beam_on_state = LINAC beam
 # ===== MOBILE GESTURE PANEL - 5 Gestures - Works on Mobile Chrome =====
-st.markdown("### 👋 Gesture Control - Mobile - 5 Gestures")
+st.markdown("### 👋 Gesture Control - 5 Gestures")
 st.info(f"Gesture | Plan: {st.session_state.g_plan} | Beam: {'ON 🟢' if st.session_state.g_beam else 'OFF 🔴'} | AI: {'Open' if st.session_state.g_ai else 'Closed'}")
 
 g1, g2, g3, g4, g5 = st.columns(5)
@@ -115,7 +115,7 @@ if st.button("👎 Beam OFF"):
 
 components.html("""
 <div style="background:#111; border:2px solid #D4AF37; border-radius:15px; padding:12px; text-align:center;">
-  <p style="color:#D4AF37; font-weight:bold; margin:0;">📱 Mobile Camera - Gesture - Chrome Me Allow Karo</p>
+  <p style="color:#D4AF37; font-weight:bold; margin:0;">Camera - Gesture - Chrome Me Allow Karo</p>
   <p id="gStatus" style="color:white; font-size:13px;">Gesture: --- | Show your hand...</p>
   <video id="vid" playsinline autoplay muted style="width:100%; max-width:360px; border-radius:12px; border:2px solid #D4AF37; transform:scaleX(-1);"></video>
   <p style="color:#bbb; font-size:12px; text-align:left; margin-top:8px;">
