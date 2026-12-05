@@ -18,7 +18,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-page = st.segmented_control("[]", [" RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
+page = st.segmented_control("[]", [" RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default=" RT Mirror - Main App", key="top_app_tabs")
 
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
