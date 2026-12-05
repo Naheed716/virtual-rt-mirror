@@ -24,7 +24,7 @@ page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️
 
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
-    st.caption("Ask anything about RT ✨ | RT کے بارے میں کچھ بھی پوچھیں ✨")
+    st.caption("Ask anything about RT /کے بارے میں کچھ بھی پوچھیں RT")
 
     # ---- 1. LANGUAGE SELECT ----
     lang_choice = st.radio(
@@ -38,23 +38,23 @@ if page == "👩🏻‍⚕️ AI Tutor":
         speak_lang = "en-US"
         rec_lang = "en-US"
         ai_instruction = "Answer in simple English. Definition, Clinical Significance and Example. Max 150 words."
-        placeholder = "Ask anything - e.g. What is QUANTEC?"
+        placeholder = "Ask anything about RT- e.g. What is QUANTEC?"
         voice_label = "Voice Tutor"
-        mic_text = "🎤 Mic - Speak"
+        mic_text = "🎤 - Speak"
     elif "اردو" in lang_choice:
         speak_lang = "ur-PK"
         rec_lang = "ur-PK"
         ai_instruction = "Jawab Urdu script me do. Pehle Tareef, phir Clinical Ahmiyat, phir Misal. Max 150 words, aasan Urdu me."
         placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"
         voice_label = "وائس ٹیوٹر"
-        mic_text = "🎤 مائیک - بولیں"
+        mic_text = "🎤 - بولیں"
     else:
         speak_lang = "ur-PK"
         rec_lang = "ur-PK"
         ai_instruction = "Jawab Roman Urdu me do. Pehle Definition, phir Clinical Significance, phir Example. Max 150 words, aasan Roman Urdu me."
         placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"
         voice_label = "Voice Tutor - Roman Urdu"
-        mic_text = "🎤 Mic - Bolain"
+        mic_text = "🎤 - Bolain"
 
     st.markdown(f"### 🎙️ {voice_label}")
 
@@ -63,7 +63,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
     <div style="text-align:center; background:#1a1a1a; padding:15px; border-radius:12px; border:2px solid #D4AF37;">
       <button id="micBtn" style="background:#D4AF37; padding:12px 25px; border-radius:50px; font-weight:bold; cursor:pointer;">{mic_text}</button>
       <button id="stopBtn" style="background:#ff4444; color:white; padding:10px 20px; border-radius:50px; margin-left:8px; cursor:pointer;">⏹️ Stop</button>
-      <p id="youSaid" style="color:white;">You said / Aap ne kaha: ---</p>
+      <p id="youSaid" style="color:white;">You said: ---</p>
       <p id="aiSaid" style="color:#D4AF37; background:#2a2a2a; padding:10px; border-radius:8px; text-align:left;">AI Answer here...</p>
     </div>
     <script>
@@ -72,7 +72,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
     function speak(t){{ window.speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t); u.lang='{speak_lang}'; u.rate=0.9; window.speechSynthesis.speak(u); }}
     micBtn.onclick=()=>{{ document.getElementById('youSaid').innerText="Listening... / Sun rahi hoon..."; micBtn.innerText="🔴 Recording..."; rec.start(); }};
     stopBtn.onclick=()=>{{ window.speechSynthesis.cancel(); try{{rec.stop();}}catch(e){{}} micBtn.innerText="{mic_text}"; }};
-    rec.onresult=async(e)=>{{ const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="{mic_text}"; document.getElementById('aiSaid').innerText="AI is thinking... / Soch rahi hoon...";
+    rec.onresult=async(e)=>{{ const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="{mic_text}"; document.getElementById('aiSaid').innerText="Thinking... / Soch rahi hoon...";
     const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT, TPS, LINAC, Cobalt-60, CSI. {ai_instruction} Question: ${{q}}`;
     try{{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); const a=await r.text(); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }}catch(err){{ document.getElementById('aiSaid').innerText="Error - Check internet"; }} }};
     rec.onerror=(e)=>{{ document.getElementById('youSaid').innerText="Mic Error: "+e.error+" - Dobara try karain"; micBtn.innerText="{mic_text}"; }};
