@@ -13,12 +13,12 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
-    page_icon="🩻",
+    page_icon="[]",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
+page = st.segmented_control("[]", [" RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
 
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
@@ -96,9 +96,8 @@ if page == "👩🏻‍⚕️ AI Tutor":
                     st.session_state.messages.append({"role": "assistant", "content": ans})
                 except Exception as e:
                     st.error(f"Error: {e} - Try again")
-
-    st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
     st.stop()
+    st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
      # Tutor khula ho to neeche wala Main App na chale, isse p wala NameError bhi khatam
 st.markdown("""
 <style>
