@@ -108,7 +108,7 @@ with c2:
         st.session_state.mode = "Gesture"; st.rerun()
 
 # ===== CLICK MODE - SIRF BUTTONS, GESTURE 0% =====
-if st.session_state.mode == "Gasture":
+if st.session_state.mode == "Click":
     g1,g2,g3,g4,g5 = st.columns(5)
     with g1:
         if st.button("✋ AI", use_container_width=True): st.session_state.g_ai = not st.session_state.g_ai; st.rerun()
