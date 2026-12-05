@@ -98,127 +98,50 @@ if page == "👩🏻‍⚕️ AI Tutor":
     st.stop()  
     
 st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
-# ===== MODE SWITCH - EXACT FIX =====
-c1, c2 = st.columns(2)
-with c1:
-    if st.button("🖱️ Click Mode", use_container_width=True):
-        st.session_state.mode = "Click"; st.rerun()
-with c2:
-    if st.button("✋ Gesture Mode", use_container_width=True):
-        st.session_state.mode = "Gesture"; st.rerun()
+# ===== ONLY GESTURE MODE - NO CLICK MODE =====
+st.session_state.mode = "Gesture"
 
-# ===== CLICK MODE - SIRF BUTTONS, GESTURE 0% =====
-if st.session_state.mode == "Click":
-    g1,g2,g3,g4,g5 = st.columns(5)
-    with g1:
-        if st.button("✋ AI", use_container_width=True): st.session_state.g_ai = not st.session_state.g_ai; st.rerun()
-    with g2:
-        if st.button("✊ Part", use_container_width=True): st.session_state.g_part = 2 if st.session_state.g_part == 1 else 1; st.rerun()
-    with g3:
-        if st.button("☝️ NEXT", use_container_width=True): st.session_state.g_idx = min(3, st.session_state.g_idx+1); st.rerun()
-    with g4:
-        if st.button("✌️ PREV", use_container_width=True): st.session_state.g_idx = max(0, st.session_state.g_idx-1); st.rerun()
-    with g5:
-        if st.button("👍 Approve", use_container_width=True): st.session_state.g_plan = "Approved ✅"; st.session_state.g_beam = True; st.rerun()
-
-# ===== GESTURE MODE - SIRF CAMERA, CLICK BUTTONS 0% =====
-if st.session_state.mode == "Gesture":
-    st.caption("💡 Hold hand 1 foot away, hold gesture for 1.2 sec")
-    components.html("""
-    <div style="background:#111827;color:white;padding:12px;border-radius:12px;"><b>📸 Gesture Camera</b> <span id="gStatus">Camera Starting...</span><video id="cam" style="width:100%" autoplay playsinline muted></video></div>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-    <script>
-    function sendGesture(code){ let url=new URL(window.parent.location.href); url.searchParams.set("gesture",code); window.parent.location.href=url.toString(); }
-    function detect(lm){ let f=[]; f.push(lm[4].x<lm[3].x?1:0); [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>{f.push(lm[t].y<lm[p].y?1:0);}); let td=lm[4].y>lm[3].y?1:0; let s=JSON.stringify(f); if(s=="[1,1,1,1,1]") return {name:"AI",code:"AI"}; if(s=="[0,0,0,0,0]"&&td==0) return {name:"PART",code:"PART"}; if(s=="[0,1,0,0,0]") return {name:"NEXT",code:"NEXT"}; if(s=="[0,1,1,0,0]") return {name:"PREV",code:"PREV"}; if(s=="[1,0,0,0,0]") return {name:"APPROVE",code:"APPROVE"}; if(td==1) return {name:"BEAMOFF",code:"BEAMOFF"}; return null; }
-    let hold=null,hs=0,ls=0; const video=document.getElementById('cam'); const hands=new Hands({locateFile:(f)=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`}); hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.7,minTrackingConfidence:0.7});
-    hands.onResults(res=>{ if(res.multiHandLandmarks&&res.multiHandLandmarks.length>0){ let a=detect(res.multiHandLandmarks[0]); let now=Date.now(); if(a){ if(hold!==a.code){hold=a.code;hs=now;document.getElementById('gStatus').innerText="Hold... "+a.name;} else if(now-hs>1200&&now-ls>2500){document.getElementById('gStatus').innerText="Done ✅ "+a.name; sendGesture(a.code); ls=now; hold=null;}} else hold=null;} else hold=null; });
-    const cam=new Camera(video,{onFrame:async()=>{await hands.send({image:video});},width:640,height:480}); cam.start();
-    </script>
-    """, height=550)
-
-# URL se gesture aaya to action banao
-gest = st.query_params.get("gesture", "")
-if gest != "":
-    st.query_params.clear()
-    st.session_state.gesture_log.append(f"{gest} | Mode: {st.session_state.mode}")
-    if st.session_state.mode == "Gesture":
-        if gest == "AI":
-            st.session_state.g_ai = not st.session_state.g_ai
-        elif gest == "PART":
-            st.session_state.g_part = 2 if st.session_state.g_part == 1 else 1
-        elif gest == "NEXT":
-            st.session_state.g_idx = min(3, st.session_state.g_idx + 1)
-        elif gest == "PREV":
-            st.session_state.g_idx = max(0, st.session_state.g_idx - 1)
-        elif gest == "APPROVE":
-            st.session_state.g_plan = "Approved ✅"
-            st.session_state.g_beam = True
-        elif gest == "BEAMOFF":
-            st.session_state.g_beam = False
-
+st.caption("💡 ہاتھ کیمرے سے 1 فٹ دور رکھیں، گیسچر کو 1.2 سیکنڈ تک روکیں")
 components.html("""
-<div style="background:#111; border:2px solid #D4AF37; border-radius:15px; padding:12px; text-align:center;">
-  <p style="color:#D4AF37; font-weight:bold; margin:0;">Camera - Gesture - Chrome Me Allow Karo</p>
-  <p id="gStatus" style="color:white; font-size:13px;">Gesture: --- | Show your hand...</p>
-  <video id="vid" playsinline autoplay muted style="width:100%; max-width:360px; border-radius:12px; border:2px solid #D4AF37; transform:scaleX(-1);"></video>
-  <p style="color:#bbb; font-size:12px; text-align:left; margin-top:8px;">
-  ✋ Open Palm = AI Open / Close<br>
-  ✊ Fist = Part 1 / Part 2<br>
-  ☝️ 1 Finger = NEXT - Patient → Immobilization → Mirror<br>
-  ✌️ 2 Fingers = PREVIOUS<br>
-  👍 Thumbs Up = Plan Approve + Beam ON<br>
-  👎 Thumbs Down = Beam OFF
-  </p>
-</div>
+<div style="background:#111827;color:white;padding:12px;border-radius:12px;"><b>📸 Gesture Camera</b> <span id="gStatus">Camera Starting...</span><video id="cam" style="width:100%" autoplay playsinline muted></video><div id="gDebug" style="font-size:12px;color:#93C5FD;margin-top:6px;">Waiting for hand...</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
 <script>
-let last="";
+function sendGesture(code){ let url=new URL(window.parent.location.href); url.searchParams.set("gesture",code); window.parent.location.href=url.toString(); }
 function detect(lm){
-  let f=[]; f.push(lm[4].x < lm[3].x ? 1:0);
-  [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>{ f.push(lm[t].y < lm[p].y ? 1:0); });
-  let td = lm[4].y > lm[3].y ? 1:0;
-  let s=JSON.stringify(f);
-  if(s=="[1,1,1,1,1]") return "TOGGLE_AI - Open Palm";
-  if(s=="[0,0,0,0,0]" && td==0) return "TOGGLE_PART - Fist";
-  if(s=="[0,1,0,0,0]") return "NEXT - 1 Finger";
-  if(s=="[0,1,1,0,0]") return "PREVIOUS - 2 Fingers";
-  if(s=="[1,0,0,0,0]") return "PLAN_APPROVE_BEAM_ON - Thumbs Up";
-  if(td==1) return "BEAM_OFF - Thumbs Down";
+  let thumb = lm[4].x < lm[3].x ? 1 : 0;
+  let index = lm[8].y < lm[6].y ? 1 : 0;
+  let middle = lm[12].y < lm[10].y ? 1 : 0;
+  let ring = lm[16].y < lm[14].y ? 1 : 0;
+  let pinky = lm[20].y < lm[18].y ? 1 : 0;
+  let s = thumb+""+index+""+middle+""+ring+""+pinky;
+  document.getElementById('gDebug').innerText = "Hand Detected: " + s;
+  if(s=="11111") return {name:"AI",code:"AI"};
+  if(s=="00000") return {name:"PART",code:"PART"};
+  if(s=="01000") return {name:"NEXT",code:"NEXT"};
+  if(s=="01100") return {name:"PREV",code:"PREV"};
+  if(s=="10000") return {name:"APPROVE",code:"APPROVE"};
+  if(lm[4].y > lm[3].y + 0.05) return {name:"BEAMOFF",code:"BEAMOFF"};
   return null;
 }
-const video=document.getElementById('vid');
-const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
-hands.setOptions({maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.7});
-let holdGesture = null;
-let holdStart = 0;
-let lastSent = 0;
+let hold=null,hs=0,ls=0;
+const video=document.getElementById('cam');
+const hands=new Hands({locateFile:(f)=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.6,minTrackingConfidence:0.6});
 hands.onResults(res=>{
   if(res.multiHandLandmarks && res.multiHandLandmarks.length>0){
-    let a = detect(res.multiHandLandmarks[0]);
-    let now = Date.now();
+    let a=detect(res.multiHandLandmarks[0]);
+    let now=Date.now();
     if(a){
-      if(holdGesture !== a.code){
-        holdGesture = a.code; holdStart = now;
-        document.getElementById('gStatus').innerText = "Hold... " + a.name + " (1.2 sec roko)";
-      } else if(now - holdStart > 1200 && now - lastSent > 2500){
-        document.getElementById('gStatus').innerText = "Gesture: " + a.name + " - Done ✅";
-        sendGesture(a.code);
-        lastSent = now;
-        holdGesture = null;
-      }
-    } else {
-      holdGesture = null;
-    }
-  } else {
-    holdGesture = null;
-  }
+      if(hold!==a.code){ hold=a.code; hs=now; document.getElementById('gStatus').innerText="Hold... "+a.name+" (1.2s)"; }
+      else if(now-hs>1200 && now-ls>2500){ document.getElementById('gStatus').innerText="Done ✅ "+a.name; sendGesture(a.code); ls=now; hold=null; }
+    } else { hold=null; document.getElementById('gStatus').innerText="Hand Found - Show Clear Gesture"; }
+  } else { hold=null; document.getElementById('gStatus').innerText="No Hand - Show Your Hand"; document.getElementById('gDebug').innerText="Waiting for hand..."; }
 });
-const cam=new Camera(video,{onFrame:async()=>{ await hands.send({image:video}); }, width:640, height:480});
+const cam=new Camera(video,{onFrame:async()=>{await hands.send({image:video});},width:640,height:480});
 cam.start();
 </script>
-""", height=520)
+""", height=550)
      # Tutor khula ho to neeche wala Main App na chale, isse p wala NameError bhi khatam
 st.markdown("""
 <style>
