@@ -80,67 +80,6 @@ if page == "👩🏻‍⚕️ AI Tutor":
     </script>
     """, height=300)
     
-# ===== FIX 4 - VOICE TUTOR - EN + URDU, NO WAIT =====
-with st.expander("🔊 Voice Tutor - English / Urdu", expanded=False):
-    st.caption("Select language, press Speak. No wait, instant reply.")
-    components.html("""
-    <div style="background:#0F172A;color:white;padding:14px;border-radius:12px;">
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <select id="voiceLang" style="padding:8px;border-radius:8px;color:black;">
-          <option value="en-US">English</option>
-          <option value="ur-PK">Urdu</option>
-        </select>
-        <button onclick="speakCurrent()" style="background:#2563EB;color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;">🔊 Speak</button>
-        <button onclick="stopSpeak()" style="background:#DC2626;color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;">⏹ Stop</button>
-      </div>
-      <p id="tutorText" style="margin-top:10px;font-size:14px;line-height:1.6;">Press Speak to hear the explanation.</p>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-        <button onclick="setTopic('intro')" style="padding:6px 10px;border-radius:20px;border:1px solid #475569;background:#1E293B;color:white;cursor:pointer;">What is RT?</button>
-        <button onclick="setTopic('cbct')" style="padding:6px 10px;border-radius:20px;border:1px solid #475569;background:#1E293B;color:white;cursor:pointer;">CBCT Match</button>
-        <button onclick="setTopic('beam')" style="padding:6px 10px;border-radius:20px;border:1px solid #475569;background:#1E293B;color:white;cursor:pointer;">Beam ON</button>
-        <button onclick="setTopic('gesture')" style="padding:6px 10px;border-radius:20px;border:1px solid #475569;background:#1E293B;color:white;cursor:pointer;">Gestures</button>
-      </div>
-    </div>
-    <script>
-    let currentTopic = 'intro';
-    const texts = {
-      intro: {
-        'en-US': "This is a Virtual Radiotherapy Mirror. We simulate patient setup, CBCT matching, and beam delivery without radiation. First we align the patient, then we match CBCT, then we approve the plan and turn the beam ON.",
-        'ur-PK': "Yeh Virtual Radiotherapy Mirror hai. Is mein hum baghair radiation ke patient setup, CBCT matching aur beam delivery ko simulate karte hain. Pehle patient ko align karte hain, phir CBCT match karte hain, phir plan approve karke beam ON karte hain."
-      },
-      cbct: {
-        'en-US': "CBCT match means we compare today's CBCT image with the planning CT. If the shift is less than 3 millimeters, it is a match and safe to treat. If shift is more, we correct the couch position.",
-        'ur-PK': "CBCT match ka matlab hai aaj ki CBCT image ko planning CT se compare karna. Agar shift 3 millimeter se kam hai to match hai aur treatment safe hai. Agar zyada hai to couch ki position theek karte hain."
-      },
-      beam: {
-        'en-US': "Beam ON is allowed only after CBCT match and plan approval. This is called Safety Interlock, like a real LINAC machine. Beam OFF immediately stops delivery.",
-        'ur-PK': "Beam ON sirf CBCT match aur plan approval ke baad allowed hai. Isko Safety Interlock kehte hain, jaisa real LINAC machine mein hota hai. Beam OFF karte hi delivery ruk jati hai."
-      },
-      gesture: {
-        'en-US': "In Gesture Mode, hold your hand for 1.2 seconds. Open palm for AI, fist for part change, one finger for next, two fingers for previous, thumbs up to approve, thumbs down to turn beam off.",
-        'ur-PK': "Gesture Mode mein haath ko 1.2 second tak roken. Khula haath AI ke liye, mukka part badalne ke liye, ek ungli next ke liye, do ungliyan previous ke liye, thumbs up approve ke liye, thumbs down beam off ke liye hai."
-      }
-    };
-    function setTopic(t){ currentTopic = t; document.getElementById('tutorText').innerText = texts[t][document.getElementById('voiceLang').value]; }
-    function speakCurrent(){
-      window.speechSynthesis.cancel();
-      let lang = document.getElementById('voiceLang').value;
-      let msg = new SpeechSynthesisUtterance(texts[currentTopic][lang]);
-      msg.lang = lang; msg.rate = 0.95;
-      document.getElementById('tutorText').innerText = texts[currentTopic][lang];
-      window.speechSynthesis.speak(msg);
-    }
-    function stopSpeak(){ window.speechSynthesis.cancel(); }
-    document.getElementById('voiceLang').addEventListener('change', function(){ document.getElementById('tutorText').innerText = texts[currentTopic][this.value]; });
-    </script>
-    """, height=220)
-    if "messages" not in st.session_state:
-        st.session_state.messages = []
-
-    for msg in st.session_state.messages:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-
     if prompt := st.chat_input("Ask anything - e.g. What is QUANTEC?"):
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
@@ -159,6 +98,7 @@ with st.expander("🔊 Voice Tutor - English / Urdu", expanded=False):
     st.stop()  
     
 st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
+# ===== MODE SWITCH - EXACT FIX =====
 c1, c2 = st.columns(2)
 with c1:
     if st.button("🖱️ Click Mode", use_container_width=True):
@@ -167,6 +107,7 @@ with c2:
     if st.button("✋ Gesture Mode", use_container_width=True):
         st.session_state.mode = "Gesture"; st.rerun()
 
+# ===== CLICK MODE - SIRF BUTTONS, GESTURE 0% =====
 if st.session_state.mode == "Click":
     g1,g2,g3,g4,g5 = st.columns(5)
     with g1:
@@ -180,7 +121,9 @@ if st.session_state.mode == "Click":
     with g5:
         if st.button("👍 Approve", use_container_width=True): st.session_state.g_plan = "Approved ✅"; st.session_state.g_beam = True; st.rerun()
 
+# ===== GESTURE MODE - SIRF CAMERA, CLICK BUTTONS 0% =====
 if st.session_state.mode == "Gesture":
+    st.caption("💡 Hold hand 1 foot away, hold gesture for 1.2 sec")
     components.html("""
     <div style="background:#111827;color:white;padding:12px;border-radius:12px;"><b>📸 Gesture Camera</b> <span id="gStatus">Camera Starting...</span><video id="cam" style="width:100%" autoplay playsinline muted></video></div>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
@@ -193,6 +136,7 @@ if st.session_state.mode == "Gesture":
     const cam=new Camera(video,{onFrame:async()=>{await hands.send({image:video});},width:640,height:480}); cam.start();
     </script>
     """, height=550)
+
 # URL se gesture aaya to action banao
 gest = st.query_params.get("gesture", "")
 if gest != "":
