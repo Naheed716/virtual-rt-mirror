@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import math
 import io
 import urllib.parse
@@ -36,10 +37,36 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default="🩻 RT Mirror - Main App", key="top_app_tabs")
+# ===== GESTURE STATE - 5 Gestures =====
+if "g_ai" not in st.session_state: st.session_state.g_ai = False
+if "g_beam" not in st.session_state: st.session_state.g_beam = False
+if "g_plan" not in st.session_state: st.session_state.g_plan = "Pending"
+if "g_idx" not in st.session_state: st.session_state.g_idx = 0
+# Tumhare purane variables se link:
+# part = PART 1 / PART 2, mirror = A/B/C/D, patient = BRAIN etc, beam_on_state = LINAC beam
 
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
     st.caption("Ask anything about RT ✨")
+        st.markdown("### 🎙️ Voice Tutor - English Only")
+    components.html("""
+    <div style="text-align:center; background:#1a1a1a; padding:15px; border-radius:12px; border:2px solid #D4AF37;">
+      <button id="micBtn" style="background:#D4AF37; padding:12px 25px; border-radius:50px; font-weight:bold;">🎤 Mic - Speak</button>
+      <button id="stopBtn" style="background:#ff4444; color:white; padding:10px 20px; border-radius:50px; margin-left:8px;">⏹️ Stop</button>
+      <p id="youSaid" style="color:white;">You said: ---</p>
+      <p id="aiSaid" style="color:#D4AF37; background:#2a2a2a; padding:10px; border-radius:8px; text-align:left;">AI Answer here...</p>
+    </div>
+    <script>
+    const micBtn=document.getElementById('micBtn'), stopBtn=document.getElementById('stopBtn');
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=new SR(); rec.lang='en-US';
+    function speak(t){ window.speechSynthesis.cancel(); let u=new SpeechSynthesisUtterance(t); u.lang='en-US'; window.speechSynthesis.speak(u); }
+    micBtn.onclick=()=>{ document.getElementById('youSaid').innerText="Listening..."; micBtn.innerText="🔴 Recording..."; rec.start(); };
+    stopBtn.onclick=()=>{ window.speechSynthesis.cancel(); rec.stop(); micBtn.innerText="🎤 Mic - Speak"; };
+    rec.onresult=async(e)=>{ const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="🎤 Mic - Speak"; document.getElementById('aiSaid').innerText="AI is thinking...";
+    const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT, TPS, LINAC, Cobalt-60, CSI. Max 150 words, simple English. Question: ${q}`;
+    try{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); const a=await r.text(); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }catch(err){ document.getElementById('aiSaid').innerText="Error - Check internet"; } };
+    </script>
+    """, height=300)
 
     if "messages" not in st.session_state:
         st.session_state.messages = []
@@ -66,6 +93,70 @@ if page == "👩🏻‍⚕️ AI Tutor":
     st.stop()  
     
 st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
+# ===== MOBILE GESTURE PANEL - 5 Gestures - Works on Mobile Chrome =====
+st.markdown("### 👋 Gesture Control - Mobile - 5 Gestures")
+st.info(f"Gesture | Plan: {st.session_state.g_plan} | Beam: {'ON 🟢' if st.session_state.g_beam else 'OFF 🔴'} | AI: {'Open' if st.session_state.g_ai else 'Closed'}")
+
+g1, g2, g3, g4, g5 = st.columns(5)
+with g1:
+    if st.button("✋ AI Open/Close"): st.session_state.g_ai = not st.session_state.g_ai
+with g2:
+    if st.button("✊ Part 1/2"): st.session_state.g_plan = "Part Toggled"
+with g3:
+    if st.button("☝️ NEXT"): st.session_state.g_idx += 1
+with g4:
+    if st.button("✌️ PREV"): st.session_state.g_idx -= 1
+with g5:
+    if st.button("👍 Approve + Beam ON"):
+        st.session_state.g_plan = "Approved ✅"
+        st.session_state.g_beam = True
+if st.button("👎 Beam OFF"):
+    st.session_state.g_beam = False
+
+components.html("""
+<div style="background:#111; border:2px solid #D4AF37; border-radius:15px; padding:12px; text-align:center;">
+  <p style="color:#D4AF37; font-weight:bold; margin:0;">📱 Mobile Camera - Gesture - Chrome Me Allow Karo</p>
+  <p id="gStatus" style="color:white; font-size:13px;">Gesture: --- | Show your hand...</p>
+  <video id="vid" playsinline autoplay muted style="width:100%; max-width:360px; border-radius:12px; border:2px solid #D4AF37; transform:scaleX(-1);"></video>
+  <p style="color:#bbb; font-size:12px; text-align:left; margin-top:8px;">
+  ✋ Open Palm = AI Open / Close<br>
+  ✊ Fist = Part 1 / Part 2<br>
+  ☝️ 1 Finger = NEXT - Patient → Immobilization → Mirror<br>
+  ✌️ 2 Fingers = PREVIOUS<br>
+  👍 Thumbs Up = Plan Approve + Beam ON<br>
+  👎 Thumbs Down = Beam OFF
+  </p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script>
+let last="";
+function detect(lm){
+  let f=[]; f.push(lm[4].x < lm[3].x ? 1:0);
+  [[8,6],[12,10],[16,14],[20,18]].forEach(([t,p])=>{ f.push(lm[t].y < lm[p].y ? 1:0); });
+  let td = lm[4].y > lm[3].y ? 1:0;
+  let s=JSON.stringify(f);
+  if(s=="[1,1,1,1,1]") return "TOGGLE_AI - Open Palm";
+  if(s=="[0,0,0,0,0]" && td==0) return "TOGGLE_PART - Fist";
+  if(s=="[0,1,0,0,0]") return "NEXT - 1 Finger";
+  if(s=="[0,1,1,0,0]") return "PREVIOUS - 2 Fingers";
+  if(s=="[1,0,0,0,0]") return "PLAN_APPROVE_BEAM_ON - Thumbs Up";
+  if(td==1) return "BEAM_OFF - Thumbs Down";
+  return null;
+}
+const video=document.getElementById('vid');
+const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+hands.setOptions({maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.7});
+hands.onResults(res=>{
+  if(res.multiHandLandmarks && res.multiHandLandmarks.length>0){
+    let a=detect(res.multiHandLandmarks[0]);
+    if(a && a!==last){ document.getElementById('gStatus').innerText="Gesture: "+a; last=a; setTimeout(()=>last="",1500); }
+  }
+});
+const cam=new Camera(video,{onFrame:async()=>{ await hands.send({image:video}); }, width:640, height:480});
+cam.start();
+</script>
+""", height=520)
      # Tutor khula ho to neeche wala Main App na chale, isse p wala NameError bhi khatam
 st.markdown("""
 <style>
