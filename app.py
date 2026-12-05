@@ -41,7 +41,7 @@ page = st.segmented_control(" ", ["🩻 RT Mirror - Main App", "👩🏻‍⚕�
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
     st.caption("Ask anything about RT ✨")
-    st.markdown("### 🎙️ Voice Tutor - English Only")
+    st.markdown("### 🎙️ Voice Tutor")
     components.html("""
     <div style="text-align:center; background:#1a1a1a; padding:15px; border-radius:12px; border:2px solid #D4AF37;">
       <button id="micBtn" style="background:#D4AF37; padding:12px 25px; border-radius:50px; font-weight:bold;">🎤 Mic - Speak</button>
@@ -56,7 +56,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
     micBtn.onclick=()=>{ document.getElementById('youSaid').innerText="Listening..."; micBtn.innerText="🔴 Recording..."; rec.start(); };
     stopBtn.onclick=()=>{ window.speechSynthesis.cancel(); rec.stop(); micBtn.innerText="🎤 Mic - Speak"; };
     rec.onresult=async(e)=>{ const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="🎤 Mic - Speak"; document.getElementById('aiSaid').innerText="AI is thinking...";
-    const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT, TPS, LINAC, Cobalt-60, CSI. Max 150 words, simple English. Question: ${q}`;
+    const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT, TPS, LINAC, Cobalt-60, CSI. Max 150 words, simple English/simple Urdu. Question: ${q}`;
     try{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); const a=await r.text(); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }catch(err){ document.getElementById('aiSaid').innerText="Error - Check internet"; } };
     </script>
     """, height=300)
@@ -147,10 +147,28 @@ function detect(lm){
 const video=document.getElementById('vid');
 const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
 hands.setOptions({maxNumHands:1, modelComplexity:0, minDetectionConfidence:0.7});
+let holdGesture = null;
+let holdStart = 0;
+let lastSent = 0;
 hands.onResults(res=>{
   if(res.multiHandLandmarks && res.multiHandLandmarks.length>0){
-    let a=detect(res.multiHandLandmarks[0]);
-    if(a && a!==last){ document.getElementById('gStatus').innerText="Gesture: "+a; last=a; setTimeout(()=>last="",1500); }
+    let a = detect(res.multiHandLandmarks[0]);
+    let now = Date.now();
+    if(a){
+      if(holdGesture !== a.code){
+        holdGesture = a.code; holdStart = now;
+        document.getElementById('gStatus').innerText = "Hold... " + a.name + " (1.2 sec roko)";
+      } else if(now - holdStart > 1200 && now - lastSent > 2500){
+        document.getElementById('gStatus').innerText = "Gesture: " + a.name + " - Done ✅";
+        sendGesture(a.code);
+        lastSent = now;
+        holdGesture = null;
+      }
+    } else {
+      holdGesture = null;
+    }
+  } else {
+    holdGesture = null;
   }
 });
 const cam=new Camera(video,{onFrame:async()=>{ await hands.send({image:video}); }, width:640, height:480});
@@ -1067,6 +1085,20 @@ if "PART 2" in part:
         "Optics Lab Example": ["Light decreasing through Coloured Glass", "Bright / Dark Fringes from 2 Slits", "Light bending from 45° Mirror", "Lens focusing Light", "Blur from Wide Slit", "Light decreasing as Torch moves away"],
         "Medical Use": ["CT Sim — Bone Bright, Lung Dark", "TPS — Tumour Bright, Organ Dark", "LINAC — Mirror throws Light Field onto Patient", "LINAC Collimator — Shapes the Beam", "Cobalt — Penumbra (Blur Edge)", "Cobalt / LINAC — Dose falls as Distance increases"]
     })
+    # ===== STEP 2: GESTURE LOG - BILKUL END PE =====
+if "gesture_log" not in st.session_state: st.session_state.gesture_log = []
+# gest wali variable upar se aati hai, usko yahan log karo
+# Note: Ye block upar wale gest handle ke baad bhi chalega
+with st.expander("📋 Gesture History - (Click to Open)"):
+    st.caption("Ye prove karta hai ke gesture app ko control kar raha hai, sirf camera pe show nahi ho raha.")
+    if len(st.session_state.gesture_log) == 0:
+        st.write("Abhi koi gesture nahi aaya. Gesture Mode ON karke haath dikhao.Got it na!")
+    else:
+        for g in reversed(st.session_state.gesture_log[-15:]):
+            st.write(g)
+    if st.button("Clear Log"):
+        st.session_state.gesture_log = []
+        st.rerun()
 
 st.markdown("---")
 st.markdown("""
