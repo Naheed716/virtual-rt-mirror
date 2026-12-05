@@ -79,7 +79,61 @@ if page == "👩🏻‍⚕️ AI Tutor":
     try{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); const a=await r.text(); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }catch(err){ document.getElementById('aiSaid').innerText="Error - Check internet"; } };
     </script>
     """, height=300)
-
+    
+# ===== FIX 4 - VOICE TUTOR - EN + URDU, NO WAIT =====
+with st.expander("🔊 Voice Tutor - English / Urdu", expanded=False):
+    st.caption("Select language, press Speak. No wait, instant reply.")
+    components.html("""
+    <div style="background:#0F172A;color:white;padding:14px;border-radius:12px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="voiceLang" style="padding:8px;border-radius:8px;color:black;">
+          <option value="en-US">English</option>
+          <option value="ur-PK">Urdu</option>
+        </select>
+        <button onclick="speakCurrent()" style="background:#2563EB;color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;">🔊 Speak</button>
+        <button onclick="stopSpeak()" style="background:#DC2626;color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;">⏹ Stop</button>
+      </div>
+      <p id="tutorText" style="margin-top:10px;font-size:14px;line-height:1.6;">Press Speak to hear the explanation.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+        <button onclick="setTopic('intro')" style="padding:6px 10px;border-radius:20px;border:1px solid #475569;background:#1E293B;color:white;cursor:pointer;">What is RT?</button>
+        <button onclick="setTopic('cbct')" style="padding:6px 10px;border-radius:20px;border:1px solid #475569;background:#1E293B;color:white;cursor:pointer;">CBCT Match</button>
+        <button onclick="setTopic('beam')" style="padding:6px 10px;border-radius:20px;border:1px solid #475569;background:#1E293B;color:white;cursor:pointer;">Beam ON</button>
+        <button onclick="setTopic('gesture')" style="padding:6px 10px;border-radius:20px;border:1px solid #475569;background:#1E293B;color:white;cursor:pointer;">Gestures</button>
+      </div>
+    </div>
+    <script>
+    let currentTopic = 'intro';
+    const texts = {
+      intro: {
+        'en-US': "This is a Virtual Radiotherapy Mirror. We simulate patient setup, CBCT matching, and beam delivery without radiation. First we align the patient, then we match CBCT, then we approve the plan and turn the beam ON.",
+        'ur-PK': "Yeh Virtual Radiotherapy Mirror hai. Is mein hum baghair radiation ke patient setup, CBCT matching aur beam delivery ko simulate karte hain. Pehle patient ko align karte hain, phir CBCT match karte hain, phir plan approve karke beam ON karte hain."
+      },
+      cbct: {
+        'en-US': "CBCT match means we compare today's CBCT image with the planning CT. If the shift is less than 3 millimeters, it is a match and safe to treat. If shift is more, we correct the couch position.",
+        'ur-PK': "CBCT match ka matlab hai aaj ki CBCT image ko planning CT se compare karna. Agar shift 3 millimeter se kam hai to match hai aur treatment safe hai. Agar zyada hai to couch ki position theek karte hain."
+      },
+      beam: {
+        'en-US': "Beam ON is allowed only after CBCT match and plan approval. This is called Safety Interlock, like a real LINAC machine. Beam OFF immediately stops delivery.",
+        'ur-PK': "Beam ON sirf CBCT match aur plan approval ke baad allowed hai. Isko Safety Interlock kehte hain, jaisa real LINAC machine mein hota hai. Beam OFF karte hi delivery ruk jati hai."
+      },
+      gesture: {
+        'en-US': "In Gesture Mode, hold your hand for 1.2 seconds. Open palm for AI, fist for part change, one finger for next, two fingers for previous, thumbs up to approve, thumbs down to turn beam off.",
+        'ur-PK': "Gesture Mode mein haath ko 1.2 second tak roken. Khula haath AI ke liye, mukka part badalne ke liye, ek ungli next ke liye, do ungliyan previous ke liye, thumbs up approve ke liye, thumbs down beam off ke liye hai."
+      }
+    };
+    function setTopic(t){ currentTopic = t; document.getElementById('tutorText').innerText = texts[t][document.getElementById('voiceLang').value]; }
+    function speakCurrent(){
+      window.speechSynthesis.cancel();
+      let lang = document.getElementById('voiceLang').value;
+      let msg = new SpeechSynthesisUtterance(texts[currentTopic][lang]);
+      msg.lang = lang; msg.rate = 0.95;
+      document.getElementById('tutorText').innerText = texts[currentTopic][lang];
+      window.speechSynthesis.speak(msg);
+    }
+    function stopSpeak(){ window.speechSynthesis.cancel(); }
+    document.getElementById('voiceLang').addEventListener('change', function(){ document.getElementById('tutorText').innerText = texts[currentTopic][this.value]; });
+    </script>
+    """, height=220)
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
