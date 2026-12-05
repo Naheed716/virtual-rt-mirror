@@ -9,6 +9,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
+if "messages" not in st.session_state:
+    st.session_state.messages = []
 st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
     page_icon="🩻",
@@ -74,7 +76,6 @@ if page == "👩🏻‍⚕️ AI Tutor":
     rec.onerror=(e)=>{{ document.getElementById('youSaid').innerText="Mic Error: "+e.error+" - Dobara try karain"; micBtn.innerText="{mic_text}"; }};
     </script>
     """, height=300)
-
     # ---- 3. TEXT CHAT - Purani chat dikhao ----
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
