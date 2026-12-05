@@ -48,7 +48,7 @@ if "g_idx" not in st.session_state: st.session_state.g_idx = 0
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
     st.caption("Ask anything about RT ✨")
-        st.markdown("### 🎙️ Voice Tutor - English Only")
+    st.markdown("### 🎙️ Voice Tutor - English Only")
     components.html("""
     <div style="text-align:center; background:#1a1a1a; padding:15px; border-radius:12px; border:2px solid #D4AF37;">
       <button id="micBtn" style="background:#D4AF37; padding:12px 25px; border-radius:50px; font-weight:bold;">🎤 Mic - Speak</button>
