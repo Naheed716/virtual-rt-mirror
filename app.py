@@ -56,7 +56,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
     micBtn.onclick=()=>{ document.getElementById('youSaid').innerText="Listening..."; micBtn.innerText="🔴 Recording..."; rec.start(); };
     stopBtn.onclick=()=>{ window.speechSynthesis.cancel(); rec.stop(); micBtn.innerText="🎤 Mic - Speak"; };
     rec.onresult=async(e)=>{ const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="🎤 Mic - Speak"; document.getElementById('aiSaid').innerText="AI is thinking...";
-    const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT, TPS, LINAC, Cobalt-60, CSI. Max 150 words, simple English/simple Urdu. Question: ${q}`;
+    const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT, TPS, LINAC, Cobalt-60, CSI. Max 150 words, simple English. Question: ${q}`;
     try{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); const a=await r.text(); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }catch(err){ document.getElementById('aiSaid').innerText="Error - Check internet"; } };
     </script>
     """, height=300)
