@@ -100,8 +100,15 @@ if page == "👩🏻‍⚕️ AI Tutor":
 st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
 # ===== ONLY GESTURE MODE - NO CLICK MODE =====
 st.session_state.mode = "Gesture"
-
-st.caption("💡 ہاتھ کیمرے سے 1 فٹ دور رکھیں، گیسچر کو 1.2 سیکنڈ تک روکیں")
+st.markdown("""
+**✋ Open Palm -** Opens AI Assistant  
+**✊ Fist -** Changes Body Part  
+**☝️ 1 Finger -** Shows Next Step  
+**✌️ 2 Fingers -** Shows Previous Step  
+**👍 Thumbs Up -** Approves and Turns Beam ON  
+**👎 Thumbs Down -** Turns Beam OFF Immediately
+""")
+st.caption("ہاتھ کیمرے سے 1 فٹ دور رکھیں، گیسچر کو 1.2 سیکنڈ تک روکیں")
 components.html("""
 <div style="background:#111827;color:white;padding:12px;border-radius:12px;"><b>📸 Gesture Camera</b> <span id="gStatus">Camera Starting...</span><video id="cam" style="width:100%" autoplay playsinline muted></video><div id="gDebug" style="font-size:12px;color:#93C5FD;margin-top:6px;">Waiting for hand...</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
