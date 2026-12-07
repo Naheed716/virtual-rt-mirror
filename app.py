@@ -148,8 +148,8 @@ if page == "👩🏻‍⚕️ AI Tutor":
     import base64
     def get_AItutor_img():
         try:
-            with open("AI tutor.png", "rb") as f:
-                return "data:image/png;base64," + base64.b64encode(f.read()).decode()
+            with open("AI tutor.jpg", "rb") as f:
+                return "data:image/jpg;base64," + base64.b64encode(f.read()).decode()
         except:
             return ""
 
@@ -249,7 +249,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
-        with st.chat_message("assistant",avatar="AI tutor.png"):
+        with st.chat_message("assistant",avatar="AI tutor.jpg"):
             with st.spinner("Thinking... / Soch rahi hoon..."):
                 pl = prompt.lower()
                 if any(w in pl for w in ["yaar","kya haal","kese ho","kaise ho","hi","hello","salam","how are you"]):
