@@ -153,7 +153,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
         except:
             return ""
 
-    AI tutor_img = get_AItutor_img()
+    AItutor_img = get_AItutor_img()
 
     st.markdown(f"""
     <div style="display:flex; align-items:center; gap:15px; background:#FFE4EC; padding:15px; border-radius:20px; border:2px solid #FFB6C1;">
