@@ -146,14 +146,14 @@ if page == "🥽 VR Mode":
 if page == "👩🏻‍⚕️ AI Tutor":
 # --- Girl Tutor Avatar ---
     import base64
-    def get_AI tutor_img():
+    def get_AItutor_img():
         try:
             with open("AI tutor.png", "rb") as f:
                 return "data:image/png;base64," + base64.b64encode(f.read()).decode()
         except:
             return ""
 
-    AI tutor_img = get_AI tutor_img()
+    AI tutor_img = get_AItutor_img()
 
     st.markdown(f"""
     <div style="display:flex; align-items:center; gap:15px; background:#FFE4EC; padding:15px; border-radius:20px; border:2px solid #FFB6C1;">
