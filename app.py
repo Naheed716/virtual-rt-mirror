@@ -144,6 +144,28 @@ if page == "🥽 VR Mode":
     })
     st.stop()
 if page == "👩🏻‍⚕️ AI Tutor":
+# --- Girl Tutor Avatar ---
+    import base64
+    def get_tutor_img():
+        try:
+            with open("tutor.png", "rb") as f:
+                return "data:image/png;base64," + base64.b64encode(f.read()).decode()
+        except:
+            return ""
+
+    tutor_img = get_tutor_img()
+
+    st.markdown(f"""
+    <div style="display:flex; align-items:center; gap:15px; background:#FFE4EC; padding:15px; border-radius:20px; border:2px solid #FFB6C1;">
+        <img src="{tutor_img}" style="width:110px; height:110px; border-radius:50%; object-fit:cover; border:3px solid #fff; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+        <div>
+            <h2 style="margin:0; color:#000;">Hi! I'm Aina 🌸</h2>
+            <p style="margin:5px 0 0; color:#555;">Your RT Tutor | CT Sim • TPS • LINAC • Cobalt-60</p>
+            <p style="margin:5px 0 0; background:#fff; padding:6px 12px; border-radius:20px; display:inline-block; font-size:13px;">💬 Ask me anything about RT!</p>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     st.title("👩🏻‍⚕️ AI Tutor")
     st.caption("Ask anything about RT /کے بارے میں کچھ بھی پوچھیں RT")
 
@@ -227,7 +249,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
-        with st.chat_message("assistant"):
+        with st.chat_message("assistant",avatar="AI tutor.png"):
             with st.spinner("Thinking... / Soch rahi hoon..."):
                 pl = prompt.lower()
                 if any(w in pl for w in ["yaar","kya haal","kese ho","kaise ho","hi","hello","salam","how are you"]):
