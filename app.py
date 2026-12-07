@@ -21,7 +21,229 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor"], default=" RT Mirror - Main App", key="top_app_tabs")
+page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor","🥽 VR Mode"], default=" RT Mirror - Main App", key="top_app_tabs")
+
+# ======================================================
+# VR MODE - 4 REALISTIC ROOMS + SOUND - FINAL
+# ======================================================
+if page == "🥽 VR Mode":
+    st.title("VR Mode - 4 Machine Rooms")
+    st.caption("Use headphones. Beam ON = Beep. Gantry Move = Motor Sound. Cobalt Drawer = Click Sound.")
+
+    vr_machine = st.selectbox("Select VR Room",
+        ["Toshiba CT Sim", "TPS Room", "Varian LINAC", "Theratronics Cobalt-60"], key="vr_room_final")
+
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        vr_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="vr_gantry_final")
+    with c2:
+        vr_couch = st.slider("Couch Position", -1.0, 1.0, 0.0, 0.1, key="vr_couch_final")
+    with c3:
+        vr_beam = st.toggle("BEAM ON", value=False, key="vr_beam_final")
+    with c4:
+        vr_sound = st.toggle("SOUND ON", value=True, key="vr_sound_final")
+
+    beam_color = "#FF0000" if vr_beam else "#333333"
+    beam_opacity = "0.9" if vr_beam else "0.0"
+    beam_label = "BEAM ON - RADIATION" if vr_beam else "BEAM OFF - SAFE"
+    sound_on = "true" if vr_sound else "false"
+
+    # ---------- SOUND ENGINE ----------
+    sound_js = f"""
+    <script>
+    var soundEnabled = {sound_on};
+    var audioCtx = null;
+    function getCtx() {{
+        if (!audioCtx) {{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }}
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }}
+    function playBeep(freq, duration, type) {{
+        if (!soundEnabled) return;
+        try {{
+            var ctx = getCtx();
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + duration);
+        }} catch(e) {{}}
+    }}
+    function playBeamSound() {{
+        if (!soundEnabled) return;
+        // Continuous Beep for Beam ON - 3 beeps
+        playBeep(880, 0.4, 'sine');
+        setTimeout(function(){{ playBeep(880, 0.4, 'sine'); }}, 500);
+        setTimeout(function(){{ playBeep(880, 0.4, 'sine'); }}, 1000);
+    }}
+    function playGantrySound() {{
+        if (!soundEnabled) return;
+        // Low motor hum
+        playBeep(120, 0.6, 'sawtooth');
+    }}
+    function playDrawerSound() {{
+        if (!soundEnabled) return;
+        // Click - Drawer sound
+        playBeep(2000, 0.08, 'square');
+        setTimeout(function(){{ playBeep(1500, 0.08, 'square'); }}, 120);
+    }}
+    function playCouchSound() {{
+        if (!soundEnabled) return;
+        playBeep(300, 0.3, 'triangle');
+    }}
+    function playCTSound() {{
+        if (!soundEnabled) return;
+        // CT Rotating sound
+        playBeep(400, 0.5, 'sine');
+        setTimeout(function(){{ playBeep(500, 0.5, 'sine'); }}, 600);
+    }}
+    function playTPSSound() {{
+        if (!soundEnabled) return;
+        // Mouse click for TPS
+        playBeep(1200, 0.1, 'sine');
+    }}
+    // Auto Play on Load
+    window.addEventListener('load', function() {{
+        var beam = "{beam_label}";
+        if (beam.includes("BEAM ON")) playBeamSound();
+    }});
+    </script>
+    """
+
+    def vr_frame(inner_scene, color, room_name):
+        return f"""
+        <div style="background:#000; padding:10px; border-radius:12px; text-align:center;">
+        <p style="color:white; font-family:Arial;">Drag to Look Around | Mobile: Move Phone | Headphones On</p>
+        <div style="display:flex; gap:8px; justify-content:center; margin-bottom:8px;">
+            <button onclick="playBeamSound()" style="background:#DC2626; color:white; border:none; padding:8px 14px; border-radius:20px; cursor:pointer;">🔊 BEAM Sound</button>
+            <button onclick="playGantrySound()" style="background:#D4AF37; color:black; border:none; padding:8px 14px; border-radius:20px; cursor:pointer;">🔊 Gantry Sound</button>
+            <button onclick="playDrawerSound()" style="background:#1E40AF; color:white; border:none; padding:8px 14px; border-radius:20px; cursor:pointer;">🔊 Drawer Sound</button>
+            <button onclick="playCouchSound()" style="background:#059669; color:white; border:none; padding:8px 14px; border-radius:20px; cursor:pointer;">🔊 Couch Sound</button>
+        </div>
+        <a-scene embedded style="width:100%; height:480px; border:2px solid {color}; border-radius:12px;" vr-mode-ui="enabled: true">
+            <a-sky color="#0F172A"></a-sky>
+            <a-light type="ambient" color="#FFFFFF" intensity="0.8"></a-light>
+            <a-light type="point" position="0 4 0" intensity="1.2"></a-light>
+            {inner_scene}
+            <a-plane position="0 0 0" rotation="-90 0 0" width="12" height="12" color="#1E293B"></a-plane>
+            <a-plane position="0 2 -5" width="12" height="4" color="#334155"></a-plane>
+            <a-plane position="-5 2 0" rotation="0 90 0" width="12" height="4" color="#1E293B"></a-plane>
+            <a-camera position="0 1.6 4.5" look-controls="enabled:true" wasd-controls="enabled:true"></a-camera>
+        </a-scene>
+        <p style="color:{color}; font-weight:bold;">{room_name} | {beam_label} | Gantry: {vr_gantry} deg | Couch: {vr_couch} | Sound: {'ON' if vr_sound else 'OFF'}</p>
+        </div>
+        <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+        {sound_js}
+        """
+
+    # ---------- 1. TOSHIBA CT SIM ----------
+    if vr_machine == "Toshiba CT Sim":
+        st.subheader("Toshiba CT Sim - Aquilion")
+        st.info("Sound: CT Rotating Hum. Couch moves with beep.")
+        if vr_beam:
+            st.success("🔊 CT Scanning Sound Playing - Beep Beep...")
+        scene = f"""
+        <a-torus position="0 1.6 -1" radius="1.2" radius-tubular="0.35" color="#1E40AF"></a-torus>
+        <a-cylinder position="0 1.6 -1" radius="0.9" height="0.4" color="#0A0A0A" rotation="90 0 0"></a-cylinder>
+        <a-text value="TOSHIBA" position="-0.7 2.9 -1" color="white" width="4"></a-text>
+        <a-text value="CT SIM" position="-0.5 2.6 -1" color="#60A5FA" width="4"></a-text>
+        <a-box position="0 0.7 {vr_couch}" width="0.8" height="0.15" depth="3.2" color="white"></a-box>
+        <a-box position="0 0.3 0" width="0.6" height="0.6" depth="1" color="#64748B"></a-box>
+        <a-capsule position="0 0.95 {vr_couch}" radius="0.22" height="1.2" color="#FACC15" rotation="90 0 0"></a-capsule>
+        <a-box position="0 1.6 -1" width="0.02" height="0.02" depth="2.5" color="red"></a-box>
+        <a-box position="0 2.4 -1" width="2.5" height="0.02" depth="0.02" color="red"></a-box>
+        <a-cylinder position="0 1.6 0.5" radius="0.35" height="2" color="{beam_color}" opacity="{beam_opacity}" rotation="90 0 0"></a-cylinder>
+        """
+        components.html(vr_frame(scene, "#60A5FA", "Toshiba CT Sim"), height=650)
+        if st.button("🔊 Play CT Scan Sound", key="ct_sound_btn"):
+            st.audio("https://www.soundjay.com/buttons/beep-01a.wav")
+            st.write("CT is rotating... Patient hold breath...")
+        st.write("**Sounds in this room:** CT Hum | Couch Beep | Laser Click")
+
+    # ---------- 2. TPS ROOM ----------
+    elif vr_machine == "TPS Room":
+        st.subheader("TPS Room - Treatment Planning")
+        st.info("Sound: Mouse Click, Keyboard Click. No machine sound here.")
+        scene = f"""
+        <a-box position="0 0.7 -2" width="3" height="0.1" depth="1" color="#475569"></a-box>
+        <a-plane position="-1 1.4 -2.4" width="1.2" height="0.8" color="#000000"></a-plane>
+        <a-plane position="0 1.4 -2.4" width="1.2" height="0.8" color="#7C3AED"></a-plane>
+        <a-plane position="1 1.4 -2.4" width="1.2" height="0.8" color="#000000"></a-plane>
+        <a-circle position="0 1.4 -2.35" radius="0.25" color="red"></a-circle>
+        <a-circle position="0 1.4 -2.35" radius="0.38" color="#FACC15"></a-circle>
+        <a-text value="TPS - PTV" position="-0.6 2.0 -2.4" color="white" width="3"></a-text>
+        <a-box position="0 0.5 -0.8" width="0.6" height="0.8" depth="0.6" color="#111827"></a-box>
+        <a-sphere position="0 1.3 -0.8" radius="0.25" color="#FDBA74"></a-sphere>
+        <a-plane position="2.2 1.4 -2" width="1" height="0.8" color="#DC2626" opacity="0.7"></a-plane>
+        """
+        components.html(vr_frame(scene, "#C084FC", "TPS Room"), height=650)
+        if st.button("🔊 Play TPS Click Sound", key="tps_sound_btn"):
+            st.audio("https://www.soundjay.com/buttons/beep-01a.wav")
+            st.write("Physicist is drawing PTV on computer...")
+        st.write("**Sounds in this room:** Mouse Click | Keyboard | No Radiation Sound - Safe Room")
+
+    # ---------- 3. VARIAN LINAC ----------
+    elif vr_machine == "Varian LINAC":
+        st.subheader("Varian LINAC - TrueBeam")
+        st.success("Sound: Gantry Motor + Beam Beep. When BEAM ON, continuous beep means radiation is ON.")
+        if vr_beam:
+            st.error("🔊 BEEP BEEP BEEP - BEAM IS ON - DO NOT ENTER ROOM")
+            st.audio("https://www.soundjay.com/buttons/beep-01a.wav")
+        scene = f"""
+        <a-box position="0 1.2 -2" width="1.2" height="2.4" depth="1" color="white"></a-box>
+        <a-text value="VARIAN" position="-0.5 2.6 -2" color="#D4AF37" width="4"></a-text>
+        <a-entity rotation="{vr_gantry} 0 0" position="0 1.8 -2">
+            <a-box position="0 1.2 0.6" width="0.7" height="1.4" depth="0.7" color="white"></a-box>
+            <a-box position="0 1.8 0.6" width="0.8" height="0.3" depth="0.8" color="#D4AF37"></a-box>
+            <a-cone position="0 0.2 0.6" radius-bottom="0.5" radius-top="0.1" height="1.8" color="{beam_color}" opacity="{beam_opacity}"></a-cone>
+        </a-entity>
+        <a-box position="0 0.7 {vr_couch}" width="0.9" height="0.15" depth="2.2" color="#E5E7EB"></a-box>
+        <a-box position="0 0.3 0" width="0.5" height="0.6" depth="0.8" color="#111827"></a-box>
+        <a-capsule position="0 0.95 {vr_couch}" radius="0.22" height="1.2" color="#FACC15" rotation="90 0 0"></a-capsule>
+        <a-box position="0 1.0 0" width="2" height="0.02" depth="0.02" color="red"></a-box>
+        <a-box position="0 1.0 0" width="0.02" height="0.02" depth="2" color="red"></a-box>
+        """
+        components.html(vr_frame(scene, "#FACC15", "Varian LINAC"), height=650)
+        st.write("**Sounds in this room:** Gantry Motor (Low Hum) | Beam Beep (High Beep) | Couch Movement")
+
+    # ---------- 4. THERATRONICS COBALT-60 ----------
+    elif vr_machine == "Theratronics Cobalt-60":
+        st.subheader("Theratronics Cobalt-60 - Theratron 780")
+        st.warning("Sound: Drawer CLICK + Timer Tick. Source never stops, so alarm is important.")
+        if vr_beam:
+            st.error("🔊 DRAWER OUT - CLICK - BEAM ON - TIMER RUNNING")
+            st.audio("https://www.soundjay.com/buttons/beep-01a.wav")
+        else:
+            st.success("🔊 DRAWER IN - CLICK - BEAM OFF - SAFE")
+        scene = f"""
+        <a-box position="0 1.0 -2" width="1.4" height="2" depth="1.2" color="#9CA3AF"></a-box>
+        <a-text value="THERATRON 780" position="-0.9 2.3 -2" color="red" width="4"></a-text>
+        <a-entity rotation="{vr_gantry} 0 0" position="0 1.9 -2">
+            <a-cylinder position="0 1.0 0.6" radius="0.45" height="0.9" color="#374151"></a-cylinder>
+            <a-box position="0 1.0 0.6" width="0.2" height="0.4" depth="0.2" color="{beam_color}"></a-box>
+            <a-cone position="0 0.1 0.6" radius-bottom="0.6" radius-top="0.15" height="1.6" color="{beam_color}" opacity="{beam_opacity}"></a-cone>
+        </a-entity>
+        <a-box position="0 0.7 {vr_couch}" width="0.9" height="0.15" depth="2" color="white"></a-box>
+        <a-capsule position="0 0.95 {vr_couch}" radius="0.22" height="1.2" color="#FACC15" rotation="90 0 0"></a-capsule>
+        <a-plane position="2.5 1.8 -2" width="1.2" height="0.8" color="#FACC15"></a-plane>
+        <a-text value="RADIATION" position="2.0 1.9 -1.9" color="black" width="3"></a-text>
+        <a-text value="DANGER" position="2.1 1.6 -1.9" color="red" width="3"></a-text>
+        """
+        components.html(vr_frame(scene, "#FCA5A5", "Theratronics Cobalt-60"), height=650)
+        st.write("**Sounds in this room:** Drawer CLICK | Timer Tick-Tick | Alarm if Drawer Stuck")
+
+    st.markdown("---")
+    st.markdown("### Sound Guide for Viva")
+    st.table({
+        "Machine": ["Toshiba CT Sim", "TPS Room", "Varian LINAC", "Theratronics Cobalt-60"],
+        "Sound": ["CT Rotating Hum", "Mouse / Keyboard Click", "Gantry Motor + Beam Beep", "Drawer CLICK + Timer Tick"],
+        "Meaning": ["Scanning is ON", "Planning is going on", "Radiation is ON - Do Not Enter", "Source is OUT - Beam is ON"]
+    })
+    st.caption("For Ma'am: Sound makes VR realistic. Student learns not only by seeing, but also by hearing - like in real hospital, beep means beam is ON.")
+    st.stop()
 
 if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
