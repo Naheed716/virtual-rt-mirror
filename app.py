@@ -27,119 +27,6 @@ if page == "👩🏻‍⚕️ AI Tutor":
     st.title("👩🏻‍⚕️ AI Tutor")
     st.caption("Ask anything about RT /کے بارے میں کچھ بھی پوچھیں RT")
 
-    # ================= FULL OFFLINE BRAIN - CT SIM + TPS + LINAC + COBALT-60 + RT BASIC =================
-    OFFLINE_BRAIN = {
-        # --- CT SIM ---
-        "ct sim": "CT Sim wo CT hai jo treatment planning ke liye hota hai. Is me patient ko treatment wali position me letaya jata hai. Isi CT se TPS me plan banta hai. Is me laser, flat couch aur immobilization use hota hai.",
-        "simulation": "Simulation me patient ki treatment position fix ki jati hai, CT liya jata hai, aur skin par marks lagaye jate hain. Is ke bina plan nahi banta.",
-        "immobilization": "Immobilization me patient ko hilne se roka jata hai. Example: Thermoplastic mask, Vac bag, Breast board, Knee rest.",
-        "mask": "Mask thermoplastic ka hota hai, garam pani me narm kar ke chehre par lagaya jata hai, thanda hone par hard ho jata hai. Head and Neck ke patient ke liye use hota hai.",
-        "vac bag": "Vac Bag me hawa nikal kar patient ke shape jaisa hard cushion bana diya jata hai. Pelvis aur abdomen ke liye use hota hai.",
-        "breast board": "Breast Board par breast ke patient ko letaya jata hai, haath upar karke. Is se position har roz same rehti hai.",
-        "flat couch": "Flat Couch CT Sim me hota hai, diagnostic CT ke curved couch jaisa nahi hota. Treatment couch bhi flat hota hai, is liye Sim me bhi flat chahiye.",
-        "laser system": "Laser System CT Sim me 3 laser hote hain - 2 side aur 1 upar. In se isocenter mark kiya jata hai.",
-        "tattoo": "Tattoo skin par chota sa permanent dot hai jo har roz ki position ke liye lagaya jata hai. 3 tattoos lagte hain.",
-        "slice thickness": "Slice Thickness CT ki ek tasveer ki motai hai. RT me 3 mm ya 5 mm hoti hai. Choti slice ka matlab zyada detail.",
-        "contrast": "Contrast CT me injection hai jo tumour ko zyada saaf dikhata hai. Example: IV contrast se tumour highlight hota hai.",
-        "4d ct": "4D CT me breathing ke saath tumour ki movement dekhi jati hai. Lung ke patient ke liye hota hai.",
-        "dibh": "DIBH Deep Inspiration Breath Hold hai. Breast ke patient saans bhar kar rokte hain, is se heart door ho jata hai aur heart ko dose kam milti hai.",
-        "fiducial": "Fiducial gold ke chote marker hain jo prostate me lagaye jate hain taake IGRT me tumour ki position pata chale.",
-        "fusion": "Fusion me CT ko MRI ya PET ke saath milaya jata hai taake tumour zyada saaf nazar aaye. Example: Brain me CT + MRI fusion.",
-        "setup error": "Setup Error har roz ki position me thoda farq hai. Isi ke liye PTV margin diya jata hai.",
-        # --- TPS ---
-        "tps": "TPS Treatment Planning System hai, computer software hai jo dose calculate karta hai. Is me CT import hota hai, contouring hoti hai, beam lagaye jate hain, aur dose calculate hoti hai. Example: Eclipse, Monaco, RayStation.",
-        "eclipse": "Eclipse Varian ka TPS hai, sab se zyada use hota hai. Is me AAA aur Acuros algorithm hota hai.",
-        "monaco": "Monaco Elekta ka TPS hai, is me Monte Carlo algorithm hota hai, bahut accurate hai.",
-        "contouring": "Contouring me CT par tumour aur normal organs ko draw kiya jata hai. GTV, CTV, PTV aur OAR isi me bante hain.",
-        "gtv": "GTV Gross Tumour Volume hai, jo CT par nazar aane wala tumour hai.",
-        "ctv": "CTV Clinical Target Volume hai, GTV plus wo area jahan microscopic cancer ho sakta hai.",
-        "ptv": "PTV Planning Target Volume hai, CTV plus setup error aur movement ke liye margin. Is par dose prescribe hoti hai. Example: CTV + 5 mm = PTV.",
-        "itv": "ITV Internal Target Volume hai, CTV plus breathing movement ke liye margin. Lung me use hota hai.",
-        "oar": "OAR Organ At Risk hai, wo normal organ jo bachana hai. Example: Spinal cord, Heart, Lungs, Parotid.",
-        "prv": "PRV Planning Risk Volume hai, OAR plus margin. Jaise PTV tumour ke liye, waise PRV organ ke liye.",
-        "gantry angle": "Gantry Angle batata hai gantry kis angle par hai. 0 degree upar, 90 degree side, 180 degree neeche.",
-        "beam energy": "Beam Energy batati hai beam kitni powerful hai. Example: 6 MV, 10 MV, 15 MV. Deep tumour ke liye zyada energy.",
-        "algorithm": "Algorithm wo formula hai jo TPS dose calculate karne ke liye use karta hai. Example: Pencil Beam, AAA, Monte Carlo.",
-        "monte carlo": "Monte Carlo sab se accurate algorithm hai, ye million particles ko simulate karta hai, lekin time zyada leta hai.",
-        "aaa": "AAA Anisotropic Analytical Algorithm hai, Varian ka algorithm, Pencil Beam se zyada accurate hai.",
-        "dvh": "DVH Dose Volume Histogram hai. Ye graph batata hai kitne volume ko kitni dose mili. TPS me isi se plan check hota hai.",
-        "mu": "MU Monitor Unit hai, machine ki apni unit. TPS batata hai kitne MU dene hain. 1 MU = 1 cGy.",
-        "optimization": "Optimization IMRT aur VMAT me hota hai. Computer khud beam ki intensity ko behtar banata hai taake PTV ko poori dose mile aur OAR bache.",
-        "isodose": "Isodose curve wo line hai jahan dose barabar hoti hai. Example: 95% isodose line PTV ko cover karti hai.",
-        "quantec": "QUANTEC normal organs ki dose ki had batata hai. Example: Spinal cord 45 Gy, Brain stem 54 Gy, Heart 26 Gy, Parotid 26 Gy, Lungs V20 30% se kam.",
-        "hot spot": "Hot Spot wo jagah hai jahan dose zyada chali gayi. Example: 107% se zyada dose hot spot hai.",
-        "cold spot": "Cold Spot wo jagah hai jahan dose kam gayi. Tumour me cold spot nahi hona chahiye.",
-        # --- LINAC ---
-        "linac": "LINAC Linear Accelerator hai. Ye electron ko microwave se tez kar ke high energy X-ray banata hai. Ye deep tumour ko theek nishane par marta hai. Example: Prostate cancer ka ilaj 6 MV LINAC se hota hai.",
-        "waveguide": "Waveguide ek lambi tube hai jis me microwave se electron ko tez kiya jata hai. Is me electron 99% light ki speed tak jata hai.",
-        "magnetron": "Magnetron microwave banata hai jo electron ko tez karta hai. Low energy LINAC me use hota hai.",
-        "klystron": "Klystron bhi microwave banata hai, high energy LINAC me use hota hai, 10 MV se upar.",
-        "bending magnet": "Bending Magnet electron ko 90 ya 270 degree par morhta hai taake wo target par lage.",
-        "target": "Target Tungsten ka hota hai, is par electron takra kar X-ray banata hai.",
-        "flattening filter": "Flattening Filter beam ko flat karta hai taake beech aur kinare par dose barabar ho.",
-        "fff": "FFF Flattening Filter Free hai. Is me filter nahi hota, dose rate bahut zyada hoti hai, treatment fast hota hai, SRS me use hota hai.",
-        "ion chamber": "Ion Chamber LINAC me dose ko measure karta hai. Ye MU ko control karta hai. 2 ion chamber hote hain safety ke liye.",
-        "mlc": "MLC Multi-Leaf Collimator hai, is me 80-120 leaves hote hain jo beam ki shape tumour jaisi banate hain. Is se IMRT aur VMAT hota hai.",
-        "collimator": "Collimator beam ki size ko control karta hai. Is me jaws aur MLC hote hain.",
-        "gantry": "Gantry LINAC ka wo hissa hai jo ghoomta hai. Is par head laga hota hai, 0 se 360 degree tak ghoomta hai.",
-        "couch": "Couch wo table hai jis par patient leta hai. Ye upar neechay, aagay peechay, aur ghoom sakta hai.",
-        "isocenter": "Isocenter wo point hai jahan saari beams milti hain, gantry aur collimator ka centre. Is par tumour ko rakha jata hai. SAD 100 cm hota hai.",
-        "dose rate": "Dose Rate batata hai 1 minute me kitni dose milegi. LINAC me 600 MU/min hoti hai, FFF me 2400 MU/min tak.",
-        "interlock": "Interlock safety hai. Agar door khula ho ya kuch galat ho to machine band ho jati hai.",
-        # --- COBALT-60 ---
-        "cobalt": "Cobalt-60 ek radioactive source hai jo gamma ray deta hai. Half life 5.27 saal hai. Average energy 1.25 MeV hai. Simple, sasta aur reliable hai. Example: Palliative treatment.",
-        "cobalt 60": "Cobalt-60 ek radioactive source hai jo gamma ray deta hai. Half life 5.27 saal hai. Is se 1.17 aur 1.33 MeV ki 2 gamma ray nikalti hain, average 1.25 MeV.",
-        "half life": "Half Life wo time hai jis me source ki activity aadhi reh jati hai. Cobalt-60 ka half life 5.27 saal hai. Is liye har 5 saal baad source badalna parta hai.",
-        "decay": "Decay me Cobalt-60 Nickel-60 me badal jata hai aur gamma ray nikalta hai. Ye process apne aap hota hai.",
-        "activity": "Activity batati hai source kitna active hai. Unit Curie ya Becquerel hai. Naya source 10000 Curie ka hota hai.",
-        "gamma ray": "Gamma Ray Cobalt-60 se nikalti hai. Ye photon hai, energy 1.25 MeV hoti hai.",
-        "shutter": "Shutter Cobalt me ek lead ka darwaza hai jo source ko band karta hai. Treatment khatam hone par shutter band ho jata hai.",
-        "cobalt vs linac": "Cobalt me gamma ray hoti hai, LINAC me X-ray. Cobalt ka penumbra zyada, Dmax kam 0.5 cm, SSD 80 cm. LINAC ka penumbra kam, Dmax zyada 1.5 cm, SSD 100 cm, dose rate zyada. Aaj kal LINAC zyada use hota hai.",
-        "source change": "Source Change har 5-7 saal baad hota hai kyunki Cobalt ka half life 5.27 saal hai, activity kam ho jati hai.",
-        # --- RT BASIC ---
-        "radiotherapy": "Radiotherapy me high energy radiation se cancer ka ilaj kiya jata hai. Radiation cancer cell ke DNA ko kharab kar deti hai.",
-        "photon": "Photon X-ray aur Gamma ray ko kehte hain. Ye deep tumour ke liye use hota hai.",
-        "electron": "Electron therapy surface ke tumour ke liye hoti hai. Electron zyada door tak nahi jata. Example: Skin aur lip ka tumour.",
-        "proton": "Proton therapy me proton use hota hai. Iska Bragg Peak hota hai, dose ek jagah par ruk jati hai. Bachon ke liye best hai.",
-        "brachytherapy": "Brachytherapy me source ko tumour ke andar ya bilkul paas rakha jata hai. Dose sirf tumour ko milti hai. Example: Cervix cancer me HDR Brachytherapy.",
-        "teletherapy": "Teletherapy me source body se door hota hai, jaise LINAC aur Cobalt. Dose bahar se di jati hai.",
-        "gy": "Gray dose ki unit hai. 1 Gray = 1 Joule per kg. 1 Gy = 100 rad.",
-        "fraction": "Fraction ek din ki dose hai. Aksar 2 Gy per fraction, haftay me 5 din.",
-        "fractionation": "Fractionation me total dose ko chote parts me diya jata hai taake normal tissue recover kar sake. Example: 60 Gy in 30 fractions.",
-        "ssd": "SSD Source to Surface Distance hai, source se skin tak ka distance. Standard SSD 100 cm hai, Cobalt me 80 cm.",
-        "sad": "SAD Source to Axis Distance hai, source se isocenter tak ka distance. LINAC me SAD 100 cm hota hai.",
-        "sdd": "SDD Source to Detector Distance hai, source se detector tak ka distance.",
-        "penumbra": "Penumbra beam ke kinare ka dhundla hissa hai. Zyada penumbra ka matlab dose normal tissue me bhi jayegi. Cobalt ka penumbra LINAC se zyada hota hai.",
-        "pdd": "PDD Percent Depth Dose hai. Ye batata hai gehraai ke saath dose kitni kam hoti hai. Dmax par 100% hoti hai.",
-        "dmax": "Dmax wo depth hai jahan dose maximum hoti hai. 6 MV ke liye 1.5 cm, Cobalt ke liye 0.5 cm.",
-        "inverse": "Inverse Square Law ke mutabiq dose distance ke square se kam hoti hai. Distance double to dose 4 guna kam.",
-        "beer": "Beer-Lambert Law ke mutabiq I = I0 e^-mu x hota hai. Is se pata chalta hai kitni radiation absorb hui. CT me isi se image banti hai.",
-        "csi": "CSI Craniospinal Irradiation hai, poore dimagh aur spine ka ilaj hai. Ye medulloblastoma me use hota hai. Junction par Hot ya Cold spot banta hai.",
-        "imrt": "IMRT Intensity Modulated RT hai. Is me MLC se beam ki intensity badalti hai, dose tumour ki shape jaisi ho jati hai.",
-        "vmat": "VMAT me gantry ghoomte hue dose deta hai, 360 degree par. Ye IMRT se fast hai, 2 minute me treatment ho jata hai.",
-        "palliative": "Palliative treatment me cancer khatam nahi karna, sirf dard kam karna hai. Example: Bone metastasis me 8 Gy.",
-        "reflection": "Reflection me light wapis mur jati hai, angle i = angle r. LINAC me 45 degree mirror light ko patient par dalta hai taake field nazar aaye.",
-        "refraction": "Refraction me light ek medium se doosre me ja kar mur jati hai. Lens me refraction se focus banta hai.",
-        "laser": "Laser ek seedhi roshni hai jo alignment ke liye use hoti hai. Is se patient ko theek position me rakha jata hai. Red laser 635 nm.",
-        "ct": "CT Computed Tomography hai. Is me X-ray se body ki tasveer banti hai. Is se tumour ki location aur size pata chalti hai.",
-        "hu": "HU Hounsfield Unit hai. Ye batata hai tissue kitna dense hai. Pani 0, Air -1000, Bone +1000.",
-        "alara": "ALARA ka matlab hai dose As Low As Reasonably Achievable rakho.",
-        "qa": "QA Quality Assurance hai, roz machine ko check karna taake dose theek jaye.",
-        "wedge": "Wedge ek filter hai jo beam ki dose ko ek taraf se kam kar deta hai taake dose uniform ho. Angle 15, 30, 45, 60 degree hota hai.",
-        "bolus": "Bolus ek tissue jaisa material hai jo skin par rakha jata hai taake skin ko bhi poori dose mile.",
-    }
-
-    def get_offline(q, lang_key):
-        ql = q.lower().replace("linux","linac").replace("linex","linac").replace("quantic","quantec")
-        for k, v in OFFLINE_BRAIN.items():
-            if k in ql:
-                if lang_key == "ur":
-                    return f"تعریف یہ ہے، {v}"
-                return v
-        if lang_key == "ur":
-            return "اچھا سوال ہے، اس میں آر ٹی کا اصول لگتا ہے، جیسے لائٹ کا ریفلیکشن یا ڈوز کا اصول۔ اور آر ٹی میں یہ اس لیے ضروری ہے تاکہ ڈوز ٹھیک ٹیومر پر جائے۔"
-        return f"Good question, {q} is related to RT. It is important so dose goes to tumour and normal tissue is saved."
-
     # ---- 1. LANGUAGE ----
     lang_choice = st.radio("Choose Language / زبان چنیں:", ["🇺🇸 English", "🇵🇰 اردو (Urdu)", "🇵🇰 Roman Urdu"], horizontal=True)
     if "English" in lang_choice:
@@ -157,9 +44,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
 
     st.markdown(f"### {voice_label}")
 
-    # ---- 2. VOICE TUTOR ----
-    import json
-    offline_js = json.dumps(OFFLINE_BRAIN)
+    # ---- 2. VOICE TUTOR - ENGLISH US / URDU PK ----
     components.html(f"""
     <div style="text-align:center; background:#1a1a1a; padding:15px; border-radius:12px; border:2px solid #D4AF37;">
       <button id="micBtn" style="background:#D4AF37; padding:12px 25px; border-radius:50px; font-weight:bold; cursor:pointer;">{mic_text}</button>
@@ -168,7 +53,6 @@ if page == "👩🏻‍⚕️ AI Tutor":
       <p id="aiSaid" style="color:#D4AF37; background:#2a2a2a; padding:10px; border-radius:8px; text-align:left;">AI Answer here...</p>
     </div>
     <script>
-    const OFFLINE = {offline_js};
     const SPEAK_LANG = '{speak_lang}'; const LANG_KEY = '{lang_key}'; const AI_INST = `{ai_instruction}`;
     const micBtn=document.getElementById('micBtn'), stopBtn=document.getElementById('stopBtn');
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=new SR(); rec.lang='{rec_lang}'; rec.interimResults=false;
@@ -177,11 +61,25 @@ if page == "👩🏻‍⚕️ AI Tutor":
     window.speechSynthesis.onvoiceschanged = loadVoices; loadVoices();
     function cleanForSpeech(t){{ return t.replace(/\\*\\*/g,'').replace(/\\*/g,'').replace(/#/g,'').replace(/\\//g,' ya ').replace(/\\n/g,'. '); }}
     function pickVoice(){{
-      if(SPEAK_LANG === 'en-US'){{ return ALL_VOICES.find(v => v.lang === 'en-US' && v.name.includes('Natural')) || ALL_VOICES.find(v => v.lang === 'en-US' && v.name.includes('Google US')) || ALL_VOICES.find(v => v.lang === 'en-US') || ALL_VOICES.find(v => v.lang.startsWith('en')); }}
-      else {{ return ALL_VOICES.find(v => v.lang === 'ur-PK' && v.name.includes('Uzma')) || ALL_VOICES.find(v => v.lang === 'ur-PK' && v.name.includes('Asad')) || ALL_VOICES.find(v => v.lang === 'ur-PK') || ALL_VOICES.find(v => v.lang === 'ur'); }}
+      if(SPEAK_LANG === 'en-US'){{
+        let us = ALL_VOICES.filter(v => v.lang === 'en-US');
+        return us.find(v => v.name.includes('Natural')) ||
+               us.find(v => v.name.includes('Google US')) ||
+               us.find(v => v.name.includes('Aria')) ||
+               us.find(v => v.name.includes('Jenny')) ||
+               us.find(v => v.name.includes('Guy')) ||
+               us[0];
+      }}
+      else {{
+        let pk = ALL_VOICES.filter(v => v.lang === 'ur-PK');
+        return pk.find(v => v.name.includes('Uzma')) ||
+               pk.find(v => v.name.includes('Asad')) ||
+               pk.find(v => v.name.includes('Google')) ||
+               pk[0] ||
+               ALL_VOICES.find(v => v.lang === 'ur');
+      }}
     }}
     function speak(t){{ window.speechSynthesis.cancel(); let u = new SpeechSynthesisUtterance(cleanForSpeech(t)); u.lang = SPEAK_LANG; u.rate = 0.9; u.pitch = 1.0; let v = pickVoice(); if(v) u.voice = v; window.speechSynthesis.speak(u); }}
-    function getOffline(q){{ let low = q.toLowerCase().replace(/linux/gi,'linac'); for(let k in OFFLINE){{ if(low.includes(k)) return OFFLINE[k]; }} return null; }}
     micBtn.onclick=()=>{{ document.getElementById('youSaid').innerText="Listening... / Sun rahi hoon..."; micBtn.innerText="🔴 Recording..."; rec.start(); }};
     stopBtn.onclick=()=>{{ window.speechSynthesis.cancel(); try{{rec.stop();}}catch(e){{}} micBtn.innerText="{mic_text}"; }};
     rec.onresult=async(e)=>{{
@@ -192,10 +90,8 @@ if page == "👩🏻‍⚕️ AI Tutor":
         document.getElementById('aiSaid').innerText="AI: "+g; speak(g); return;
       }}
       const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT Sim, TPS, LINAC, Cobalt-60, CSI, Optics. ${{AI_INST}} Question: ${{q}}`;
-      try{{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); let a=await r.text();
-        if(!a || a.toLowerCase().includes('limit') || a.toLowerCase().includes('45') || a.length < 10){{ let off = getOffline(q); a = off ? off : 'Please ask about LINAC, QUANTEC, Penumbra, Cobalt or CSI.'; }}
-        a = cleanForSpeech(a); document.getElementById('aiSaid').innerText="AI: "+a; speak(a);
-      }}catch(err){{ let off = getOffline(q) || 'Network slow hai, dobara try karo.'; document.getElementById('aiSaid').innerText="AI: "+off; speak(off); }}
+      try{{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); let a=await r.text(); a = cleanForSpeech(a); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }}
+      catch(err){{ document.getElementById('aiSaid').innerText="Error - Internet check karo, dobara try karo"; }}
     }};
     rec.onerror=(e)=>{{ document.getElementById('youSaid').innerText="Mic Error: "+e.error+" - Dobara try karain"; micBtn.innerText="{mic_text}"; }};
     </script>
@@ -223,17 +119,16 @@ if page == "👩🏻‍⚕️ AI Tutor":
                         full_prompt = f"You are an Advanced Radiotherapy Physics professor. {ai_instruction} Question: {prompt}"
                         encoded = urllib.parse.quote(full_prompt)
                         r = requests.get(f"https://text.pollinations.ai/{encoded}", timeout=30)
-                        ans = r.text.strip()
-                        if not ans or "limit" in ans.lower() or "45" in ans.lower() or len(ans) < 10:
-                            ans = get_offline(prompt, lang_key)
+                        ans = r.text.strip() or "No answer, dobara try karo."
                         ans = ans.replace("**","").replace("*","").replace("#","").replace("/"," ya ")
-                    except Exception:
-                        ans = get_offline(prompt, lang_key)
+                    except Exception as e:
+                        ans = f"Error: {e} - Internet check kar ke dobara try karo"
                 st.markdown(ans)
                 st.session_state.messages.append({"role": "assistant", "content": ans})
 
     st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
-
+    st.stop()
+    
 # Tutor khula ho to neeche wala Main App na chale, isse p wala NameError bhi khatam
 st.markdown("""
 <style>
