@@ -8,6 +8,15 @@ import pydicom
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+import base64
+
+# --- یہ فنکشن صرف ایک بار اوپر لکھنا ہے ---
+def img_to_base64(path):
+    try:
+        with open(path, "rb") as f:
+            return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
+    except:
+        return ""
 
 st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True) 
 
@@ -29,14 +38,6 @@ page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️
 if page == "🥽 VR Mode":
     st.title("🥽 VR Mode - Real 3D Machine")
     st.caption("مشین کو گھماؤ - ہر طرف سے دیکھو")
-
-    import base64
-    def img_to_base64(path):
-        try:
-            with open(path, "rb") as f:
-                return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
-        except:
-            return ""
 
     img_ct = img_to_base64("CT Sim.jpg")
     img_tps = img_to_base64("TPS.jpg")
