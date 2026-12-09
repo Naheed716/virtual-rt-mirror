@@ -25,7 +25,7 @@ page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️
 # ======================================================
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
 # ======================================================
- if page == "🥽 VR Mode":
+if page == "🥽 VR Mode":
     st.title("🥽 VR Mode - Real Rooms - 3D")
     st.caption("فون کو گھماؤ - 360 ویو | VR Box میں لگاؤ")
 
