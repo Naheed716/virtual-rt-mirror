@@ -29,7 +29,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️ AI Tutor","🥽 VR Mode"], default=" RT Mirror - Main App", key="top_app_tabs")
+page = st.segmented_control("🩻", [" RT Mirror - Main App", "AI Tutor","🥽 VR Mode"], default=" RT Mirror - Main App", key="top_app_tabs")
 # ======================================================
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
 # ======================================================
@@ -115,7 +115,7 @@ if page == "🥽 VR Mode":
     components.html(vr_html, height=750)
     st.stop()
 
-if page == "👩🏻‍⚕️ AI Tutor":
+if page == " AI Tutor":
 # --- Girl Tutor Avatar ---
     import base64
     def get_AItutor_img():
@@ -138,7 +138,7 @@ if page == "👩🏻‍⚕️ AI Tutor":
     </div>
     """, unsafe_allow_html=True)
 
-    st.title("👩🏻‍⚕️ AI Tutor")
+    st.title(" AI Tutor")
     st.caption("Ask anything about RT /کے بارے میں کچھ بھی پوچھیں RT")
 
     # ---- 1. LANGUAGE ----
