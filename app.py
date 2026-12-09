@@ -331,6 +331,8 @@ if "PART 1" in part:
 
     if mirror == "A — CT Sim":
         st.subheader("A — CT Simulation")
+        img_ct = img_to_base64("CT Sim.jpg")
+    
         # --- REAL DICOM OPTION ---
         ct_mode = st.radio("CT Type", ["Simulated CT (Drawing)", "Real DICOM CT (Upload)"], horizontal=True)
 
@@ -474,6 +476,8 @@ def plot_dvh(patient, p, dose, oar_dose, beam_type):
 # ======================================================
 if "PART 1" in part and mirror == "B — TPS":
     st.subheader("B — Treatment Planning System (TPS)")
+    img_tps = img_to_base64("TPS.jpg")
+
     st.caption("In TPS: Doctor's contour + Physicist's plan + Dose check — all in one place.")
     tps_mode = st.radio("TPS Type", ["Simulated TPS", "Real TPS - Marking (RTSTRUCT)"], horizontal=True)
 
@@ -848,6 +852,8 @@ if "PART 1" in part and mirror == "C — LINAC":
 # ======================================================
 if "PART 1" in part and mirror == "D — Cobalt-60":
     st.subheader("D — Cobalt-60 Unit — Theratronics Theratron")
+    img_cobalt = img_to_base64("cobalt 60.jpg")
+
     st.caption("Machine: Theratron - Made by Theratronics International Ltd., Canada. Observed at CENAR, Quetta.")
     cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Real Cobalt-60"], horizontal=True, key="cobalt_d_mode")
     if cobalt_mode == "Simulated Cobalt-60":
