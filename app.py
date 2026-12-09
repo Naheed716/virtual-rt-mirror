@@ -759,6 +759,7 @@ if "PART 1" in part and mirror == "C — LINAC":
 
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
     linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True, key="linac_c_mode")
+
     st.markdown("### Angle Settings")
     c_g1, c_g2 = st.columns(2)
     with c_g1:
@@ -769,6 +770,7 @@ if "PART 1" in part and mirror == "C — LINAC":
         collimator = st.slider("Collimator Angle", 0, 360, 0, 5, key="linac_c_coll")
         couch_angle = st.slider("Couch Angle", 0, 360, 0, 5, key="linac_c_couch_ang")
         st.caption("Collimator = MLC rotation inside head. Couch Angle = For non-coplanar beams.")
+
     st.markdown("### Field Settings - Collimator Jaws")
     st.caption("X1 = Left Jaw | X2 = Right Jaw | Y1 = Upper Jaw | Y2 = Lower Jaw | Field X = X1 + X2 | Field Y = Y1 + Y2")
     j1, j2 = st.columns(2)
@@ -778,44 +780,42 @@ if "PART 1" in part and mirror == "C — LINAC":
     with j2:
         x2 = st.slider("X2 - Right Jaw (cm)", 0, 10, 5, 1, key="linac_c_x2")
         y2 = st.slider("Y2 - Lower Jaw (cm)", 0, 10, 5, 1, key="linac_c_y2")
+
     field_x, field_y, sym, shift_x, shift_y = get_field_info(x1, x2, y1, y2)
     st.info(f"Field Size: {field_x} x {field_y} cm | X1 {x1} + X2 {x2} = {field_x} | Y1 {y1} + Y2 {y2} = {field_y} | {sym} | Collimator {collimator} deg | Couch {couch_angle} deg")
+
     st.markdown("### Couch Position")
     cx = st.slider("Couch X", -5, 5, 0, key="linac_c_cx")
     cy = st.slider("Couch Y", -5, 5, 0, key="linac_c_cy")
     cz = st.slider("Couch Z", -5, 5, 0, key="linac_c_cz")
     st.write(f"Gantry: {gantry} deg | Collimator: {collimator} deg | Couch Angle: {couch_angle} deg | Field: {field_x} x {field_y} cm | Couch Shift: {cx}, {cy}, {cz} | SSD 100 cm | Energy {energy}")
+
     if linac_mode == "Real LINAC - Varian TrueBeam":
         st.markdown("### Varian TrueBeam - Real Machine Workflow")
         st.info("Plan comes from TPS first, then CBCT match, then beam ON.")
         col_v1, col_v2, col_v3 = st.columns(3)
         with col_v1:
-    st.markdown("**1. Plan Load - DICOM Import**")
-    plan_id = st.text_input("Plan ID / Patient ID", "PT-2026-001", key="linac_c_plan")
-    case = st.selectbox("Select Patient", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"], key="linac_c_case")
-
-    # --- REAL WORKFLOW : DICOM UPLOAD ---
-    ct_file = st.file_uploader("1. Upload CT DICOM - CT Sim se", type=["dcm"], key="linac_c_ct")
-    rs_file = st.file_uploader("2. Upload RS File - RT Structure Set (Contours)", type=["dcm"], key="linac_c_rs")
-    rp_file = st.file_uploader("3. Upload RP File - RT Plan (TPS se)", type=["dcm"], key="linac_c_rp")
-
-    if ct_file:
-        st.success(f"CT Loaded: {ct_file.name}")
-    if rs_file:
-        st.success(f"RS Loaded: {rs_file.name} - PTV + OAR Contours mil gaye")
-    if rp_file:
-        st.success(f"RP Loaded: {rp_file.name} - Plan Linac ko mil gaya, Beam Ready")
-
-    auto_tech = {
-        "Brain": "VMAT",
-        "Head and Neck": "VMAT",
-        "CSI": "VMAT",
-        "Left Breast": "3D-CRT",
-        "Right Breast": "3D-CRT",
-        "Abdomen": "3D-CRT",
-        "Pelvis": "VMAT"
-    }
-    
+            st.markdown("**1. Plan Load - DICOM Import**")
+            plan_id = st.text_input("Plan ID / Patient ID", "PT-2026-001", key="linac_c_plan")
+            case = st.selectbox("Select Patient", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"], key="linac_c_case")
+            ct_file = st.file_uploader("1. Upload CT DICOM - CT Sim se", type=["dcm"], key="linac_c_ct")
+            rs_file = st.file_uploader("2. Upload RS File - RT Structure Set", type=["dcm"], key="linac_c_rs")
+            rp_file = st.file_uploader("3. Upload RP File - RT Plan (TPS se)", type=["dcm"], key="linac_c_rp")
+            if ct_file:
+                st.success(f"CT Loaded: {ct_file.name}")
+            if rs_file:
+                st.success(f"RS Loaded: {rs_file.name} - PTV + OAR Contours mil gaye")
+            if rp_file:
+                st.success(f"RP Loaded: {rp_file.name} - Plan Linac ko mil gaya")
+            auto_tech = {
+                "Brain": "VMAT",
+                "Head and Neck": "VMAT",
+                "CSI": "VMAT",
+                "Left Breast": "3D-CRT",
+                "Right Breast": "3D-CRT",
+                "Abdomen": "3D-CRT",
+                "Pelvis": "VMAT"
+            }
             technique = auto_tech[case]
             st.success(f"For {case} patient, {technique} is used.")
         with col_v2:
@@ -832,6 +832,7 @@ if "PART 1" in part and mirror == "C — LINAC":
             dose_rate = st.slider("Dose Rate (MU/min)", 100, 2400, 600, 100, key="linac_c_rate")
             st.write(f"Est. Time: {mu/dose_rate:.1f} min")
             st.caption("FFF = Flattening Filter Free. Higher dose rate, shorter time, used in SRS / SBRT.")
+
     cbct = st.checkbox("CBCT Matched", value=True, key="linac_c_cbct")
     if not cbct:
         st.warning("CBCT Not Matched - Beam will NOT turn ON")
@@ -877,7 +878,6 @@ if "PART 1" in part and mirror == "C — LINAC":
         st.success(f"LINAC {qa_freq} PASSED - Safe for treatment.")
     else:
         st.error(f"LINAC {qa_freq} FAILED - Do NOT treat. Contact Physicist.")
-
 # ======================================================
 # D - COBALT-60
 # ======================================================
