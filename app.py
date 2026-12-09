@@ -372,7 +372,7 @@ if "PART 1" in part:
             st.image(img, caption=f"Real CT - Slice {slice_num+1} / {len(datasets)}", use_column_width=True)
             st.write(f"Patient: {ds.get('PatientName', 'Anonymous')} | Thickness: {ds.get('SliceThickness', '')} mm")
         # Agar file nahi hai to neeche wala simulated wala chalega
-    if ct_mode == "Simulated CT (Drawing)":
+    if ct_mode == "Simulated CT":
         # --- YAHAN SE TUMHARA PURANA CT SIM CODE SHURU HOGA ---
         scan_type = st.radio("Scan Protocol", ["1 — Plain Scan", "2 — Contrast Scan", "3 — Post-Contrast Scan"], horizontal=True)
         slice_no = st.slider("CT Slice Number", 1, 20, 10)
@@ -477,7 +477,7 @@ def plot_dvh(patient, p, dose, oar_dose, beam_type):
 # MAIN B-TPS BLOCK
 # ======================================================
 if "PART 1" in part and mirror == "B — TPS":
-    st.subheader("B — Treatment Planning System (TPS)")
+    st.subheader("B — Treatment Planning System")
     img_tps = img_to_base64("TPS.jpg")
     st.markdown(f'<img src="{img_tps}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
             
@@ -745,7 +745,7 @@ def plot_theratron_cobalt(gantry, field_x, field_y, beam_on, drawer_out, decayed
 # C - LINAC
 # ======================================================
 if "PART 1" in part and mirror == "C — LINAC":
-    st.subheader("C — Linear Accelerator (LINAC)")
+    st.subheader("C — Linear Accelerator")
     img_linac = img_to_base64("linac.jpg")
     st.markdown(f'<img src="{img_linac}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
 
