@@ -372,7 +372,7 @@ if "PART 1" in part:
             st.image(img, caption=f"Real CT - Slice {slice_num+1} / {len(datasets)}", use_column_width=True)
             st.write(f"Patient: {ds.get('PatientName', 'Anonymous')} | Thickness: {ds.get('SliceThickness', '')} mm")
         # Agar file nahi hai to neeche wala simulated wala chalega
-    if ct_mode == "Simulated CT":
+    if ct_mode == "Simulated CT (Drawing)":
         # --- YAHAN SE TUMHARA PURANA CT SIM CODE SHURU HOGA ---
         scan_type = st.radio("Scan Protocol", ["1 — Plain Scan", "2 — Contrast Scan", "3 — Post-Contrast Scan"], horizontal=True)
         slice_no = st.slider("CT Slice Number", 1, 20, 10)
