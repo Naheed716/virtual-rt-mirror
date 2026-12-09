@@ -25,7 +25,7 @@ page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️
 # ======================================================
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
 # ======================================================
-if page == "🥽 VR Mode":
+ if page == "🥽 VR Mode":
     st.title("🥽 VR Mode - Real Rooms - 3D")
     st.caption("فون کو گھماؤ - 360 ویو | VR Box میں لگاؤ")
 
@@ -38,7 +38,6 @@ if page == "🥽 VR Mode":
         except:
             return ""
 
-    # تمہاری اصلی 4 تصویریں - نام بالکل سیم
     img_ct = img_to_base64("CT Sim.jpg")
     img_tps = img_to_base64("TPS.jpg")
     img_cobalt = img_to_base64("cobalt 60.jpg")
@@ -80,29 +79,29 @@ if page == "🥽 VR Mode":
         l1, l2, l3 = "MLC", "COUCH", "PENDANT"
         room_color = "#FACC15"
 
-    # --- REALISTIC VR - تصویر ہی پورا روم ہے ---
     vr_html = f"""
     <div style="background:#000; padding:10px; border-radius:12px; text-align:center;">
       <p style="color:white; margin:0 0 8px;">فون گھماؤ - 360 ویو | VR Box میں لگاؤ</p>
-      <a-scene embedded style="width:100%; height:560px; border:2px solid {room_color}; border-radius:12px;" vr-mode-ui="enabled: true">
-        <!-- اصلی تصویر پورے 360 میں -->
-        <a-sky src="{main_img}" rotation="0 -90 0"></a-sky>
+
+      <!-- نیچے 2D میں بھی تصویر دکھاؤ تاکہ اگر 3D لیٹ ہو تو بھی تصویر نظر آئے -->
+      <img src="{main_img}" style="width:100%; max-height:320px; object-fit:cover; border-radius:12px; border:2px solid {room_color}; margin-bottom:8px;">
+
+      <a-scene embedded style="width:100%; height:480px; border:2px solid {room_color}; border-radius:12px;" vr-mode-ui="enabled: true">
+        <a-sky color="#0A0A0A"></a-sky>
         <a-light type="ambient" intensity="1.4"></a-light>
+        <a-plane position="0 0 0" rotation="-90 0 0" width="30" height="30" color="#151515"></a-plane>
 
-        <!-- فرش -->
-        <a-plane position="0 0 0" rotation="-90 0 0" width="30" height="30" color="#111111" opacity="0.3"></a-plane>
+        <!-- اصلی تصویر - بڑی کروڈ 3D میں -->
+        <a-curvedimage src="{main_img}" radius="5.2" theta-length="120" height="4.5" position="0 2.1 0" rotation="0 -60 0"></a-curvedimage>
 
-        <!-- لیبلز تصویر کے اوپر -->
-        <a-text value="{l1}" position="-2.2 3.2 -4.5" align="center" color="#FFEB3B" width="6"></a-text>
-        <a-text value="{l2}" position="0 3.2 -5" align="center" color="#00E5FF" width="6"></a-text>
-        <a-text value="{l3}" position="2.2 3.2 -4.5" align="center" color="#FF4081" width="6"></a-text>
+        <a-text value="{l1}" position="-2.2 4.6 -4.5" align="center" color="#FFEB3B" width="6"></a-text>
+        <a-text value="{l2}" position="0 4.6 -5" align="center" color="#00E5FF" width="6"></a-text>
+        <a-text value="{l3}" position="2.2 4.6 -4.5" align="center" color="#FF4081" width="6"></a-text>
 
-        <!-- بیم - گینٹری کے ساتھ گھومے گا -->
         <a-entity rotation="{vr_gantry} 0 0" position="0 2.2 -2">
           <a-cone position="0 -0.8 0" radius-bottom="0.6" radius-top="0.1" height="1.8" color="{beam_color}" opacity="{beam_op}"></a-cone>
         </a-entity>
 
-        <!-- کاؤچ -->
         <a-box position="{vr_couch} 0.7 0.5" width="0.9" height="0.15" depth="2.2" color="white" opacity="0.9"></a-box>
         <a-capsule position="{vr_couch} 0.95 0.5" radius="0.22" height="1.2" color="#FACC15" rotation="90 0 0"></a-capsule>
 
@@ -112,7 +111,7 @@ if page == "🥽 VR Mode":
     </div>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     """
-    components.html(vr_html, height=650)
+    components.html(vr_html, height=950)
     st.stop()
 
 if page == "👩🏻‍⚕️ AI Tutor":
