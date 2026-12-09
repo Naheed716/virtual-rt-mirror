@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import base64
 
-# --- یہ فنکشن صرف ایک بار اوپر لکھنا ہے ---
 def img_to_base64(path):
     try:
         with open(path, "rb") as f:
@@ -274,7 +273,7 @@ st.markdown("""
   <div style="font-size: 14px; color: #BBBBBB;">CT Simulation &nbsp;→&nbsp; Treatment Planning &nbsp;→&nbsp; LINAC / Cobalt-60 Delivery</div>
   <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
     <span style="background: #1E1E1E; border: 1px solid #333333; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; color: white;">PART 1 &nbsp;|&nbsp; Simulation</span>
-    <span style="background: #D4AF37; color: #000000; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">PART 2 &nbsp;|&nbsp; Optics Behind It</span>
+    <span style="background: #D4AF37; color: #000000; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">PART 2 &nbsp;|&nbsp; Nuclear physics Behind It</span>
   </div>
 </div>
 """, unsafe_allow_html=True)
@@ -968,12 +967,11 @@ if "PART 2" in part:
     st.markdown("""
     <div style="background:white; border:1px solid #CCCCCC; border-top:5px solid #D4AF37; padding:20px; border-radius:12px; text-align:center;">
       <div style="font-size:22px; font-weight:800; color:black;">Virtual Nuclear Mirror</div>
-      <div style="font-size:14px; color:#6B7280;">Exploring Nuclear Physics Principles Behind Radiotherapy Through Simulation</div>
-      <div style="font-size:12px; color:#92400E; font-weight:700; margin-top:8px;">FINAL YEAR PROJECT | BS PHYSICS | DEVELOPED BY: NAHEED</div>
+      <div style="font-size:14px; color:#6B7280;">Nuclear Physics Principles Behind RT Through Simulation</div>
+      <div style="font-size:12px; color:#92400E; font-weight:700; margin-top:8px;"> BS PHYSICS | DEVELOPED BY: NAHEED</div>
     </div>
     """, unsafe_allow_html=True)
     st.subheader("Part 2 — Nuclear Physics Behind It")
-    st.caption("First learn Nuclear Physics. Then see the Graph. Then see the Real Photo.")
     nuclear_mirror = st.radio("Select Nuclear Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
 
     def white_fig(w=6, h=3.2):
