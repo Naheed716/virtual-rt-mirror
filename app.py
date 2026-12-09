@@ -870,7 +870,7 @@ if "PART 1" in part and mirror == "C — LINAC":
 # D - COBALT-60
 # ======================================================
 if "PART 1" in part and mirror == "D — Cobalt-60":
-    st.subheader("D — Cobalt-60 Unit — Theratronics Theratron")
+    st.subheader("D — Cobalt-60 Unit")
     img_cobalt = img_to_base64("cobalt 60.jpg")
     st.markdown(f'<img src="{img_cobalt}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
 
@@ -907,7 +907,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         st.pyplot(plot_theratron_cobalt(s_gantry, s_field, s_field, s_beam_on, s_beam_on, decayed, s_ssd))
         st.caption("Concepts: 1. Penumbra = Blurry edges, source size 2 cm. 2. Decay = Half in 5.27 years. 3. Timer = Dose = Rate x Time. 4. Safety = Power OFF does not stop radiation. Drawer IN stops it.")
     else:
-        st.markdown("### Real Cobalt - Hospital")
+        st.markdown("### Real Cobalt Machine")
         st.caption("Enter real machine data. Upload treatment sheet / decay chart like DICOM in CTsim.")
         thera_model = st.selectbox("Theratron Model", ["Theratron 780", "Theratron Equinox 100", "Theratron Phoenix", "Theratron 780-C"], index=0, key="cobalt_d_model")
         model_info = {
