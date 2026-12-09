@@ -790,20 +790,32 @@ if "PART 1" in part and mirror == "C — LINAC":
         st.info("Plan comes from TPS first, then CBCT match, then beam ON.")
         col_v1, col_v2, col_v3 = st.columns(3)
         with col_v1:
-            st.markdown("**1. Plan Load**")
-            plan_id = st.text_input("Plan ID / Patient ID", "PT-2026-001", key="linac_c_plan")
-            case = st.selectbox("Select Patient", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"])
+    st.markdown("**1. Plan Load - DICOM Import**")
+    plan_id = st.text_input("Plan ID / Patient ID", "PT-2026-001", key="linac_c_plan")
+    case = st.selectbox("Select Patient", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"], key="linac_c_case")
 
-            auto_tech = {
-                "Brain": "VMAT",
-                "Head and Neck": "VMAT",
-                "CSI": "VMAT",
-                "Left Breast": "3D-CRT",
-                "Right Breast": "3D-CRT",
-                "Abdomen": "3D-CRT",
-                "Pelvis": "VMAT"
-            }
+    # --- REAL WORKFLOW : DICOM UPLOAD ---
+    ct_file = st.file_uploader("1. Upload CT DICOM - CT Sim se", type=["dcm"], key="linac_c_ct")
+    rs_file = st.file_uploader("2. Upload RS File - RT Structure Set (Contours)", type=["dcm"], key="linac_c_rs")
+    rp_file = st.file_uploader("3. Upload RP File - RT Plan (TPS se)", type=["dcm"], key="linac_c_rp")
 
+    if ct_file:
+        st.success(f"CT Loaded: {ct_file.name}")
+    if rs_file:
+        st.success(f"RS Loaded: {rs_file.name} - PTV + OAR Contours mil gaye")
+    if rp_file:
+        st.success(f"RP Loaded: {rp_file.name} - Plan Linac ko mil gaya, Beam Ready")
+
+    auto_tech = {
+        "Brain": "VMAT",
+        "Head and Neck": "VMAT",
+        "CSI": "VMAT",
+        "Left Breast": "3D-CRT",
+        "Right Breast": "3D-CRT",
+        "Abdomen": "3D-CRT",
+        "Pelvis": "VMAT"
+    }
+    
             technique = auto_tech[case]
             st.success(f"For {case} patient, {technique} is used.")
         with col_v2:
