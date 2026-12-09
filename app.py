@@ -978,13 +978,6 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         else:
             st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
 if "PART 2" in part:
-    st.markdown("""
-    <div style="background:white; border:1px solid #CCCCCC; border-top:5px solid #D4AF37; padding:20px; border-radius:12px; text-align:center;">
-      <div style="font-size:22px; font-weight:800; color:black;">Virtual Nuclear Mirror</div>
-      <div style="font-size:14px; color:#6B7280;">Nuclear Physics Principles Behind RT Through Simulation</div>
-      <div style="font-size:12px; color:#92400E; font-weight:700; margin-top:8px;"> BS PHYSICS | DEVELOPED BY: NAHEED</div>
-    </div>
-    """, unsafe_allow_html=True)
     st.subheader("Part 2 — Nuclear Physics Behind It")
     nuclear_mirror = st.radio("Select Nuclear Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
 
