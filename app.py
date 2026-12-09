@@ -292,7 +292,7 @@ p = PATIENTS["BRAIN"]
 patient = "BRAIN"
 def prof_card(label, value, accent="#D4AF37"):
     st.markdown(f'<div style="background:#141414; padding:16px 12px; border-radius:12px; border:1px solid #2A2A2A; border-top:3px solid {accent}; text-align:center;"><div style="font-size:11px; letter-spacing:1.2px; color:#999999; font-weight:700;">{label}</div><div style="font-size:15px; color:#FFFFFF; font-weight:700; margin-top:6px; line-height:1.3;">{value}</div></div>', unsafe_allow_html=True)
-part = st.segmented_control("Select Section", ["PART 1 — Virtual RT Mirror", "PART 2 — Optics Behind It"], default="PART 1 — Virtual RT Mirror", key="part_tabs")
+part = st.segmented_control("Select Section", ["PART 1 — Virtual RT Mirror", "PART 2 — Nuclear physics Behind It"], default="PART 1 — Virtual RT Mirror", key="part_tabs")
 ct_mode = "Simulated CT"
 tps_mode = "Simulated TPS"
 
