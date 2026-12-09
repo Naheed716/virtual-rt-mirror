@@ -25,12 +25,12 @@ page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️
 # ======================================================
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
 # ======================================================
+
 if page == "🥽 VR Mode":
-    st.title("🥽 VR Mode - Real Rooms - 3D")
-    st.caption("فون کو گھماؤ - 360 ویو | VR Box میں لگاؤ")
+    st.title("🥽 VR Mode - Real 3D Machine")
+    st.caption("مشین کو گھماؤ - ہر طرف سے دیکھو")
 
     import base64
-
     def img_to_base64(path):
         try:
             with open(path, "rb") as f:
@@ -44,74 +44,114 @@ if page == "🥽 VR Mode":
     img_linac = img_to_base64("linac.jpg")
 
     vr_room = st.selectbox("Room چنیں",
-        ["CT Sim", "TPS", "Cobalt 60", "Linac"], key="vr_room_real")
+        ["CT Sim", "TPS", "Cobalt 60", "Linac"], key="vr_room_3dmodel")
 
     c1, c2, c3 = st.columns(3)
     with c1:
-        vr_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="vr_gantry_real")
+        vr_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="vr_gantry_3dmodel")
     with c2:
-        vr_couch = st.slider("Couch X-Y", -1.0, 1.0, 0.0, 0.1, key="vr_couch_real")
+        vr_couch = st.slider("Couch X-Y", -1.0, 1.0, 0.0, 0.1, key="vr_couch_3dmodel")
     with c3:
-        vr_beam = st.toggle("BEAM ON", value=False, key="vr_beam_real")
+        vr_beam = st.toggle("BEAM ON", value=False, key="vr_beam_3dmodel")
 
-    beam_color = "#FF0000" if vr_beam else "#333333"
-    beam_op = "0.9" if vr_beam else "0.0"
     beam_label = "BEAM ON - RADIATION" if vr_beam else "BEAM OFF - SAFE"
+    beam_color_js = "0xff0000" if vr_beam else "0x333333"
+    beam_op = "0.9" if vr_beam else "0.0"
 
     if vr_room == "CT Sim":
-        main_img = img_ct
-        room_title = "1 - CT Sim Room"
-        l1, l2, l3 = "CT GANTRY", "COUCH", "LASER"
-        room_color = "#60A5FA"
+        main_img = img_ct; room_title = "1 - CT Sim Room"; room_color = "#60A5FA"; machine_name = "CT GANTRY"
     elif vr_room == "TPS":
-        main_img = img_tps
-        room_title = "2 - TPS Room"
-        l1, l2, l3 = "PLANNING", "DVH", "MONITOR"
-        room_color = "#C084FC"
+        main_img = img_tps; room_title = "2 - TPS Room"; room_color = "#C084FC"; machine_name = "TPS CONSOLE"
     elif vr_room == "Cobalt 60":
-        main_img = img_cobalt
-        room_title = "3 - Cobalt 60 Bunker"
-        l1, l2, l3 = "SOURCE HEAD", "COUCH", "FIELD LIGHT"
-        room_color = "#FCA5A5"
+        main_img = img_cobalt; room_title = "3 - Cobalt 60 Bunker"; room_color = "#FCA5A5"; machine_name = "COBALT HEAD"
     else:
-        main_img = img_linac
-        room_title = "4 - Linac TrueBeam"
-        l1, l2, l3 = "MLC", "COUCH", "PENDANT"
-        room_color = "#FACC15"
+        main_img = img_linac; room_title = "4 - Linac TrueBeam"; room_color = "#FACC15"; machine_name = "LINAC GANTRY"
 
     vr_html = f"""
     <div style="background:#000; padding:10px; border-radius:12px; text-align:center;">
-      <p style="color:white; margin:0 0 8px;">فون گھماؤ - 360 ویو | VR Box میں لگاؤ</p>
+      <p style="color:white; margin:0 0 8px;">👆 اوپر اصلی تصویر - نیچے اصلی 3D مشین - انگلی سے گھماؤ</p>
 
-      <!-- نیچے 2D میں بھی تصویر دکھاؤ تاکہ اگر 3D لیٹ ہو تو بھی تصویر نظر آئے -->
-      <img src="{main_img}" style="width:100%; max-height:320px; object-fit:cover; border-radius:12px; border:2px solid {room_color}; margin-bottom:8px;">
+      <img src="{main_img}" style="width:100%; max-height:240px; object-fit:cover; border-radius:12px; border:2px solid {room_color}; margin-bottom:8px;">
 
-      <a-scene embedded style="width:100%; height:480px; border:2px solid {room_color}; border-radius:12px;" vr-mode-ui="enabled: true">
-        <a-sky color="#0A0A0A"></a-sky>
-        <a-light type="ambient" intensity="1.4"></a-light>
-        <a-plane position="0 0 0" rotation="-90 0 0" width="30" height="30" color="#151515"></a-plane>
-
-        <!-- اصلی تصویر - بڑی کروڈ 3D میں -->
-        <a-curvedimage src="{main_img}" radius="5.2" theta-length="120" height="4.5" position="0 2.1 0" rotation="0 -60 0"></a-curvedimage>
-
-        <a-text value="{l1}" position="-2.2 4.6 -4.5" align="center" color="#FFEB3B" width="6"></a-text>
-        <a-text value="{l2}" position="0 4.6 -5" align="center" color="#00E5FF" width="6"></a-text>
-        <a-text value="{l3}" position="2.2 4.6 -4.5" align="center" color="#FF4081" width="6"></a-text>
-
-        <a-entity rotation="{vr_gantry} 0 0" position="0 2.2 -2">
-          <a-cone position="0 -0.8 0" radius-bottom="0.6" radius-top="0.1" height="1.8" color="{beam_color}" opacity="{beam_op}"></a-cone>
-        </a-entity>
-
-        <a-box position="{vr_couch} 0.7 0.5" width="0.9" height="0.15" depth="2.2" color="white" opacity="0.9"></a-box>
-        <a-capsule position="{vr_couch} 0.95 0.5" radius="0.22" height="1.2" color="#FACC15" rotation="90 0 0"></a-capsule>
-
-        <a-camera position="0 1.6 0" look-controls="enabled:true" wasd-controls="enabled:true"></a-camera>
-      </a-scene>
-      <p style="color:{room_color}; font-weight:bold; margin:8px 0 0;">{room_title} | {beam_label} | Gantry: {vr_gantry} deg | Couch: {vr_couch}</p>
+      <div id="threeBox" style="width:100%; height:420px; border:2px solid {room_color}; border-radius:12px; background:#111; position:relative; overflow:hidden;">
+        <div style="position:absolute; top:8px; left:10px; color:white; background:rgba(0,0,0,0.6); padding:5px 10px; border-radius:20px; font-size:12px;">{machine_name} | {beam_label}</div>
+        <div style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); color:#aaa; font-size:11px;">انگلی سے گھماؤ - زوم کرو</div>
+      </div>
+      <p style="color:{room_color}; font-weight:bold; margin:8px 0 0;">{room_title} | Gantry: {vr_gantry} deg | Couch: {vr_couch}</p>
     </div>
-    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      var box = document.getElementById('threeBox');
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x111111);
+      var cam = new THREE.PerspectiveCamera(60, box.clientWidth/box.clientHeight, 0.1, 100);
+      cam.position.set(3.5, 2.5, 5);
+      var ren = new THREE.WebGLRenderer({{antialias:true}});
+      ren.setSize(box.clientWidth, box.clientHeight);
+      box.appendChild(ren.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      var light = new THREE.DirectionalLight(0xffffff, 0.8);
+      light.position.set(3,5,4); scene.add(light);
+
+      // فرش
+      var floor = new THREE.Mesh(new THREE.PlaneGeometry(12,12), new THREE.MeshStandardMaterial({{color:0x222222}}));
+      floor.rotation.x = -Math.PI/2; scene.add(floor);
+
+      // کمرہ - گینٹری گروپ - یہ گھومے گا
+      var gantryGroup = new THREE.Group();
+      gantryGroup.position.set(0, 2.2, -1.5);
+      gantryGroup.rotation.z = {vr_gantry} * Math.PI / 180;
+      scene.add(gantryGroup);
+
+      // گینٹری کا بڑا گول رنگ
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.18, 16, 50), new THREE.MeshStandardMaterial({{color:0xffffff, metalness:0.6, roughness:0.3}}));
+      gantryGroup.add(ring);
+      // گینٹری کا سر - مشین کا ہیڈ
+      var head = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.7), new THREE.MeshStandardMaterial({{color:0xd4af37, metalness:0.5}}));
+      head.position.set(0, -1.4, 0); gantryGroup.add(head);
+      // سٹینڈ
+      var stand = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.2, 0.5), new THREE.MeshStandardMaterial({{color:0x888888}}));
+      stand.position.set(0, 1.1, -1.5); scene.add(stand);
+
+      // بیم - سرخ شنک
+      var beam = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.8, 30), new THREE.MeshBasicMaterial({{color:{beam_color_js}, transparent:true, opacity:{beam_op}}}));
+      beam.position.set(0, -2.2, 0); beam.rotation.x = Math.PI;
+      gantryGroup.add(beam);
+
+      // کاؤچ - یہ سلائیڈر سے ہلے گا
+      var couch = new THREE.Group();
+      couch.position.set({vr_couch}, 0.7, 0.5);
+      scene.add(couch);
+      var couchTop = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 2.4), new THREE.MeshStandardMaterial({{color:0xffffff}}));
+      couch.add(couchTop);
+      var patient = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.2, 4, 10), new THREE.MeshStandardMaterial({{color:0xfacc15}}));
+      patient.rotation.x = Math.PI/2; patient.position.y = 0.25; couch.add(patient);
+      var couchLeg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.7, 0.4), new THREE.MeshStandardMaterial({{color:0x555555}}));
+      couchLeg.position.y = -0.4; couch.add(couchLeg);
+
+      // لیزر لائنز
+      var laserGeo = new THREE.BoxGeometry(3, 0.01, 0.01);
+      var laser = new THREE.Mesh(laserGeo, new THREE.MeshBasicMaterial({{color:0xff0000}}));
+      laser.position.set(0, 1.0, 0.5); scene.add(laser);
+
+      // ماؤس / ٹچ سے گھمانا
+      var isDown = false, px=0, py=0, rotY=0.6, rotX=0.2;
+      function updateCam(){{ cam.position.x = 5*Math.sin(rotY)*Math.cos(rotX); cam.position.y = 2.5 + 3*Math.sin(rotX); cam.position.z = 5*Math.cos(rotY)*Math.cos(rotX); cam.lookAt(0,1.2,0); }}
+      updateCam();
+      box.addEventListener('mousedown', e=>{{isDown=true; px=e.clientX; py=e.clientY;}});
+      window.addEventListener('mousemove', e=>{{ if(!isDown) return; rotY += (e.clientX-px)*0.01; rotX += (e.clientY-py)*0.01; px=e.clientX; py=e.clientY; updateCam(); }});
+      window.addEventListener('mouseup', ()=>{{isDown=false;}});
+      box.addEventListener('touchstart', e=>{{isDown=true; px=e.touches[0].clientX; py=e.touches[0].clientY;}}, {{passive:true}});
+      box.addEventListener('touchmove', e=>{{ if(!isDown) return; rotY += (e.touches[0].clientX-px)*0.01; rotX += (e.touches[0].clientY-py)*0.01; px=e.touches[0].clientX; py=e.touches[0].clientY; updateCam(); }}, {{passive:true}});
+      box.addEventListener('touchend', ()=>{{isDown=false;}});
+
+      function animate(){{ requestAnimationFrame(animate); ren.render(scene, cam); }}
+      animate();
+    </script>
     """
-    components.html(vr_html, height=950)
+    components.html(vr_html, height=780)
     st.stop()
 
 if page == "👩🏻‍⚕️ AI Tutor":
