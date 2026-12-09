@@ -964,11 +964,17 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
             st.success(f"{c_qa_freq} PASSED - Safe for treatment.")
         else:
             st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
-
 if "PART 2" in part:
-    st.subheader("Part 2 — Optics Behind It")
-    st.caption("First we learn Optics. Then we see where this Optics is used in hospitals.")
-    optics_mirror = st.radio("Select Optics Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
+    st.markdown("""
+    <div style="background:white; border:1px solid #CCCCCC; border-top:5px solid #D4AF37; padding:20px; border-radius:12px; text-align:center;">
+      <div style="font-size:22px; font-weight:800; color:black;">Virtual Nuclear Mirror</div>
+      <div style="font-size:14px; color:#6B7280;">Exploring Nuclear Physics Principles Behind Radiotherapy Through Simulation</div>
+      <div style="font-size:12px; color:#92400E; font-weight:700; margin-top:8px;">FINAL YEAR PROJECT | BS PHYSICS | DEVELOPED BY: NAHEED</div>
+    </div>
+    """, unsafe_allow_html=True)
+    st.subheader("Part 2 — Nuclear Physics Behind It")
+    st.caption("First learn Nuclear Physics. Then see the Graph. Then see the Real Photo.")
+    nuclear_mirror = st.radio("Select Nuclear Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
 
     def white_fig(w=6, h=3.2):
         fig, ax = plt.subplots(figsize=(w, h))
@@ -978,205 +984,107 @@ if "PART 2" in part:
             s.set_color('#CCCCCC')
         return fig, ax
 
-    # ======================================================
-    # 1. CT SIM — ABSORPTION
-    # ======================================================
-    if optics_mirror == "CT Sim":
-        st.markdown("### 1. CT Sim — Absorption of Light")
+    # ===== 1. CT SIM =====
+    if nuclear_mirror == "CT Sim":
+        st.markdown("### 1. CT Sim — X-Ray Production + Beer-Lambert Law")
         st.image("CT Sim.jpg", caption="CT Sim Room - Real Photo", use_column_width=True)
-        st.info("**Optics:** When light goes through a coloured glass, some light is lost. Dark glass stops more light. Light glass stops less light. This is called Absorption.")
-        st.success("**In Hospital:** Here we use X-Rays, not light. Bone is like dark glass. It stops more X-Rays. Lung is like light glass. It stops less X-Rays. So we get a picture of inside the body.")
+        st.info("**Nuclear Physics:** Fast electrons hit Tungsten metal. 1) Bremsstrahlung - Electron slows down, gives X-Ray. 2) Characteristic - Inner electron out, outer electron falls, gives X-Ray.")
+        st.success("**In Hospital:** X-Rays go through body. Bone stops more. Lung stops less. So we get a picture.")
         st.latex(r"I = I_0 e^{-\mu x}")
-        st.caption("I0 = Light coming in. I = Light going out. μ = How dark the glass is. x = How thick the glass is.")
-
-        mu = st.slider("How dark is the glass? μ", 0.1, 1.0, 0.3, 0.05)
-        st.caption("0.1 = Light glass, like Lung | 0.3 = Normal glass | 1.0 = Dark glass, like Bone")
-
-        x_arr = np.linspace(0, 20, 100)
-        I_arr = np.exp(-mu * x_arr)
+        st.caption("I0 = X-Rays in. I = X-Rays out. μ = How much body stops. x = Thickness. Bone = Big μ. Lung = Small μ.")
+        mu = st.slider("Tissue Density μ - Slide to Simulate", 0.1, 1.0, 0.3, 0.05)
+        x_arr = np.linspace(0, 20, 100); I_arr = np.exp(-mu * x_arr)
         fig, ax = white_fig()
-        ax.plot(x_arr, I_arr, color="#1E40AF", linewidth=3, label=f"μ = {mu} (Your glass)")
+        ax.plot(x_arr, I_arr, color="#1E40AF", linewidth=3, label=f"Your Tissue μ={mu}")
         ax.fill_between(x_arr, I_arr, alpha=0.15, color="#1E40AF")
-        ax.plot(x_arr, np.exp(-0.8*x_arr), color="#9CA3AF", linewidth=1.5, linestyle="--", label="Dark glass μ=0.8 (Bone)")
-        ax.set_xlabel("Thickness of glass (cm)"); ax.set_ylabel("Light coming out I / I0")
-        ax.set_title("Dark Glass = Light Falls Fast", fontweight="bold")
-        ax.grid(True, alpha=0.3); ax.legend()
+        ax.plot(x_arr, np.exp(-0.8*x_arr), color="#9CA3AF", linestyle="--", label="Bone μ=0.8")
+        ax.set_xlabel("Thickness (cm)"); ax.set_ylabel("X-Rays Out I/I0"); ax.set_title("Simulated Graph - Beer-Lambert Law", fontweight="bold"); ax.grid(True, alpha=0.3); ax.legend()
         st.pyplot(fig)
+        st.success("Result: Bone stops more, looks bright. Lung stops less, looks dark.")
 
-        fig2, ax2 = plt.subplots(figsize=(6, 2.5))
-        fig2.patch.set_facecolor('white'); ax2.set_facecolor('white')
-        ax2.add_patch(patches.Rectangle((-4.5, 0.5), 1.2, 1, facecolor="#1E40AF", edgecolor="black")); ax2.text(-3.9, 1, "Torch\nI0", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
-        ax2.add_patch(patches.Rectangle((-1.5, 0.2), 3, 1.6, facecolor="#DBEAFE", edgecolor="black")); ax2.text(0, 1.3, "GLASS", ha="center", fontsize=8, fontweight="bold", color="black")
-        ax2.text(0, 0.6, "In Optics: Glass | In Hospital: Patient", ha="center", fontsize=6, color="#6B7280")
-        ax2.add_patch(patches.Rectangle((3.3, 0.5), 1.2, 1, facecolor="#111827", edgecolor="black")); ax2.text(3.9, 1, "SCREEN\nI", ha="center", va="center", fontsize=7, fontweight="bold", color="white")
-        ax2.annotate("", xy=(-1.5, 1), xytext=(-3.3, 1), arrowprops=dict(arrowstyle="->", color="#DC2626", lw=2))
-        ax2.annotate("", xy=(3.3, 1), xytext=(1.5, 1), arrowprops=dict(arrowstyle="->", color="#1E40AF", lw=2))
-        ax2.set_xlim(-5, 5); ax2.set_ylim(-0.2, 2.2); ax2.axis("off"); ax2.set_title("Torch → Glass → Screen", fontweight="bold", color="black")
-        st.pyplot(fig2)
-        st.caption("CT scan is the same as this glass experiment. We just use X-Rays because we want to see inside the body.")
-
-    # ======================================================
-    # 2. TPS — INTERFERENCE
-    # ======================================================
-    elif optics_mirror == "TPS":
-        st.markdown("### 2. TPS — Interference of Waves")
+    # ===== 2. TPS =====
+    elif nuclear_mirror == "TPS":
+        st.markdown("### 2. TPS — Absorbed Dose + Inverse Square Law")
         st.image("TPS.jpg", caption="TPS Room - Real Photo", use_column_width=True)
-        st.info("**Optics:** In Young's experiment, light comes from 2 small holes. On the screen we see bright lines and dark lines. Bright = Two waves add up. Dark = Two waves cancel each other.")
-        st.success("**In Hospital:** Here holes are like beams. Where many beams meet, we get more light. That place is the bad part we want to treat. Where beams do not meet, we get less light. That place is the good part we want to save.")
-        st.latex(r"I = I_1 + I_2 + 2\sqrt{I_1 I_2}\cos\delta")
-        st.caption("δ = Difference in path. δ = 0 → Bright. δ = Half wave → Dark.")
-
-        n_beams = st.slider("Number of Holes / Beams", 1, 9, 6, 1)
-        st.caption(f"In Optics: {n_beams} holes. In Hospital: {n_beams} beams meet at one place.")
-
-        y = np.linspace(-5, 5, 500)
-        I_y = (np.cos(y*2)**2) * np.exp(-y**2/8) * 100
+        st.info("**Nuclear Physics:** Dose = Energy given to body per kg. Unit is Gray (Gy). 1 Gy = 1 Joule / kg.")
+        st.success("**In Hospital:** TPS counts dose. We want more dose on bad part, less dose on good part.")
+        st.latex(r"D = \frac{E}{m} \quad , \quad D \propto \frac{1}{d^2} \quad , \quad D_{total} = D_1 + D_2 + ...")
+        n_beams = st.slider("Number of Beams - Slide to Simulate", 1, 9, 6, 1)
+        y = np.linspace(-5, 5, 500); I_y = (np.cos(y*2)**2) * np.exp(-y**2/8) * 100
         fig, ax = white_fig()
-        ax.plot(y, I_y, color="#DC2626", linewidth=3)
-        ax.fill_between(y, I_y, alpha=0.15, color="#DC2626")
-        ax.set_xlabel("Position on Screen"); ax.set_ylabel("Brightness")
-        ax.set_title("Bright Lines and Dark Lines", fontweight="bold")
-        ax.grid(True, alpha=0.3)
-        ax.text(0, 95, "BRIGHT LINE\nMore Light", ha="center", fontsize=7, fontweight="bold", color="#DC2626", bbox=dict(facecolor="white", edgecolor="#DC2626", boxstyle="round,pad=0.3"))
-        ax.text(2.4, 10, "DARK LINE\nLess Light", ha="center", fontsize=7, color="black")
+        ax.plot(y, I_y, color="#DC2626", linewidth=3); ax.fill_between(y, I_y, alpha=0.15, color="#DC2626")
+        ax.set_xlabel("Position"); ax.set_ylabel("Dose"); ax.set_title(f"Simulated Graph - {n_beams} Beams Meet = High Dose", fontweight="bold"); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
+        st.success(f"Result: With {n_beams} beams, dose adds up at one place.")
 
-        fig2, ax2 = plt.subplots(figsize=(5.5, 4))
-        fig2.patch.set_facecolor('white'); ax2.set_facecolor('white')
-        ax2.add_patch(patches.Circle((0, 0), 1.0, facecolor="#DC2626", edgecolor="black")); ax2.text(0, 0, "MEETING\nPOINT", ha="center", va="center", fontsize=7, color="white", fontweight="bold")
-        for i in range(n_beams):
-            ang = math.radians(i * (360 / max(n_beams, 1)))
-            ax2.plot([0, math.cos(ang)*3.2], [0, math.sin(ang)*3.2], color="#D4AF37", linewidth=2.5, alpha=0.9)
-            ax2.text(math.cos(ang)*3.6, math.sin(ang)*3.6, f"S{i+1}", ha="center", fontsize=7, fontweight="bold", color="black")
-        ax2.text(0, 4.2, f"Young's Experiment — {n_beams} Holes, Waves Meet at One Point", ha="center", fontsize=8, fontweight="bold", color="black")
-        ax2.set_xlim(-4.5, 4.5); ax2.set_ylim(-4.5, 4.5); ax2.set_aspect("equal"); ax2.axis("off"); ax2.set_title("Optics → Hospital", fontweight="bold", color="black")
-        st.pyplot(fig2)
-        st.caption("TPS is just Young's Interference. We want a bright line on the bad part, and a dark line on the good part.")
-
-    # ======================================================
-    # 3. LINAC — MIRROR + LENS + LASER
-    # ======================================================
-    elif optics_mirror == "LINAC":
-        st.markdown("### 3. LINAC — Mirror + Lens + Laser")
+    # ===== 3. LINAC =====
+    elif nuclear_mirror == "LINAC":
+        st.markdown("### 3. LINAC — Electron Acceleration + Bremsstrahlung")
         st.image("linac.jpg", caption="Linac Machine - Real Photo", use_column_width=True)
-        st.info("**Optics:** 1) Mirror: Light comes, light goes back. Angle in = Angle out. 2) Lens: Lens can make light big or small, or make it meet at one point. 3) Laser: A special light. One colour. Goes straight. Does not spread.")
-        st.success("**In Hospital:** 1) Mirror = A small mirror in the machine. It shows the light shape on the patient. 2) Lens = A part called Collimator. It makes the beam big or small, like a lens. 3) Laser = Only to show the line on the skin. It does not treat.")
-        st.latex(r"i = r \quad \text{(Mirror Rule)}")
-        st.latex(r"E = \frac{hc}{\lambda}")
-        st.caption("Big wavelength = Small energy (Laser). Small wavelength = Big energy (X-Ray). So laser stays on skin, X-Ray goes deep inside.")
-
-        lam = st.slider("Wavelength λ (nm)", 0.001, 700.0, 635.0)
-        c_light = 3e8; f = c_light / (lam * 1e-9); E = 6.626e-34 * f
-        col1, col2, col3 = st.columns(3)
-        with col1: st.metric("Wavelength λ", f"{lam} nm")
-        with col2: st.metric("Frequency f", f"{f:.2e} Hz")
-        with col3: st.metric("Energy E", f"{E:.2e} J")
-        if lam < 1:
-            st.error("X-Ray / Gamma — Small wavelength → Big energy → Goes deep inside")
-        elif lam < 400:
-            st.warning("UV — Medium energy")
-        else:
-            st.success("Laser 635 nm — Small energy → Stays on skin only, does not go inside")
-
-        lam_arr = np.array([0.001, 0.01, 1, 100, 635, 700])
-        E_arr = 6.626e-34 * 3e8 / (lam_arr*1e-9)
+        st.info("**Nuclear Physics:** LINAC means Linear Accelerator. Electrons are made fast in a tube called Waveguide. They go almost as fast as light. Then they hit Tungsten and make X-Rays.")
+        st.success("**In Hospital:** LINAC makes high energy X-Rays. High energy goes deep inside body.")
+        st.latex(r"E = eV \quad , \quad E_{photon} = h f")
+        energy = st.slider("Electron Energy (MeV) - Slide to Simulate", 4, 18, 6, 1)
+        lam_arr = np.array([4, 6, 10, 15, 18]); depth_arr = lam_arr * 1.5
         fig, ax = white_fig()
-        ax.plot(lam_arr, E_arr, marker="o", color="#1E40AF", linewidth=3, markersize=7)
-        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("Wavelength λ (nm)"); ax.set_ylabel("Energy E (J)")
-        ax.set_title("Small Wavelength = Big Energy", fontweight="bold"); ax.grid(True, alpha=0.3)
-        ax.annotate("Gamma\nFor Treatment", xy=(0.001, E_arr[0]), fontsize=7, fontweight="bold", color="black")
-        ax.annotate("Laser 635nm\nOnly for Marking", xy=(635, E_arr[4]), fontsize=7, fontweight="bold", color="black")
+        ax.plot(lam_arr, depth_arr, marker="o", color="#1E40AF", linewidth=3, markersize=7)
+        ax.set_xlabel("Electron Energy (MeV)"); ax.set_ylabel("How Deep X-Ray Goes (cm)"); ax.set_title("Simulated Graph - More Energy = More Deep", fontweight="bold"); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
+        st.success("Result: More energy = Goes more deep.")
 
-        fig2, ax2 = plt.subplots(figsize=(5.5, 3.2))
-        fig2.patch.set_facecolor('white'); ax2.set_facecolor('white')
-        ax2.plot([-2, 2], [-1, 1], color="#9CA3AF", linewidth=10, alpha=0.9); ax2.text(0, 0.6, "45° MIRROR", ha="center", fontsize=7, fontweight="bold", color="black")
-        ax2.annotate("", xy=(0, 0), xytext=(-2, 2), arrowprops=dict(arrowstyle="->", color="#DC2626", lw=2.5)); ax2.text(-1.9, 2.2, "Coming i", fontsize=7, color="#DC2626", fontweight="bold")
-        ax2.annotate("", xy=(2, 0), xytext=(0, 0), arrowprops=dict(arrowstyle="->", color="#D4AF37", lw=2.5)); ax2.text(1.6, 0.5, "Going r", fontsize=7, color="#92400E", fontweight="bold")
-        ax2.text(0, -1.6, "Optics: i = r | Hospital: Mirror shows light shape on patient", ha="center", fontsize=7, fontweight="bold", color="black", bbox=dict(facecolor="#FEF3C7", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
-        ax2.set_xlim(-3, 3); ax2.set_ylim(-2.2, 3); ax2.set_aspect("equal"); ax2.axis("off"); ax2.set_title("Mirror Diagram", fontweight="bold", color="black")
-        st.pyplot(fig2)
-        st.caption("The mirror in LINAC is the same 45° mirror we use in Optics Lab. The Collimator works like a lens.")
-
-    # ======================================================
-    # 4. COBALT — BLUR EDGE + LIGHT FALLS WITH DISTANCE
-    # ======================================================
-    elif optics_mirror == "Cobalt-60":
-        st.markdown("### 4. Cobalt-60 — Blur Edge + Light Falls With Distance")
+    # ===== 4. COBALT =====
+    elif nuclear_mirror == "Cobalt-60":
+        st.markdown("### 4. Cobalt-60 — Radioactive Decay + Gamma Emission")
         st.image("cobalt 60.jpg", caption="Cobalt 60 Room - Real Photo", use_column_width=True)
-        st.info("**Optics:** 1) When light comes from a wide hole, its edge is not sharp. It is blurry. This is called Diffraction. 2) When a torch goes far, its light becomes less. Light falls as 1/d². This is called Inverse Square Law.")
-        st.success("**In Hospital:** Cobalt machine has a big source, 2 cm wide. It is not a small point. So its light edge is blurry. This blurry edge is called Penumbra. Small source = Sharp edge. Big source = Blurry edge.")
-        st.latex(r"\text{Blur Width} = \text{Source Size} \times \frac{\text{Distance}}{\text{Source to Patient Distance}}")
-        st.latex(r"I \propto \frac{1}{d^2}")
-
-        d_src = st.slider("Size of Hole / Source (cm)", 1.0, 3.0, 2.0, 0.1)
-        ssd = st.slider("Distance (cm)", 60, 100, 80, 5)
-        penumbra = d_src * 1.2
-        st.metric("Blur Width", f"{penumbra:.2f} cm", f"Source {d_src} cm | Distance {ssd} cm")
-        st.caption("Wide hole → More blur. Big source → More blur.")
-
+        st.info("**Nuclear Physics:** Cobalt-60 breaks by itself. It gives Beta and becomes Nickel-60. Nickel gives 2 Gamma Rays: 1.17 MeV and 1.33 MeV. These Gammas are used for treatment.")
+        st.success("**In Hospital:** Cobalt needs no electricity. It gives radiation all the time. Half-Life = 5.27 years.")
+        st.latex(r"^{60}Co \rightarrow ^{60}Ni + \beta^- + \gamma_1 + \gamma_2")
+        st.latex(r"N = N_0 e^{-\lambda t} \quad , \quad T_{1/2} = 5.27 \text{ years}")
+        years = st.slider("Time Passed (Years) - Slide to Simulate Decay", 0, 15, 0, 1)
+        left = 100 * (0.5 ** (years / 5.27))
+        st.metric("Cobalt Left", f"{left:.1f} %", f"After {years} years")
+        t_arr = np.linspace(0, 15, 100); n_arr = 100 * (0.5 ** (t_arr / 5.27))
         fig, ax = white_fig()
-        ax.add_patch(patches.Rectangle((-1, 2.5), 2, 0.5, facecolor="#374151", edgecolor="black")); ax.text(0, 2.75, f"Source d={d_src}cm", ha="center", fontsize=7, fontweight="bold", color="white")
-        ax.plot([-d_src/2, -1], [2.5, -1], color="#DC2626", linewidth=2.5); ax.plot([d_src/2, 1], [2.5, -1], color="#DC2626", linewidth=2.5)
-        ax.plot([-d_src/2, 1], [2.5, -1], color="#D4AF37", linewidth=1.5, linestyle="--"); ax.plot([d_src/2, -1], [2.5, -1], color="#D4AF37", linewidth=1.5, linestyle="--")
-        ax.add_patch(patches.Rectangle((-1, -1.5), 2, 0.5, facecolor="#DC2626", alpha=0.9)); ax.text(0, -1.25, "FULL LIGHT", ha="center", fontsize=7, fontweight="bold", color="white")
-        ax.add_patch(patches.Rectangle((-1.8, -1.5), 0.8, 0.5, facecolor="#FEF3C7", edgecolor="black")); ax.add_patch(patches.Rectangle((1.0, -1.5), 0.8, 0.5, facecolor="#FEF3C7", edgecolor="black"))
-        ax.text(-1.4, -1.9, "BLUR", ha="center", fontsize=6, color="black", fontweight="bold"); ax.text(1.4, -1.9, "BLUR", ha="center", fontsize=6, color="black", fontweight="bold")
-        ax.set_xlim(-3, 3); ax.set_ylim(-2.5, 3.5); ax.axis("off"); ax.set_title("Wide Hole = Blurry Edge", fontweight="bold", color="black")
+        ax.plot(t_arr, n_arr, color="#DC2626", linewidth=3); ax.fill_between(t_arr, n_arr, alpha=0.15, color="#DC2626")
+        ax.set_xlabel("Time (Years)"); ax.set_ylabel("Cobalt Left (%)"); ax.set_title("Simulated Graph - Decay Curve", fontweight="bold"); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
+        st.success("Result: Cobalt gives radiation by decay itself. Simple and cheap.")
 
-        dist = np.linspace(50, 150, 100); inten = 10000 / (dist**2) * 100
-        fig2, ax2 = white_fig()
-        ax2.plot(dist, inten, color="#1E40AF", linewidth=3)
-        ax2.set_xlabel("Distance d (cm)"); ax2.set_ylabel("Brightness")
-        ax2.set_title("Far Torch = Less Light", fontweight="bold"); ax2.grid(True, alpha=0.3)
-        ax2.text(80, 25, "80 cm → 100%\n100 cm → 64%", fontsize=7, fontweight="bold", color="black", bbox=dict(facecolor="white", edgecolor="#CCCCCC", boxstyle="round,pad=0.3"))
-        st.pyplot(fig2)
-        st.caption("Blur edge is the same as Diffraction blur. Cobalt has a big source, so its blur is big. LINAC has a small source, so its edge is sharp.")
-
-    # ======================================================
-    # 5. CSI — TWO WAVES MEET
-    # ======================================================
+    # ===== 5. CSI =====
     else:
-        st.markdown("### 5. CSI Junction — Two Waves Meet")
+        st.markdown("### 5. CSI Junction — Dose Adding + Feathering")
         st.image("linac.jpg", caption="CSI Treatment - Linac Room", use_column_width=True)
-        st.info("**Optics:** When 2 waves meet at one place, sometimes they add up and become big. Sometimes they cancel and become small. This is Interference.")
-        st.success("**In Hospital:** In CSI, two light fields meet at one line. If they overlap, we get too much light at one place. That is called Hot Spot. If there is a gap, we get too little light. That is called Cold Spot.")
-        st.latex(r"I = I_1 + I_2 + 2\sqrt{I_1 I_2}\cos\delta")
-
-        gap = st.slider("Gap / Overlap (cm)", -1.0, 1.0, 0.0, 0.1)
-        st.caption("0 = Perfect | + Gap = Less Light | - Overlap = More Light")
-        x = np.linspace(-3, 3, 300)
-        b1 = np.exp(-((x+gap/2+1)**2)/0.5); b2 = np.exp(-((x-gap/2-1)**2)/0.5)
-        total = b1 + b2
+        st.info("**Nuclear Physics:** In CSI, Brain field and Spine field meet at one line. If they overlap, that place gets double dose = Hot Spot. If gap, less dose = Cold Spot.")
+        st.success("**In Hospital:** We move the meeting line a little every day. This is called Feathering.")
+        st.latex(r"D_{total} = D_1 + D_2")
+        gap = st.slider("Gap / Overlap (cm) - Slide to Simulate", -1.0, 1.0, 0.0, 0.1)
+        x = np.linspace(-3, 3, 300); b1 = np.exp(-((x+gap/2+1)**2)/0.5); b2 = np.exp(-((x-gap/2-1)**2)/0.5); total = b1 + b2
         fig, ax = white_fig()
-        ax.plot(x, b1, color="#DC2626", linestyle="--", label="Wave 1 — Top Field", linewidth=2)
-        ax.plot(x, b2, color="#111827", linestyle="--", label="Wave 2 — Bottom Field", linewidth=2)
-        ax.plot(x, total, color="#D4AF37", linewidth=3, label="Total — Result")
+        ax.plot(x, b1, color="#DC2626", linestyle="--", label="Brain Field", linewidth=2)
+        ax.plot(x, b2, color="#111827", linestyle="--", label="Spine Field", linewidth=2)
+        ax.plot(x, total, color="#D4AF37", linewidth=3, label="Total Dose")
         ax.fill_between(x, total, alpha=0.15, color="#D4AF37")
-        ax.set_xlabel("Position"); ax.set_ylabel("Brightness"); ax.set_title(f"Two Waves Meet — Gap {gap} cm", fontweight="bold"); ax.legend(); ax.grid(True, alpha=0.3)
+        ax.set_xlabel("Position"); ax.set_ylabel("Dose"); ax.set_title(f"Simulated Graph - Gap {gap} cm", fontweight="bold"); ax.legend(); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
         if gap == 0:
-            st.success("Perfect — Both waves met correctly, no Hot / Cold Spot")
+            st.success("Perfect - No Hot / Cold Spot")
         elif gap > 0:
-            st.error(f"Gap {gap} cm = Less Light = Cold Spot")
+            st.error(f"Gap {gap} cm = Cold Spot - Less Dose")
         else:
-            st.error(f"Overlap {abs(gap)} cm = More Light = Hot Spot")
-        st.caption("CSI Junction is the same as 2 waves meeting in Young. We move the meeting line a little every time, so Hot Spot does not stay at one place. This is called Feathering.")
+            st.error(f"Overlap {abs(gap)} cm = Hot Spot - More Dose")
 
     st.markdown("---")
-    st.markdown("**Optics → Hospital Summary Table:**")
+    st.markdown("**Thesis Summary Table - All Nuclear Physics Laws:**")
     st.table({
-        "Optics Idea": ["Absorption", "Interference", "Mirror i=r", "Lens", "Blur Edge", "Far Light = Less Light"],
-        "Optics Lab Example": ["Light goes down in coloured glass", "Bright / Dark lines from 2 holes", "Light turns from 45° mirror", "Lens makes light big or small", "Blur from wide hole", "Torch far = Less light"],
-        "Hospital Use": ["CT Sim — Bone bright, Lung dark", "TPS — Bad part bright, Good part dark", "LINAC — Mirror shows light shape on patient", "LINAC Collimator — Makes beam big or small", "Cobalt — Blurry edge", "Cobalt / LINAC — Far = Less dose"]
+        "Law / Principle": ["Bremsstrahlung", "Characteristic Radiation", "Beer-Lambert Law", "Absorbed Dose", "Inverse Square Law", "Electron Acceleration", "Radioactive Decay", "Half-Life", "Gamma Emission"],
+        "Formula": ["Electron slows → X-Ray", "Inner electron out → X-Ray", "I = I0 e^-μx", "D = E/m", "I ∝ 1/d²", "E = eV", "N = N0 e^-λt", "T1/2 = 5.27 years", "1.17 + 1.33 MeV"],
+        "Used In": ["CT Sim, LINAC", "CT Sim", "CT Sim", "TPS", "TPS, Cobalt, LINAC", "LINAC", "Cobalt-60", "Cobalt-60", "Cobalt-60"]
     })
-
-st.markdown("---")
-st.markdown("""
-<div style="background: white; border: 1px solid #CCCCCC; border-top: 4px solid #D4AF37; padding: 20px 22px; border-radius: 12px; text-align: center; color: black;">
-  <div style="font-size: 18px; font-weight: 700; color: black;">Optics Behind Virtual RT Mirror App</div>
-  <div style="font-size: 12.5px; color: #6B7280; margin-top: 4px;">Part 1: Simulation &nbsp;|&nbsp; Part 2: Pure Optics — Absorption, Reflection, Refraction, Interference, Diffraction</div>
-  <div style="font-size: 12px; color: #92400E; font-weight: 600; margin-top: 8px; letter-spacing: 0.5px;">DEVELOPED BY: NAHEED &nbsp;|&nbsp; BS PHYSICS</div>
-</div>
-""", unsafe_allow_html=True)
+    st.markdown("""
+    <div style="background:white; border:1px solid #CCCCCC; border-top:4px solid #D4AF37; padding:20px; border-radius:12px; text-align:center;">
+      <div style="font-size:18px; font-weight:800; color:black;">Virtual Nuclear Mirror: Exploring Nuclear Physics Principles Behind Radiotherapy Through Simulation</div>
+      <div style="font-size:12px; color:#6B7280; margin-top:6px;">Final Year Project | BS Physics</div>
+      <div style="font-size:12px; color:#92400E; font-weight:700; margin-top:8px;">DEVELOPED BY: NAHEED | BS PHYSICS</div>
+    </div>
+    """, unsafe_allow_html=True) 
+    
