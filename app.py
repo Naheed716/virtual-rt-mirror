@@ -546,15 +546,17 @@ if "PART 1" in part and mirror == "B — TPS":
 
     # ----- 2. SIMULATED TPS - For All Patients -----
     dose = st.slider("Prescription Dose (Gy)", 30, 70, p["dose"], 5)
-    beam_type = st.selectbox("Beam Technique", ["VMAT — 2 Arcs", "3D-CRT — 3 Fields", "IMRT — 5 Fields"])
-if "VMAT" in beam_type:
-    st.success("VMAT - For hard + fast patient. Like Brain, Head-Neck, Lung. Machine moves in circle.")
-elif "IMRT" in beam_type:
-    st.success("IMRT - For hard patient. Like Head-Neck, Prostate. Good part is very near bad part.")
-else:
-    st.success("3D-CRT - For simple patient. Like Breast, small Brain. Good part is far.")
-    tech_factor = {"VMAT — 2 Arcs": 0.38, "IMRT — 5 Fields": 0.45, "3D-CRT — 3 Fields": 0.58}[beam_type]
-    oar_dose = round(p["limit"] * tech_factor, 1)
+    beam_type = st.selectbox("Beam Technique", ["VMAT — 2 Arcs", "IMRT — 5 Fields", "3D-CRT — 3 Fields", "SRS / SBRT — 1-2 Fractions"])
+    tech_factor = {"VMAT — 2 Arcs": 0.38, "IMRT — 5 Fields": 0.45, "3D-CRT — 3 Fields": 0.58, "SRS / SBRT — 1-2 Fractions": 0.30}[beam_type]
+    if "VMAT" in beam_type:
+        st.caption("VMAT - Machine moves in circle. For Brain, Head-Neck, Pelvis.")
+    elif "IMRT" in beam_type:
+        st.caption("IMRT - 5 beams. Light high in one place, low in another. For Head-Neck, Prostate.")
+    elif "SRS" in beam_type:
+        st.caption("SRS / SBRT - Very sharp high dose. For very small Brain tumor. In 1-2 days only.")
+    else:
+        st.caption("3D-CRT - 3 beams. Simple. For Breast, Abdomen.")
+        oar_dose = round(p["limit"] * tech_factor, 1)
 
     if patient == "CSI":
         st.warning("CSI — 3 Fields: Brain + Upper Spine + Lower Spine. Check Junction carefully.")
@@ -789,14 +791,20 @@ if "PART 1" in part and mirror == "C — LINAC":
         with col_v1:
             st.markdown("**1. Plan Load**")
             plan_id = st.text_input("Plan ID / Patient ID", "PT-2026-001", key="linac_c_plan")
-            technique = st.selectbox("Technique", ["VMAT", "IMRT", "3D-CRT", "SRS / SBRT"], key="linac_c_tech")
-            desc = {
-                "VMAT": "Machine rotates 360 deg around patient. Fast treatment.",
-                "IMRT": "Beam split into small parts. More dose to tumor, less to normal organs.",
-                "3D-CRT": "Simple straight beam. Dose directly to tumor.",
-                "SRS / SBRT": "Very sharp high dose for small tumors in 1-2 fractions."
+            case = st.selectbox("Select Patient", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"])
+
+            auto_tech = {
+                "Brain": "VMAT",
+                "Head and Neck": "VMAT",
+                "CSI": "VMAT",
+                "Left Breast": "3D-CRT",
+                "Right Breast": "3D-CRT",
+                "Abdomen": "3D-CRT",
+                "Pelvis": "VMAT"
             }
-            st.caption(desc[technique])
+
+            technique = auto_tech[case]
+            st.success(f"For {case} patient, {technique} is used.")
         with col_v2:
             st.markdown("**2. Imaging**")
             imaging = st.selectbox("Imaging", ["CBCT", "kV-kV Pair", "MV Portal"], key="linac_c_imaging")
