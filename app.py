@@ -589,7 +589,6 @@ if "PART 1" in part and mirror == "B — TPS":
     ax0.set_xlim(-7, 7); ax0.set_ylim(-7, 7); ax0.set_aspect("equal")
     ax0.set_title(f"Dose Wash — {dose} Gy — {beam_type}", fontsize=11, fontweight="bold", color="black"); ax0.axis("off")
     st.pyplot(fig0)
-
     if oar_dose < p["limit"]:
         st.success(f"✧ PTV 95% PASS | {p['oar']} = {oar_dose} Gy < {p['limit']} Gy PASS")
     else:
