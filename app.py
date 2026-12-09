@@ -26,13 +26,11 @@ page = st.segmented_control("🩻", [" RT Mirror - Main App", "👩🏻‍⚕️
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
 # ======================================================
 if page == "🥽 VR Mode":
-    st.title("🥽 VR Mode - 4 Rooms - 3D")
-    st.caption("Move phone for 360 view | Put in VR Box | Beam ON = Beep")
+    st.title("🥽 VR Mode - Real Rooms - 3D")
+    st.caption("فون کو گھماؤ - 360 ویو | VR Box میں لگاؤ")
 
     import base64
-    import os
 
-    # --- Convert pics to Base64 so they show in VR ---
     def img_to_base64(path):
         try:
             with open(path, "rb") as f:
@@ -40,109 +38,83 @@ if page == "🥽 VR Mode":
         except:
             return ""
 
+    # تمہاری اصلی 4 تصویریں - نام بالکل سیم
     img_ct = img_to_base64("CT Sim.jpg")
     img_tps = img_to_base64("TPS.jpg")
-    img_cobalt = img_to_base64("Cobalt 60.jpg")
-    img_linac = img_to_base64("Linac.jpg")
+    img_cobalt = img_to_base64("cobalt 60.jpg")
+    img_linac = img_to_base64("linac.jpg")
 
-    # --- Controls ---
-    vr_room = st.selectbox("Select VR Room",
-        ["CT Sim", "TPS", "Cobalt 60", "Linac"], key="vr_room_new")
+    vr_room = st.selectbox("Room چنیں",
+        ["CT Sim", "TPS", "Cobalt 60", "Linac"], key="vr_room_real")
 
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3 = st.columns(3)
     with c1:
-        vr_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="vr_gantry_new")
+        vr_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="vr_gantry_real")
     with c2:
-        vr_couch = st.slider("Couch X-Y", -1.0, 1.0, 0.0, 0.1, key="vr_couch_new")
+        vr_couch = st.slider("Couch X-Y", -1.0, 1.0, 0.0, 0.1, key="vr_couch_real")
     with c3:
-        vr_beam = st.toggle("BEAM ON", value=False, key="vr_beam_new")
-    with c4:
-        vr_sound = st.toggle("SOUND ON", value=True, key="vr_sound_new")
+        vr_beam = st.toggle("BEAM ON", value=False, key="vr_beam_real")
 
     beam_color = "#FF0000" if vr_beam else "#333333"
     beam_op = "0.9" if vr_beam else "0.0"
     beam_label = "BEAM ON - RADIATION" if vr_beam else "BEAM OFF - SAFE"
 
-    # Pic + Labels according to room
     if vr_room == "CT Sim":
         main_img = img_ct
-        room_title = "1 - CT Sim Room - 3D"
+        room_title = "1 - CT Sim Room"
         l1, l2, l3 = "CT GANTRY", "COUCH", "LASER"
         room_color = "#60A5FA"
     elif vr_room == "TPS":
         main_img = img_tps
-        room_title = "2 - TPS Room - 3D"
+        room_title = "2 - TPS Room"
         l1, l2, l3 = "PLANNING", "DVH", "MONITOR"
         room_color = "#C084FC"
     elif vr_room == "Cobalt 60":
         main_img = img_cobalt
-        room_title = "3 - Cobalt 60 Bunker - 3D"
+        room_title = "3 - Cobalt 60 Bunker"
         l1, l2, l3 = "SOURCE HEAD", "COUCH", "FIELD LIGHT"
         room_color = "#FCA5A5"
     else:
         main_img = img_linac
-        room_title = "4 - Linac TrueBeam - 3D"
+        room_title = "4 - Linac TrueBeam"
         l1, l2, l3 = "MLC", "COUCH", "PENDANT"
         room_color = "#FACC15"
 
-    # --- VR 3D Page ---
+    # --- REALISTIC VR - تصویر ہی پورا روم ہے ---
     vr_html = f"""
     <div style="background:#000; padding:10px; border-radius:12px; text-align:center;">
-      <p style="color:white;">Drag to Look Around | Mobile: Move Phone | Headphones On</p>
-      <div style="display:flex; gap:6px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
-        <button onclick="playBeep(880,0.4)" style="background:#DC2626;color:white;border:none;padding:8px 14px;border-radius:20px;">BEAM Sound</button>
-        <button onclick="playBeep(120,0.6)" style="background:#D4AF37;border:none;padding:8px 14px;border-radius:20px;">Gantry Sound</button>
-        <button onclick="playBeep(2000,0.08)" style="background:#1E40AF;color:white;border:none;padding:8px 14px;border-radius:20px;">Drawer Click</button>
-        <button onclick="playBeep(300,0.3)" style="background:#059669;color:white;border:none;padding:8px 14px;border-radius:20px;">Couch Sound</button>
-      </div>
-      <a-scene embedded style="width:100%; height:520px; border:2px solid {room_color}; border-radius:12px;" vr-mode-ui="enabled: true">
-        <a-sky color="#050505"></a-sky>
-        <a-light type="ambient" intensity="1.2"></a-light>
+      <p style="color:white; margin:0 0 8px;">فون گھماؤ - 360 ویو | VR Box میں لگاؤ</p>
+      <a-scene embedded style="width:100%; height:560px; border:2px solid {room_color}; border-radius:12px;" vr-mode-ui="enabled: true">
+        <!-- اصلی تصویر پورے 360 میں -->
+        <a-sky src="{main_img}" rotation="0 -90 0"></a-sky>
+        <a-light type="ambient" intensity="1.4"></a-light>
 
-        <!-- Floor -->
-        <a-plane position="0 0 0" rotation="-90 0 0" width="30" height="30" color="#151515"></a-plane>
-        <a-circle position="0 0.02 0" rotation="-90 0 0" radius="2.4" color="#0b5cff" opacity="0.35"></a-circle>
+        <!-- فرش -->
+        <a-plane position="0 0 0" rotation="-90 0 0" width="30" height="30" color="#111111" opacity="0.3"></a-plane>
 
-        <!-- MAIN 3D CURVED REAL PIC -->
-        <a-curvedimage src="{main_img}" radius="5.2" theta-length="105" height="3.9" position="0 1.9 0" rotation="0 -52 0"></a-curvedimage>
+        <!-- لیبلز تصویر کے اوپر -->
+        <a-text value="{l1}" position="-2.2 3.2 -4.5" align="center" color="#FFEB3B" width="6"></a-text>
+        <a-text value="{l2}" position="0 3.2 -5" align="center" color="#00E5FF" width="6"></a-text>
+        <a-text value="{l3}" position="2.2 3.2 -4.5" align="center" color="#FF4081" width="6"></a-text>
 
-        <!-- Floating Labels -->
-        <a-text value="{l1}" position="-1.8 4.1 -4.2" align="center" color="#FFEB3B" width="5"></a-text>
-        <a-text value="{l2}" position="0 4.1 -4.8" align="center" color="#00E5FF" width="5"></a-text>
-        <a-text value="{l3}" position="1.8 4.1 -4.2" align="center" color="#FF4081" width="5"></a-text>
-
-        <!-- Beam Cone - Moves with Gantry -->
+        <!-- بیم - گینٹری کے ساتھ گھومے گا -->
         <a-entity rotation="{vr_gantry} 0 0" position="0 2.2 -2">
           <a-cone position="0 -0.8 0" radius-bottom="0.6" radius-top="0.1" height="1.8" color="{beam_color}" opacity="{beam_op}"></a-cone>
         </a-entity>
 
-        <!-- Couch - Moves with X-Y slider -->
-        <a-box position="{vr_couch} 0.7 0.5" width="0.9" height="0.15" depth="2.2" color="white"></a-box>
+        <!-- کاؤچ -->
+        <a-box position="{vr_couch} 0.7 0.5" width="0.9" height="0.15" depth="2.2" color="white" opacity="0.9"></a-box>
         <a-capsule position="{vr_couch} 0.95 0.5" radius="0.22" height="1.2" color="#FACC15" rotation="90 0 0"></a-capsule>
-
-        <!-- Left / Right Preview -->
-        <a-curvedimage src="{img_linac}" radius="5.2" theta-length="42" height="1.9" position="0 1.7 0" rotation="0 58 0" opacity="0.85"></a-curvedimage>
-        <a-curvedimage src="{img_tps}" radius="5.2" theta-length="42" height="1.9" position="0 1.7 0" rotation="0 -158 0" opacity="0.85"></a-curvedimage>
 
         <a-camera position="0 1.6 0" look-controls="enabled:true" wasd-controls="enabled:true"></a-camera>
       </a-scene>
-      <p style="color:{room_color}; font-weight:bold;">{room_title} | {beam_label} | Gantry: {vr_gantry} deg | Couch: {vr_couch}</p>
+      <p style="color:{room_color}; font-weight:bold; margin:8px 0 0;">{room_title} | {beam_label} | Gantry: {vr_gantry} deg | Couch: {vr_couch}</p>
     </div>
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script>
-      function playBeep(f,d){{ try{{ var ctx=new (window.AudioContext||window.webkitAudioContext)(); var o=ctx.createOscillator(); var g=ctx.createGain(); o.frequency.value=f; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.3,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+d); o.start(); o.stop(ctx.currentTime+d); }}catch(e){{}} }}
-    </script>
     """
-    components.html(vr_html, height=680)
-
-    st.markdown("---")
-    st.markdown("### Sound Guide for Viva")
-    st.table({
-        "Machine": ["CT Sim", "TPS", "Cobalt 60", "Linac"],
-        "Sound": ["CT Rotating Hum", "Mouse Click", "Drawer CLICK + Timer", "Gantry Motor + Beam Beep"],
-        "Meaning": ["Scanning ON", "Planning in progress", "Source OUT - Beam ON", "Radiation ON - Do Not Enter"]
-    })
+    components.html(vr_html, height=650)
     st.stop()
+
 if page == "👩🏻‍⚕️ AI Tutor":
 # --- Girl Tutor Avatar ---
     import base64
