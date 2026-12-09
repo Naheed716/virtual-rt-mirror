@@ -333,7 +333,8 @@ if "PART 1" in part:
     if mirror == "A — CT Sim":
         st.subheader("A — CT Simulation")
         img_ct = img_to_base64("CT Sim.jpg")
-    
+        st.markdown(f'<img src="{img_ct}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
+        
         # --- REAL DICOM OPTION ---
         ct_mode = st.radio("CT Type", ["Simulated CT (Drawing)", "Real DICOM CT (Upload)"], horizontal=True)
 
@@ -478,7 +479,8 @@ def plot_dvh(patient, p, dose, oar_dose, beam_type):
 if "PART 1" in part and mirror == "B — TPS":
     st.subheader("B — Treatment Planning System (TPS)")
     img_tps = img_to_base64("TPS.jpg")
-
+    st.markdown(f'<img src="{img_tps}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
+            
     st.caption("In TPS: Doctor's contour + Physicist's plan + Dose check — all in one place.")
     tps_mode = st.radio("TPS Type", ["Simulated TPS", "Real TPS - Marking (RTSTRUCT)"], horizontal=True)
 
@@ -744,6 +746,9 @@ def plot_theratron_cobalt(gantry, field_x, field_y, beam_on, drawer_out, decayed
 # ======================================================
 if "PART 1" in part and mirror == "C — LINAC":
     st.subheader("C — Linear Accelerator (LINAC)")
+    img_linac = img_to_base64("linac.jpg")
+    st.markdown(f'<img src="{img_linac}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
+
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
     linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True, key="linac_c_mode")
     st.markdown("### Angle Settings")
@@ -854,6 +859,7 @@ if "PART 1" in part and mirror == "C — LINAC":
 if "PART 1" in part and mirror == "D — Cobalt-60":
     st.subheader("D — Cobalt-60 Unit — Theratronics Theratron")
     img_cobalt = img_to_base64("cobalt 60.jpg")
+    st.markdown(f'<img src="{img_cobalt}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
 
     st.caption("Machine: Theratron - Made by Theratronics International Ltd., Canada. Observed at CENAR, Quetta.")
     cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Real Cobalt-60"], horizontal=True, key="cobalt_d_mode")
