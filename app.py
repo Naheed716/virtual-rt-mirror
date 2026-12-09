@@ -819,8 +819,7 @@ if "PART 1" in part and mirror == "C — LINAC":
             mu = st.number_input("Total MU", 0, 2000, 250, key="linac_c_mu")
             dose_rate = st.slider("Dose Rate (MU/min)", 100, 2400, 600, 100, key="linac_c_rate")
             st.write(f"Est. Time: {mu/dose_rate:.1f} min")
-        st.caption("Varian Parts: Electron Gun -> Waveguide -> Bending Magnet (270 deg) -> Target (X-ray) / Scattering Foil (Electron) -> Primary Collimator -> Monitor Chamber -> MLC (120 leaves) -> Jaws -> Patient")
-        st.caption("FFF = Flattening Filter Free. Higher dose rate, shorter time, used in SRS / SBRT.")
+          st.caption("FFF = Flattening Filter Free. Higher dose rate, shorter time, used in SRS / SBRT.")
     cbct = st.checkbox("CBCT Matched", value=True, key="linac_c_cbct")
     if not cbct:
         st.warning("CBCT Not Matched - Beam will NOT turn ON")
