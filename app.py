@@ -547,12 +547,12 @@ if "PART 1" in part and mirror == "B — TPS":
     # ----- 2. SIMULATED TPS - For All Patients -----
     dose = st.slider("Prescription Dose (Gy)", 30, 70, p["dose"], 5)
     beam_type = st.selectbox("Beam Technique", ["VMAT — 2 Arcs", "3D-CRT — 3 Fields", "IMRT — 5 Fields"])
-    if "VMAT" in beam_technique:
-        st.success("VMAT - For hard + fast patient. Like Brain, Head-Neck, Lung. Machine moves in circle.")
-    elif "IMRT" in beam_technique:
-        st.success("IMRT - For hard patient. Like Head-Neck, Prostate. Good part is very near bad part.")
-    else:
-        st.success("3D-CRT - For simple patient. Like Breast, small Brain. Good part is far.")
+if "VMAT" in beam_type:
+    st.success("VMAT - For hard + fast patient. Like Brain, Head-Neck, Lung. Machine moves in circle.")
+elif "IMRT" in beam_type:
+    st.success("IMRT - For hard patient. Like Head-Neck, Prostate. Good part is very near bad part.")
+else:
+    st.success("3D-CRT - For simple patient. Like Breast, small Brain. Good part is far.")
     tech_factor = {"VMAT — 2 Arcs": 0.38, "IMRT — 5 Fields": 0.45, "3D-CRT — 3 Fields": 0.58}[beam_type]
     oar_dose = round(p["limit"] * tech_factor, 1)
 
