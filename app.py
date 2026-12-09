@@ -952,7 +952,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         st.write(f"Field: {r_fx} x {r_fy} cm | Gantry {r_gantry} deg | Couch {r_couch} deg | SSD 80 cm | Arrangement: {beams}")
         st.caption("No MLC in Cobalt. Field made by Jaws + Cerrobend blocks only. IMRT / VMAT not possible.")
         dose_r = st.slider("Total Dose (Gy)", 10, 70, 60, key="cobalt_d_r_dose")
-        fx_r = st.slider("Fractions", 10, 35, 30, key="cobalt_d_r_fx")
+        fx_r = st.slider("Fractions", 10, 35, 30, key="cobalt_d_r_fx_2")
         time_r = (dose_r / fx_r) / decayed_r if decayed_r > 0 else 0
         st.write(f"Dose per fraction: {dose_r/fx_r:.2f} Gy | Real Timer: {time_r:.1f} min at {decayed_r:.2f} Gy/min")
         st.pyplot(plot_theratron_cobalt(r_gantry, r_fx, r_fy, True, True, decayed_r, 80))
