@@ -114,7 +114,7 @@ if page == "🥽 VR Mode":
     components.html(vr_html, height=750)
     st.stop()
 
-if page == " AI Tutor":
+if page == "AI Tutor":
 # --- Girl Tutor Avatar ---
     import base64
     def get_AItutor_img():
