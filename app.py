@@ -35,8 +35,7 @@ page = st.segmented_control("🩻", [" RT Mirror - Main App", "AI Tutor","🥽 V
 # ======================================================
 
 if page == "🥽 VR Mode":
-    st.title("🥽 VR Mode - Real 3D Machine")
-    st.caption("مشین کو گھماؤ - ہر طرف سے دیکھو")
+    st.title("🥽 VR Mode - Real 3D Machines")
 
     img_ct = img_to_base64("CT Sim.jpg")
     img_tps = img_to_base64("TPS.jpg")
