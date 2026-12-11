@@ -601,16 +601,6 @@ if "PART 1" in part and mirror == "B — TPS":
     if st.button("✦ APPROVE PLAN", use_container_width=True, key="approve_tps"):
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
     
-    # Beam - Only when ON + CBCT matched
-def get_field_info(x1, x2, y1, y2):
-    field_x = x1 + x2
-    field_y = y1 + y2
-    sym = "Symmetric" if x1 == x2 and y1 == y2 else "Asymmetric"
-    return field_x, field_y, sym
-def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
-    """Returns True if all QA tolerances pass."""
-    return (98 <= q1 <= 102) and (q2 <= 3) and (q3 <= 2) and (q4 <= 1) and (q5 <= 2) and q6 and q7 and q8
-
 # ======================================================
 # C — LINAC | D — COBALT-60 | FINAL VERSION
 # ======================================================
