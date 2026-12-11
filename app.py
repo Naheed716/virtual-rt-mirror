@@ -602,7 +602,7 @@ if "PART 1" in part and mirror == "B — TPS":
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
     
 # ======================================================
-# C — LINAC | D — COBALT-60 | FINAL VERSION
+# C — LINAC | D — COBALT-60
 # ======================================================
 # HELPERS
 # ======================================================
@@ -949,22 +949,6 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
             st.warning("Source is weak - Treatment time will be long. Source replacement needed.")
 
         # --- Field Setting X1 X2 Y1 Y2 - NEW for Real also ---
-        st.markdown("#### Field Setting - Real Machine")
-        rf1, rf2 = st.columns(2)
-        with rf1:
-            r_x1 = st.slider("X1 (cm)", 0.0, 20.0, 5.0, 0.5, key="cobalt_d_real_x1")
-            r_x2 = st.slider("X2 (cm)", 0.0, 20.0, 5.0, 0.5, key="cobalt_d_real_x2")
-        with rf2:
-            r_y1 = st.slider("Y1 (cm)", 0.0, 20.0, 5.0, 0.5, key="cobalt_d_real_y1")
-            r_y2 = st.slider("Y2 (cm)", 0.0, 20.0, 5.0, 0.5, key="cobalt_d_real_y2")
-        r_field_x, r_field_y, r_sym, r_sx, r_sy = get_field_info(r_x1, r_x2, r_y1, r_y2)
-        st.info(f"Field: {r_field_x:.1f} x {r_field_y:.1f} cm | {r_sym}")
-
-        r_gantry = st.slider("Gantry Angle", 0, 360, 0, 15, key="cobalt_d_real_gantry")
-        r_ssd = st.slider("SSD (cm)", 60, 100, 80, 5, key="cobalt_d_real_ssd")
-        r_beam = st.toggle("BEAM ON - Drawer Out", value=True, key="cobalt_d_real_beam")
-        st.pyplot(plot_theratron_cobalt(r_gantry, r_field_x, r_field_y, r_beam, r_beam, decayed_r, r_ssd))
-
         st.markdown("#### Treatment Sheet / Decay Chart Upload")
         up = st.file_uploader("Upload Treatment Sheet / QA Sheet photo or PDF", type=["png", "jpg", "jpeg", "pdf"], key="cobalt_d_sheet")
         if up is not None:
