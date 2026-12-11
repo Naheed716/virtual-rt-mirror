@@ -949,23 +949,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
             st.success(f"Uploaded: {up.name} - Verify Timer and Dose from this sheet.")
             if up.type and "image" in up.type:
                 st.image(up, caption="Uploaded Treatment Sheet", use_column_width=True)
-        st.markdown("#### Treatment Setup")
-        beams = st.selectbox("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], key="cobalt_d_beam")
-        rc1, rc2 = st.columns(2)
-        with rc1:
-            r_gantry = st.slider("Gantry Angle", 0, 360, 0, 5, key="cobalt_d_r_gantry")
-            r_fx = st.slider("Field X (cm)", 5, 35, 10, key="cobalt_d_r_fx")
-        with rc2:
-            r_couch = st.slider("Couch Angle", 0, 360, 0, 5, key="cobalt_d_r_couch")
-            r_fy = st.slider("Field Y (cm)", 5, 35, 10, key="cobalt_d_r_fy")
-        st.write(f"Field: {r_fx} x {r_fy} cm | Gantry {r_gantry} deg | Couch {r_couch} deg | SSD 80 cm | Arrangement: {beams}")
-        st.caption("No MLC in Cobalt. Field made by Jaws + Cerrobend blocks only. IMRT / VMAT not possible.")
-        dose_r = st.slider("Total Dose (Gy)", 10, 70, 60, key="cobalt_d_r_dose")
-        fx_r = st.slider("Fractions", 10, 35, 30, key="cobalt_d_r_fx_2")
-        time_r = (dose_r / fx_r) / decayed_r if decayed_r > 0 else 0
-        st.write(f"Dose per fraction: {dose_r/fx_r:.2f} Gy | Real Timer: {time_r:.1f} min at {decayed_r:.2f} Gy/min")
-        st.pyplot(plot_theratron_cobalt(r_gantry, r_fx, r_fy, True, True, decayed_r, 80))
-        st.markdown("---")
+
         st.markdown("### Real QA - Quality Assurance")
         c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_d_qa_type")
         cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed_r, 2), 0.05, key="cobalt_d_q1")
