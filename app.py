@@ -889,7 +889,6 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
     cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Real Cobalt-60"], horizontal=True, key="cobalt_d_mode")
     if cobalt_mode == "Simulated Cobalt-60":
         st.markdown("### Simulated Cobalt - For Learning")
-        st.caption("No real source here. Learn concept: Where beam comes from, how field is made, how dose is given by time.")
         st.info("Model: Theratron 780 (Simulated) | Source: Co-60 | Energy 1.25 MeV | SSD 80 cm | Half-Life 5.27 years")
         sim_beam = st.radio("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], horizontal=True, key="cobalt_d_sim_beam")
         if sim_beam == "Single Field":
