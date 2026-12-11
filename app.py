@@ -759,38 +759,7 @@ if "PART 1" in part and mirror == "C — LINAC":
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
     linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True, key="linac_c_mode")
 
-    st.markdown("### Angle Settings")
-    c_g1, c_g2 = st.columns(2)
-    with c_g1:
-        energy = st.selectbox("Energy", ["6 MV", "10 MV", "6 MV FFF", "10 MV FFF", "6 MeV Electron", "9 MeV Electron"], index=0, key="linac_c_energy")
-        gantry = st.slider("Gantry Angle", 0, 360, 90, 5, key="linac_c_gantry")
-        st.caption("Gantry 0 deg = Top (AP), 90 deg = Side, 180 deg = Bottom (PA), 270 deg = Other Side")
-    with c_g2:
-        collimator = st.slider("Collimator Angle", 0, 360, 0, 5, key="linac_c_coll")
-        couch_angle = st.slider("Couch Angle", 0, 360, 0, 5, key="linac_c_couch_ang")
-        st.caption("Collimator = MLC rotation inside head. Couch Angle = For non-coplanar beams.")
-
-    st.markdown("### Field Settings - Collimator Jaws")
-    st.caption("X1 = Left Jaw | X2 = Right Jaw | Y1 = Upper Jaw | Y2 = Lower Jaw | Field X = X1 + X2 | Field Y = Y1 + Y2")
-    j1, j2 = st.columns(2)
-    with j1:
-        x1 = st.slider("X1 - Left Jaw (cm)", 0, 10, 5, 1, key="linac_c_x1")
-        y1 = st.slider("Y1 - Upper Jaw (cm)", 0, 10, 5, 1, key="linac_c_y1")
-    with j2:
-        x2 = st.slider("X2 - Right Jaw (cm)", 0, 10, 5, 1, key="linac_c_x2")
-        y2 = st.slider("Y2 - Lower Jaw (cm)", 0, 10, 5, 1, key="linac_c_y2")
-
-    field_x, field_y, sym, shift_x, shift_y = get_field_info(x1, x2, y1, y2)
-    st.info(f"Field Size: {field_x} x {field_y} cm | X1 {x1} + X2 {x2} = {field_x} | Y1 {y1} + Y2 {y2} = {field_y} | {sym} | Collimator {collimator} deg | Couch {couch_angle} deg")
-
-    st.markdown("### Couch Position")
-    cx = st.slider("Couch X", -5, 5, 0, key="linac_c_cx")
-    cy = st.slider("Couch Y", -5, 5, 0, key="linac_c_cy")
-    cz = st.slider("Couch Z", -5, 5, 0, key="linac_c_cz")
-    st.write(f"Gantry: {gantry} deg | Collimator: {collimator} deg | Couch Angle: {couch_angle} deg | Field: {field_x} x {field_y} cm | Couch Shift: {cx}, {cy}, {cz} | SSD 100 cm | Energy {energy}")
-
     if linac_mode == "Real LINAC - Varian TrueBeam":
-        st.markdown("### Varian TrueBeam - Real Machine Workflow")
         st.info("Plan comes from TPS first, then CBCT match, then beam ON.")
         col_v1, col_v2, col_v3 = st.columns(3)
         with col_v1:
@@ -1073,7 +1042,7 @@ if "PART 2" in part:
             st.error(f"Overlap {abs(gap)} cm = Hot Spot - More Dose")
 
     st.markdown("---")
-    st.markdown("**Thesis Summary Table - All Nuclear Physics Laws:**")
+    st.markdown("**Summary Table - Nuclear Physics Laws:**")
     st.table({
         "Law / Principle": ["Bremsstrahlung", "Characteristic Radiation", "Beer-Lambert Law", "Absorbed Dose", "Inverse Square Law", "Electron Acceleration", "Radioactive Decay", "Half-Life", "Gamma Emission"],
         "Formula": ["Electron slows → X-Ray", "Inner electron out → X-Ray", "I = I0 e^-μx", "D = E/m", "I ∝ 1/d²", "E = eV", "N = N0 e^-λt", "T1/2 = 5.27 years", "1.17 + 1.33 MeV"],
