@@ -627,77 +627,76 @@ if "PART 1" in part and mirror == "B — TPS":
     if st.button("✦ APPROVE PLAN", use_container_width=True, key="approve_tps"):
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
         # ======================================================
-# MU CALCULATOR - After TPS, Before LINAC
+# MU CALCULATOR - After TPS, Before LINAC - Only on B-TPS
 # ======================================================
 if "PART 1" in part and mirror == "B — TPS":
-st.markdown("---")
-st.subheader("MU Calculator")
-st.info("Doctor has prescribed the Dose, Plan is ready. Now let's see how many MU the machine needs to deliver for this plan.")
+    st.markdown("---")
+    st.subheader("MU Calculator | After TPS, Before LINAC")
+    st.info("Doctor has prescribed the Dose, Plan is ready. Now let's see how many MU the machine needs to deliver for this plan. For learning only.")
 
-# --- Inputs ---
-c1, c2, c3 = st.columns(3)
-with c1:
-    prescribed_dose = st.number_input("1. Prescribed Dose (cGy)", min_value=10, max_value=500, value=200, step=10, key="mu_dose")
-    st.caption("What dose did the Doctor prescribe? Example: 200 cGy")
-with c2:
-    depth = st.slider("2. Tumor Depth (cm)", 0.0, 20.0, 5.0, 0.5, key="mu_depth")
-    st.caption("How deep is the tumor?")
-with c3:
-    dose_per_mu = st.number_input("3. Dose per 1 MU (cGy/MU)", min_value=0.5, max_value=2.0, value=1.0, step=0.1, key="mu_per")
-    st.caption("Usually 1.0")
+    # --- Inputs ---
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        prescribed_dose = st.number_input("1. Prescribed Dose (cGy)", min_value=10, max_value=500, value=200, step=10, key="mu_dose")
+        st.caption("What dose did the Doctor prescribe? Example: 200 cGy")
+    with c2:
+        depth = st.slider("2. Tumor Depth (cm)", 0.0, 20.0, 5.0, 0.5, key="mu_depth")
+        st.caption("How deep is the tumor?")
+    with c3:
+        dose_per_mu = st.number_input("3. Dose per 1 MU (cGy/MU)", min_value=0.5, max_value=2.0, value=1.0, step=0.1, key="mu_per")
+        st.caption("Usually 1.0")
 
-# --- Simple PDD Logic - For Learning ---
-# As Depth increases, PDD decreases, MU increases
-if depth <= 1.5:
-    pdd = 100.0
-elif depth <= 5.0:
-    pdd = 100.0 - (depth - 1.5) * 4.0
-elif depth <= 10.0:
-    pdd = 86.0 - (depth - 5.0) * 3.0
-else:
-    pdd = 71.0 - (depth - 10.0) * 2.0
+    # --- Simple PDD Logic - For Learning ---
+    # As Depth increases, PDD decreases, MU increases
+    if depth <= 1.5:
+        pdd = 100.0
+    elif depth <= 5.0:
+        pdd = 100.0 - (depth - 1.5) * 4.0
+    elif depth <= 10.0:
+        pdd = 86.0 - (depth - 5.0) * 3.0
+    else:
+        pdd = 71.0 - (depth - 10.0) * 2.0
 
-pdd = max(pdd, 20.0)
+    pdd = max(pdd, 20.0)
 
-if st.button("Calculate MU", use_container_width=True, key="mu_calc_btn"):
-    # Formula: MU = Dose / (PDD/100 * Dose per MU)
-    mu = prescribed_dose / ((pdd / 100.0) * dose_per_mu)
+    if st.button("Calculate MU", use_container_width=True, key="mu_calc_btn"):
+        # Formula: MU = Dose / (PDD/100 * Dose per MU)
+        mu = prescribed_dose / ((pdd / 100.0) * dose_per_mu)
 
-    st.success(f"✅ You will need **{mu:.0f} MU**")
+        st.success(f"✅ You will need **{mu:.0f} MU**")
 
-    m1, m2, m3 = st.columns(3)
-    with m1:
-        st.metric("Prescribed Dose", f"{prescribed_dose} cGy")
-    with m2:
-        st.metric(f"PDD at {depth} cm Depth", f"{pdd:.1f} %")
-    with m3:
-        st.metric("Final MU", f"{mu:.0f} MU")
+        m1, m2, m3 = st.columns(3)
+        with m1:
+            st.metric("Prescribed Dose", f"{prescribed_dose} cGy")
+        with m2:
+            st.metric(f"PDD at {depth} cm Depth", f"{pdd:.1f} %")
+        with m3:
+            st.metric("Final MU", f"{mu:.0f} MU")
 
-    st.markdown(f"""
-    Understand it like this
-    - Doctor asked for: **{prescribed_dose} cGy**
-    - At {depth} cm depth, only **{pdd:.1f}%** dose reaches inside
-    - So the machine has to run longer: **{mu:.0f} MU**
-    - If depth was less, MU would also be less.
-    """)
+        st.markdown(f"""
+        **Understand it like this:**
+        - Doctor asked for: **{prescribed_dose} cGy**
+        - At {depth} cm depth, only **{pdd:.1f}%** dose reaches inside
+        - So the machine has to run longer: **{mu:.0f} MU**
+        - If depth was less, MU would also be less.
+        """)
 
-    # --- Small Graph ---
-    import numpy as np
-    import matplotlib.pyplot as plt
-    depths = np.linspace(0, 20, 20)
-    mus = [prescribed_dose / (((100 - d*3.5)/100) * dose_per_mu) if d < 20 else 300 for d in depths]
-    fig, ax = plt.subplots(figsize=(5, 2.5))
-    ax.plot(depths, mus, color="#D4AF37", linewidth=2, marker="o", markersize=3)
-    ax.axvline(depth, color="red", linestyle="--", label=f"Your Depth: {depth} cm")
-    ax.set_xlabel("Depth (cm)")
-    ax.set_ylabel("MU")
-    ax.set_title("Depth Increases -> MU Increases")
-    ax.legend()
-    ax.grid(True, alpha=0.3)
-    st.pyplot(fig)
+        # --- Small Graph ---
+        import numpy as np
+        import matplotlib.pyplot as plt
+        depths = np.linspace(0, 20, 20)
+        mus = [prescribed_dose / (((100 - d*3.5)/100) * dose_per_mu) if d < 20 else 300 for d in depths]
+        fig, ax = plt.subplots(figsize=(5, 2.5))
+        ax.plot(depths, mus, color="#D4AF37", linewidth=2, marker="o", markersize=3)
+        ax.axvline(depth, color="red", linestyle="--", label=f"Your Depth: {depth} cm")
+        ax.set_xlabel("Depth (cm)")
+        ax.set_ylabel("MU")
+        ax.set_title("Depth Increases -> MU Increases")
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+        st.pyplot(fig)
 
-st.caption("In a real hospital, the Physicist also applies Output Factor, Wedge Factor, and Tray Factor.")
-
+    st.caption("In a real hospital, the Physicist also applies Output Factor, Wedge Factor, and Tray Factor.")
 # ======================================================
 # C — LINAC | D — COBALT-60
 # ======================================================
