@@ -10,18 +10,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import base64
 
-def img_to_base64(path):
-    try:
-        with open(path, "rb") as f:
-            return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
-    except:
-        return ""
-
-st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True) 
-
-
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+# --- 1. SAB SE PEHLE YE HONA CHAHIYE ---
 st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
     page_icon="🩻",
@@ -29,7 +18,89 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-page = st.segmented_control("🩻", [" RT Mirror - Main App", "AI Tutor","🥽 VR Mode"], default=" RT Mirror - Main App", key="top_app_tabs")
+def img_to_base64(path):
+    try:
+        with open(path, "rb") as f:
+            return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
+    except:
+        return ""
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
+
+# ======================================================
+# ✨ MAGIC NAVIGATION BAR - Mobile Friendly
+# ======================================================
+query = st.query_params.get("page", "Main App")
+if query == "AI Tutor":
+    page = "AI Tutor"
+elif query == "VR Mode":
+    page = "🥽 VR Mode"
+else:
+    page = " RT Mirror - Main App"
+
+active_main = "active" if page == " RT Mirror - Main App" else ""
+active_tutor = "active" if page == "AI Tutor" else ""
+active_vr = "active" if page == "🥽 VR Mode" else ""
+
+ind_pos = 0
+if page == "AI Tutor":
+    ind_pos = 1
+if page == "🥽 VR Mode":
+    ind_pos = 2
+
+components.html(f"""
+<style>
+  *{{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', sans-serif; }}
+  body{{ display:flex; justify-content:center; align-items:center; background:transparent; }}
+  .navigation{{
+    position:relative; width:320px; height:70px;
+    background:#1E1E1E; display:flex; justify-content:center;
+    border-radius:18px; border:1px solid #333;
+    box-shadow:0 5px 20px rgba(0,0,0,0.5);
+  }}
+  .navigation ul{{ display:flex; width:300px; position:relative; }}
+  .navigation ul li{{
+    position:relative; list-style:none; width:100px; height:70px; z-index:1;
+  }}
+  .navigation ul li a{{
+    position:relative; display:flex; justify-content:center; align-items:center;
+    flex-direction:column; width:100%; text-align:center; text-decoration:none;
+  }}
+  .navigation ul li a .icon{{
+    position:relative; display:block; line-height:70px; font-size:1.5em;
+    transition:0.5s; filter:grayscale(1);
+  }}
+  .navigation ul li.active a .icon{{ transform:translateY(-26px); filter:grayscale(0); }}
+  .navigation ul li a .text{{
+    position:absolute; background:#29fd53; font-size:11px; font-weight:600;
+    padding:2px 8px; border-radius:20px; color:#000;
+    transition:0.5s; opacity:0; transform:translateY(20px); white-space:nowrap;
+  }}
+  .navigation ul li.active a .text{{ opacity:1; transform:translateY(12px); }}
+  .indicator{{
+    position:absolute; top:-45%; left:15px; width:70px; height:70px;
+    background:#29fd53; border-radius:50%; border:6px solid #0A0A0A;
+    transition:0.5s; transform:translateX(calc(100px * {ind_pos}));
+  }}
+</style>
+<div class="navigation">
+  <ul>
+    <li class="list {active_main}">
+      <a href="?page=Main App"><span class="icon">🩻</span><span class="text">Main App</span></a>
+    </li>
+    <li class="list {active_tutor}">
+      <a href="?page=AI Tutor"><span class="icon">👩‍🏫</span><span class="text">AI Tutor</span></a>
+    </li>
+    <li class="list {active_vr}">
+      <a href="?page=VR Mode"><span class="icon">🥽</span><span class="text">VR Mode</span></a>
+    </li>
+    <div class="indicator"></div>
+  </ul>
+</div>
+""", height=105)
 # ======================================================
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
 # ======================================================
