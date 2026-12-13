@@ -28,7 +28,7 @@ def img_to_base64(path):
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
+st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b>st.Educational Demo Only — Not for Real Treatment").</div>""", unsafe_allow_html=True)
 # ✨ STABLE NAV BAR - No Flicker
 if "page" not in st.session_state:
     st.session_state.page = "Main App"
