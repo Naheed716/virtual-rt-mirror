@@ -33,25 +33,12 @@ st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; borde
 if "page" not in st.session_state:
     st.session_state.page = "Main App"
 
-c1, c2, c3 = st.columns(3)
-with c1:
-    if st.button(" Main App", use_container_width=True, type="primary" if st.session_state.page=="Main App" else "secondary"):
-        st.session_state.page = "Main App"
-        st.rerun()
-with c2:
-    if st.button(" AI Tutor", use_container_width=True, type="primary" if st.session_state.page=="AI Tutor" else "secondary"):
-        st.session_state.page = "AI Tutor"
-        st.rerun()
-with c3:
-    if st.button("VR Mode", use_container_width=True, type="primary" if st.session_state.page=="VR Mode" else "secondary"):
-        st.session_state.page = "VR Mode"
-        st.rerun()
-
-page = st.session_state.page
+# ✨ TOP BAR - Stable
+page = st.segmented_control(" ", ["Main App", "AI Tutor", "VR Mode"], default="Main App", key="top_nav_new")
 if page == "AI Tutor":
     page = "AI Tutor"
-elif page == "VR Mode":
-    page = "VR Mode"
+elif page == "🥽 VR Mode":
+    page = "🥽 VR Mode"
 else:
     page = " RT Mirror - Main App"
 
