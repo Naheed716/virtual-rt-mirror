@@ -629,6 +629,7 @@ if "PART 1" in part and mirror == "B — TPS":
         # ======================================================
 # MU CALCULATOR - After TPS, Before LINAC
 # ======================================================
+if "PART 1" in part and mirror == "B — TPS":
 st.markdown("---")
 st.subheader("MU Calculator")
 st.info("Doctor has prescribed the Dose, Plan is ready. Now let's see how many MU the machine needs to deliver for this plan.")
