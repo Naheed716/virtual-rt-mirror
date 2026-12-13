@@ -1017,7 +1017,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
             st.success(f"{c_qa_freq} PASSED - Safe for treatment.")
         else:
             st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
- st.stop()
+st.stop()
 if "PART 2" in part:
     st.subheader("Part 2 — Nuclear Physics Behind It")
     nuclear_mirror = st.radio("Select Nuclear Module", ["CT Sim", "TPS", "LINAC", "Cobalt-60", "CSI Junction"], horizontal=True)
