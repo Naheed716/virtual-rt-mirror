@@ -642,7 +642,7 @@ if "PART 1" in part and mirror == "B — TPS":
         dose_per_mu = st.number_input("3. Dose per 1 MU (cGy/MU)", min_value=0.5, max_value=2.0, value=1.0, step=0.1, key="mu_per")
         st.caption("Usually 1.0")
 
-    # --- Simple PDD Logic - For Learning ---
+    # --- Simple PDD Logic ---
     # As Depth increases, PDD decreases, MU increases
     if depth <= 1.5:
         pdd = 100.0
@@ -670,7 +670,6 @@ if "PART 1" in part and mirror == "B — TPS":
             st.metric("Final MU", f"{mu:.0f} MU")
 
         st.markdown(f"""
-        **Understand it like this:**
         - Doctor asked for: **{prescribed_dose} cGy**
         - At {depth} cm depth, only **{pdd:.1f}%** dose reaches inside
         - So the machine has to run longer: **{mu:.0f} MU**
@@ -695,6 +694,40 @@ if "PART 1" in part and mirror == "B — TPS":
     st.caption("In a real hospital, the Physicist also applies Output Factor, Wedge Factor, and Tray Factor.")
 # ======================================================
 # C — LINAC | D — COBALT-60
+# ======================================================
+# 📅 FRACTION TRACKER
+# ======================================================
+if "PART 1" in part:
+    st.markdown("---")
+    st.subheader("📅 Treatment Record - Fraction Tracker")
+    st.info("Patient comes daily. One fraction per day.")
+
+    total_fx = st.slider("Total Fractions Prescribed", 1, 35, p["fx"], key="fx_total")
+    done_fx = st.slider("Fractions Completed Today (Day)", 0, total_fx, 1, key="fx_done")
+
+    dose_per_fx = round(p["dose"] / total_fx, 2)
+    given_dose = round(dose_per_fx * done_fx, 2)
+    left_dose = round(p["dose"] - given_dose, 2)
+    left_fx = total_fx - done_fx
+
+    f1, f2, f3 = st.columns(3)
+    with f1:
+        st.metric("Given Dose", f"{given_dose} Gy")
+    with f2:
+        st.metric("Remaining Dose", f"{left_dose} Gy")
+    with f3:
+        st.metric("Remaining Days", f"{left_fx} Days")
+
+    st.progress(done_fx / total_fx if total_fx > 0 else 0)
+    st.caption(f"Day {done_fx} / {total_fx} — Each day = {dose_per_fx} Gy")
+
+    if done_fx == 0:
+        st.info("Treatment not started yet.")
+    elif done_fx < total_fx:
+        st.warning(f"Treatment is running — {left_fx} fractions left. Patient must come again tomorrow.")
+    else:
+        st.success("Treatment Completed — All fractions delivered!")
+        st.balloons()
 # ======================================================
 # HELPERS
 # ======================================================
