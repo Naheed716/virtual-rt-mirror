@@ -627,10 +627,10 @@ if "PART 1" in part and mirror == "B — TPS":
     if st.button("✦ APPROVE PLAN", use_container_width=True, key="approve_tps"):
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
         # ======================================================
-# 🧮 MU CALCULATOR - After TPS, Before LINAC
+# MU CALCULATOR - After TPS, Before LINAC
 # ======================================================
 st.markdown("---")
-st.subheader("🧮 MU Calculator")
+st.subheader("MU Calculator")
 st.info("Doctor has prescribed the Dose, Plan is ready. Now let's see how many MU the machine needs to deliver for this plan.")
 
 # --- Inputs ---
