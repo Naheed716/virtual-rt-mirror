@@ -694,20 +694,23 @@ if "PART 1" in part and mirror == "B — TPS":
     st.caption("In a real hospital, the Physicist also applies Output Factor, Wedge Factor, and Tray Factor.")
 # ======================================================
 # C — LINAC | D — COBALT-60
-# ======================================================
-# 📅 FRACTION TRACKER
+# 📅 FRACTION TRACKER - After LINAC / Cobalt - For BOTH
 # ======================================================
 if "PART 1" in part:
     st.markdown("---")
-    st.subheader("📅 Treatment Record - Fraction Tracker")
-    st.info("Patient comes daily. One fraction per day.")
+    st.subheader("Treatment Record - Fraction Tracker")
+    st.info(" Patient comes daily. One fraction per day. This is the record of how much treatment is done and how much is left.")
 
-    total_fx = st.slider("Total Fractions Prescribed", 1, 35, p["fx"], key="fx_total")
+    # Safe values - will not crash even if p is changed
+    safe_fx = int(p.get("fx", 25))
+    safe_dose = int(p.get("dose", 50))
+
+    total_fx = st.slider("Total Fractions Prescribed", 1, 35, safe_fx, key="fx_total")
     done_fx = st.slider("Fractions Completed Today (Day)", 0, total_fx, 1, key="fx_done")
 
-    dose_per_fx = round(p["dose"] / total_fx, 2)
+    dose_per_fx = round(safe_dose / total_fx, 2)
     given_dose = round(dose_per_fx * done_fx, 2)
-    left_dose = round(p["dose"] - given_dose, 2)
+    left_dose = round(safe_dose - given_dose, 2)
     left_fx = total_fx - done_fx
 
     f1, f2, f3 = st.columns(3)
