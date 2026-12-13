@@ -696,7 +696,6 @@ if st.button("Calculate MU", use_container_width=True, key="mu_calc_btn"):
     st.pyplot(fig)
 
 st.caption("In a real hospital, the Physicist also applies Output Factor, Wedge Factor, and Tray Factor.")
-st.stop()
 
 # ======================================================
 # C — LINAC | D — COBALT-60
