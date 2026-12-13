@@ -1002,7 +1002,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
 
     # ---------- SIMULATED ----------
     if cobalt_mode == "Simulated Cobalt-60":
-        st.markdown("### Simulated Cobalt - For Learning")
+        st.markdown("### Simulated Cobalt")
         st.info("Model: Theratron 780 (Simulated) | Source: Co-60 | Energy 1.25 MeV | SSD 80 cm | Half-Life 5.27 years")
 
         sim_beam = st.radio("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], horizontal=True, key="cobalt_d_sim_beam")
@@ -1076,7 +1076,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         if decayed_r < 1.0:
             st.warning("Source is weak - Treatment time will be long. Source replacement needed.")
 
-        # --- Field Setting X1 X2 Y1 Y2 - NEW for Real also ---
+        # --- Field Setting X1 X2 Y1 Y2 ---
         st.markdown("#### Treatment Sheet / Decay Chart Upload")
         up = st.file_uploader("Upload Treatment Sheet / QA Sheet photo or PDF", type=["png", "jpg", "jpeg", "pdf"], key="cobalt_d_sheet")
         if up is not None:
