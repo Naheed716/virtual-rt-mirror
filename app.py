@@ -37,8 +37,8 @@ if "page" not in st.session_state:
 page = st.segmented_control(" ", ["Main App", "AI Tutor", "VR Mode"], default="Main App", key="top_nav_new")
 if page == "AI Tutor":
     page = "AI Tutor"
-elif page == "🥽 VR Mode":
-    page = "🥽 VR Mode"
+elif page == "VR Mode":
+    page = "VR Mode"
 else:
     page = " RT Mirror - Main App"
 
@@ -289,6 +289,8 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 st.write("")
+part_choice = st.segmented_control("Select Section", ["🩻 PART 1 | Simulation", "☢️ PART 2 | Nuclear physics Behind It"], default="🩻 PART 1 | Simulation", key="part_nav_final")
+part = "PART 1 - Virtual RT Mirror" if "PART 1" in part_choice else "PART 2 - Nuclear physics Behind It"
 PATIENTS = {
     "BRAIN": {"site": "Brain", "oar": "Brainstem / Optic", "limit": 54, "mask": True, "dose": 60, "fx": 30, "w": 8, "h": 8.5, "gtv": (0.5, 0.5), "oar_pos": (0, -1.5), "oar2": (1.5, 1.5), "color": "#FFFFFF", "note": "Mask is required.", "devices": ["Thermoplastic Mask", "Head Rest E"]},
     "HEAD & NECK": {"site": "Head & Neck", "oar": "Cord / Parotid", "limit": 45, "mask": True, "dose": 70, "fx": 35, "w": 7, "h": 9, "gtv": (0.5, 1.0), "oar_pos": (0, -2.0), "oar2": (2.0, 1.0), "color": "#7C3AED", "note": "Head + Neck combined. Mask is required. Shoulder Puller is used.", "devices": ["Thermoplastic Mask", "Head Rest E", "Head Rest B", "Shoulder Puller"]},
