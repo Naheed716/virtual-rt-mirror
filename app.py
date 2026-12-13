@@ -29,46 +29,31 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b> This app is For educational purposes only. Not for clinical use, diagnosis, or treatment decisions.</div>""", unsafe_allow_html=True)
+# ✨ STABLE NAV BAR - No Flicker
+if "page" not in st.session_state:
+    st.session_state.page = "Main App"
 
-# ✨ MAGIC BAR 1
-query = st.query_params.get("page", "Main App")
-if query == "AI Tutor":
+c1, c2, c3 = st.columns(3)
+with c1:
+    if st.button("🩻 Main App", use_container_width=True, type="primary" if st.session_state.page=="Main App" else "secondary"):
+        st.session_state.page = "Main App"
+        st.rerun()
+with c2:
+    if st.button(" AI Tutor", use_container_width=True, type="primary" if st.session_state.page=="AI Tutor" else "secondary"):
+        st.session_state.page = "AI Tutor"
+        st.rerun()
+with c3:
+    if st.button("🥽 VR Mode", use_container_width=True, type="primary" if st.session_state.page=="VR Mode" else "secondary"):
+        st.session_state.page = "VR Mode"
+        st.rerun()
+
+page = st.session_state.page
+if page == "AI Tutor":
     page = "AI Tutor"
-elif query == "VR Mode":
+elif page == "VR Mode":
     page = "🥽 VR Mode"
 else:
     page = " RT Mirror - Main App"
-
-active_main = "active" if page == " RT Mirror - Main App" else ""
-active_tutor = "active" if page == "AI Tutor" else ""
-active_vr = "active" if page == "🥽 VR Mode" else ""
-ind_pos = 0
-if page == "AI Tutor":
-    ind_pos = 1
-if page == "🥽 VR Mode":
-    ind_pos = 2
-
-components.html(f"""
-<style>
-  *{{ margin:0; padding:0; box-sizing:border-box; }}
-  body{{ display:flex; justify-content:center; align-items:flex-start; background:transparent; padding-top:38px; }}
-  .navigation{{ position:relative; width:320px; height:70px; background:#1E1E1E; display:flex; justify-content:center; border-radius:18px; border:1px solid #333; }}
-  .navigation ul{{ display:flex; width:300px; position:relative; }}
-  .navigation ul li{{ position:relative; list-style:none; width:100px; height:70px; z-index:1; }}
-  .navigation ul li a{{ position:relative; display:flex; justify-content:center; align-items:center; flex-direction:column; width:100%; text-align:center; text-decoration:none; }}
-  .navigation ul li a .icon{{ position:relative; display:block; line-height:70px; font-size:1.5em; transition:0.5s; filter:grayscale(1); }}
-  .navigation ul li.active a .icon{{ transform:translateY(-22px); filter:grayscale(0); }}
-  .navigation ul li a .text{{ position:absolute; background:#29fd53; font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; color:#000; transition:0.5s; opacity:0; transform:translateY(20px); white-space:nowrap; }}
-  .navigation ul li.active a .text{{ opacity:1; transform:translateY(12px); }}
-  .indicator{{ position:absolute; top:-35%; left:15px; width:68px; height:68px; background:#29fd53; border-radius:50%; border:6px solid #0A0A0A; transition:0.5s; transform:translateX(calc(100px * {ind_pos})); }}
-</style>
-<div class="navigation"><ul>
-<li class="list {active_main}"><a href="?page=Main App"><span class="icon">🩻</span><span class="text">Main App</span></a></li>
-<li class="list {active_tutor}"><a href="?page=AI Tutor"><span class="icon">👩‍🏫</span><span class="text">AI Tutor</span></a></li>
-<li class="list {active_vr}"><a href="?page=VR Mode"><span class="icon">🥽</span><span class="text">VR Mode</span></a></li>
-<div class="indicator"></div>
-</ul></div>
-""", height=130)
 
 # ======================================================
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
@@ -331,7 +316,19 @@ p = PATIENTS["BRAIN"]
 patient = "BRAIN"
 def prof_card(label, value, accent="#D4AF37"):
     st.markdown(f'<div style="background:#141414; padding:16px 12px; border-radius:12px; border:1px solid #2A2A2A; border-top:3px solid {accent}; text-align:center;"><div style="font-size:11px; letter-spacing:1.2px; color:#999999; font-weight:700;">{label}</div><div style="font-size:15px; color:#FFFFFF; font-weight:700; margin-top:6px; line-height:1.3;">{value}</div></div>', unsafe_allow_html=True)
-part = st.segmented_control("Select Section", ["PART 1 — Virtual RT Mirror", "PART 2 — Nuclear physics Behind It"], default="PART 1 — Virtual RT Mirror", key="part_tabs")
+# PART 1 / PART 2 - Stable Buttons
+if "sub" not in st.session_state:
+    st.session_state.sub = "Part 1"
+p1, p2 = st.columns(2)
+with p1:
+    if st.button("🩻 PART 1 | Simulation", use_container_width=True, type="primary" if st.session_state.sub=="Part 1" else "secondary"):
+        st.session_state.sub = "Part 1"
+        st.rerun()
+with p2:
+    if st.button("☢️ PART 2 | Nuclear", use_container_width=True, type="primary" if st.session_state.sub=="Part 2" else "secondary"):
+        st.session_state.sub = "Part 2"
+        st.rerun()
+sub_page = st.session_state.sub
 ct_mode = "Simulated CT"
 tps_mode = "Simulated TPS"
 
