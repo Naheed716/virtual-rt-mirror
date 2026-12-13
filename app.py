@@ -35,7 +35,7 @@ if "page" not in st.session_state:
 
 c1, c2, c3 = st.columns(3)
 with c1:
-    if st.button("🩻 Main App", use_container_width=True, type="primary" if st.session_state.page=="Main App" else "secondary"):
+    if st.button(" Main App", use_container_width=True, type="primary" if st.session_state.page=="Main App" else "secondary"):
         st.session_state.page = "Main App"
         st.rerun()
 with c2:
@@ -43,7 +43,7 @@ with c2:
         st.session_state.page = "AI Tutor"
         st.rerun()
 with c3:
-    if st.button("🥽 VR Mode", use_container_width=True, type="primary" if st.session_state.page=="VR Mode" else "secondary"):
+    if st.button("VR Mode", use_container_width=True, type="primary" if st.session_state.page=="VR Mode" else "secondary"):
         st.session_state.page = "VR Mode"
         st.rerun()
 
@@ -51,7 +51,7 @@ page = st.session_state.page
 if page == "AI Tutor":
     page = "AI Tutor"
 elif page == "VR Mode":
-    page = "🥽 VR Mode"
+    page = "VR Mode"
 else:
     page = " RT Mirror - Main App"
 
@@ -59,8 +59,8 @@ else:
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
 # ======================================================
 
-if page == "🥽 VR Mode":
-    st.title("🥽 VR Mode - Real 3D Machines")
+if page == "VR Mode":
+    st.title("VR Mode - Real 3D Machines")
 
     img_ct = img_to_base64("CT Sim.jpg")
     img_tps = img_to_base64("TPS.jpg")
@@ -166,7 +166,7 @@ if page == "AI Tutor":
     st.caption("Ask anything about RT /کے بارے میں کچھ بھی پوچھیں RT")
 
     # ---- 1. LANGUAGE ----
-    lang_choice = st.radio("Choose Language / زبان چنیں:", ["🇺🇸 English", "🇵🇰 اردو (Urdu)", "🇵🇰 Roman Urdu"], horizontal=True)
+    lang_choice = st.radio("Choose Language / زبان چنیں:", [" English", " اردو (Urdu)", " Roman Urdu"], horizontal=True)
     if "English" in lang_choice:
         speak_lang = "en-US"; rec_lang = "en-US"; lang_key = "en"
         ai_instruction = "Answer in simple English. Definition, Clinical Significance and Example. Max 120 words. Do NOT use ** or * or # or / symbols. If user says hi / how are you, reply like a friend, do NOT give Definition."
@@ -321,14 +321,15 @@ if "sub" not in st.session_state:
     st.session_state.sub = "Part 1"
 p1, p2 = st.columns(2)
 with p1:
-    if st.button("🩻 PART 1 | Simulation", use_container_width=True, type="primary" if st.session_state.sub=="Part 1" else "secondary"):
+    if st.button(" PART 1 | Simulation", use_container_width=True, type="primary" if st.session_state.sub=="Part 1" else "secondary"):
         st.session_state.sub = "Part 1"
         st.rerun()
 with p2:
-    if st.button("☢️ PART 2 | Nuclear", use_container_width=True, type="primary" if st.session_state.sub=="Part 2" else "secondary"):
+    if st.button(" PART 2 | Nuclear", use_container_width=True, type="primary" if st.session_state.sub=="Part 2" else "secondary"):
         st.session_state.sub = "Part 2"
         st.rerun()
 sub_page = st.session_state.sub
+part = "PART 1 - Virtual RT Mirror" if sub_page == "Part 1" else "PART 2 - Nuclear physics Behind It"
 ct_mode = "Simulated CT"
 tps_mode = "Simulated TPS"
 
