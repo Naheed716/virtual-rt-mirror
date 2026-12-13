@@ -1113,8 +1113,7 @@ if "PART 2" in part:
     })
     st.markdown("""
     <div style="background:white; border:1px solid #CCCCCC; border-top:4px solid #D4AF37; padding:20px; border-radius:12px; text-align:center;">
-      <div style="font-size:18px; font-weight:800; color:black;">Virtual Nuclear Mirror: Exploring Nuclear Physics Principles Behind Radiotherapy Through Simulation</div>
-      <div style="font-size:12px; color:#6B7280; margin-top:6px;">Final Year Project | BS Physics</div>
+      <div style="font-size:18px; font-weight:800; color:black;">Virtual RT Mirror: Exploring Nuclear Physics Principles Behind Radiotherapy Through Simulation</div>
       <div style="font-size:12px; color:#92400E; font-weight:700; margin-top:8px;">DEVELOPED BY: NAHEED | BS PHYSICS</div>
     </div>
     """, unsafe_allow_html=True) 
