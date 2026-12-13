@@ -325,7 +325,7 @@ with p1:
         st.session_state.sub = "Part 1"
         st.rerun()
 with p2:
-    if st.button(" PART 2 | Nuclear", use_container_width=True, type="primary" if st.session_state.sub=="Part 2" else "secondary"):
+    if st.button(" PART 2 | Nuclear physics behind it", use_container_width=True, type="primary" if st.session_state.sub=="Part 2" else "secondary"):
         st.session_state.sub = "Part 2"
         st.rerun()
 sub_page = st.session_state.sub
