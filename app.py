@@ -327,10 +327,6 @@ if "PART 1" in part:
     with c1: prof_card("SITE", p["site"], "#D4AF37")
     with c2: prof_card("ORGAN AT RISK", p["oar"], "#FFFFFF")
     with c3: prof_card("PRESCRIBED DOSE", f"{p['dose']} Gy / {p['fx']} Fractions", "#B45309")
-    st.write("")
-    st.markdown(f'<div style="background:#141414; border:1px solid #2A2A2A; border-left:4px solid #D4AF37; padding:12px 14px; border-radius:8px; font-size:13px; color:#DDDDDD;"><b style="color:white;">Clinical Note:</b> {p["note"]}</div>', unsafe_allow_html=True) 
-    st.markdown("### Immobilization Devices")
-    st.caption("Immobilization — Keeping the patient in the exact same position every day, so radiation is delivered to the same target daily.")
     ALL_DEVICES = {
         "Thermoplastic Mask": "Warm plastic that is soft on the face and becomes hard on cooling. Prevents head movement. Used in Brain, Head & Neck and CSI.",
         "Knee and Foot Lock": "Locks knees and feet together. Legs remain at the same angle every day. Used in Breast, Pelvis, Abdomen, Esophagus and CSI.",
@@ -627,11 +623,11 @@ if "PART 1" in part and mirror == "B — TPS":
     if st.button("✦ APPROVE PLAN", use_container_width=True, key="approve_tps"):
         st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
         # ======================================================
-# MU CALCULATOR - After TPS, Before LINAC - Only on B-TPS
+# MU CALCULATOR
 # ======================================================
 if "PART 1" in part and mirror == "B — TPS":
     st.markdown("---")
-    st.subheader("MU Calculator | After TPS, Before LINAC")
+    st.subheader("MU Calculator")
     st.info("Doctor has prescribed the Dose, Plan is ready. Now let's see how many MU the machine needs to deliver for this plan. For learning only.")
 
     # --- Inputs ---
