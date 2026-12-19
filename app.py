@@ -46,7 +46,8 @@ def show_room_photo(path, caption):
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-st.warning("Disclaimer: This app is an Educational Demo Only — Not for Real Treatment.")
+st.warning(
+    "Disclaimer: This app is an Educational Demo Only — Not for Real Treatment.")
 st.markdown(
     """
     <style>
