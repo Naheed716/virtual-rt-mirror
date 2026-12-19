@@ -24,7 +24,7 @@ st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
     page_icon="🩻",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded"
 )
 
 def img_to_base64(path):
@@ -37,22 +37,61 @@ def img_to_base64(path):
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-st.warning(
-    "Educational demonstration only. This app does not provide clinical dose "
-    "calculations, clinical treatment planning, clinical machine QA, or clinical approval."
+st.warning("⚠️ Disclaimer: This app is an Educational Demo Only — Not for Real Treatment.")
+st.markdown(
+    """
+    <style>
+    section[data-testid="stSidebar"] { background:#101010; border-right:1px solid #252525; }
+    section[data-testid="stSidebar"] > div { padding-top:1.2rem; }
+    .sidebar-brand { display:flex; align-items:center; gap:12px; padding:8px 4px 18px; }
+    .sidebar-brand-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:#242016; font-size:22px; }
+    .sidebar-brand strong { display:block; font-size:14px; color:#fff; }
+    .sidebar-brand small { display:block; margin-top:3px; font-size:11px; color:#aaa; }
+    .sidebar-path { color:#aaa; font-size:11px; line-height:1.7; }
+    .sidebar-path span { color:#D4AF37; padding:0 3px; }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
-# ✨ STABLE NAV BAR - No Flicker
-if "page" not in st.session_state:
-    st.session_state.page = "Main App"
+st.sidebar.markdown(
+    """
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">🩻</div>
+      <div><strong>Virtual RT Mirror</strong><small>Learning workspace</small></div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+page = st.sidebar.radio(
+    "WORKSPACE",
+    ["Main App", "AI Tutor", "VR Mode"],
+    format_func=lambda item: {
+        "Main App": "🏠  Learning modules",
+        "AI Tutor": "💬  AI Tutor",
+        "VR Mode": "🧊  3D Room",
+    }[item],
+    key="top_nav_new",
+    label_visibility="collapsed",
+)
 
-# ✨ TOP BAR - Stable
-page = st.segmented_control(" ", ["Main App", "AI Tutor", "VR Mode"], default="Main App", key="top_nav_new")
-if page == "AI Tutor":
-    page = "AI Tutor"
-elif page == "VR Mode":
-    page = "VR Mode"
-else:
-    page = " RT Mirror - Main App"
+visited_modules = st.session_state.setdefault("modules_visited", [])
+if (
+    page == "Main App"
+    and st.session_state.get("sub", "Part 1") == "Part 1"
+):
+    active_module = st.session_state.get("mirror_tabs", "A — CT Sim")
+    if active_module not in visited_modules:
+        visited_modules.append(active_module)
+st.sidebar.markdown("---")
+st.sidebar.markdown("#### Learning progress")
+st.sidebar.caption("Modules opened in this session")
+st.sidebar.progress(len(visited_modules) / 4)
+st.sidebar.caption(f"{len(visited_modules)} of 4 modules explored")
+st.sidebar.markdown(
+    '<div class="sidebar-path">CT Simulation <span>→</span> Planning '
+    '<span>→</span> Treatment</div>',
+    unsafe_allow_html=True,
+)
 
 # ======================================================
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
@@ -293,7 +332,12 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 html, body, [class*="css"] { font-family: 'Inter', sans-serif; background: #0A0A0A; color: #F1F1F1; }
-.main { background: #0A0A0A; }
+[data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stMainBlockContainer"] {
+    background: #0A0A0A !important; color: #F1F1F1;
+}
+[data-testid="stHeader"] { background: #0A0A0A; }
+[data-testid="stAlert"] p { color: #1F2937 !important; }
+.stProgress > div > div > div { background: #D4AF37; }
 h1, h2, h3, h4 { font-family: 'Playfair Display', serif; color: #FFFFFF; }
 p, label, span, div { color: #E5E5E5; }
 .stRadio > div { background: #141414; padding: 8px 12px; border-radius: 10px; border: 1px solid #2A2A2A; }
@@ -302,9 +346,10 @@ p, label, span, div { color: #E5E5E5; }
 .stSlider > div > div > div > div { background: #D4AF37 !important; }
 .stButton>button {
     border-radius: 8px !important; font-weight: 600 !important; height: 46px !important; font-size: 14px !important;
-    background: #D4AF37 !important; color: #000000 !important; border: none !important;
+    background: #171717 !important; color: #F1F1F1 !important; border: 1px solid #333333 !important;
 }
-.stButton>button:hover { background: #FFFFFF !important; color: #000000 !important; }
+.stButton>button:hover { background: #242424 !important; color: #FFFFFF !important; border-color: #D4AF37 !important; }
+div[data-testid="stBaseButton-primary"] > button { background: #D4AF37 !important; color: #000000 !important; border-color: #D4AF37 !important; }
 div[data-testid="stExpander"] { background: #141414; border-radius: 10px; border: 1px solid #2A2A2A; }
 div[data-testid="stExpander"] p { color: #E5E5E5; }
 hr { border-color: #2A2A2A; }
@@ -315,12 +360,9 @@ table { color: white !important; }
 
 st.markdown("""
 <div style="background: linear-gradient(135deg, #000000 0%, #111111 55%, #1E1E1E 100%); border: 1px solid #2A2A2A; border-left: 4px solid #D4AF37; padding: 28px 24px; border-radius: 14px; color: white;">
-  <div style="font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin: 6px 0 2px; line-height: 1.1; color: white;">Virtual RT Mirror</div>
-  <div style="font-size: 14px; color: #BBBBBB;">CT Simulation &nbsp;→&nbsp; Treatment Planning &nbsp;→&nbsp; LINAC / Cobalt-60 Delivery</div>
-  <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
-    <span style="background: #1E1E1E; border: 1px solid #333333; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; color: white;">PART 1 &nbsp;|&nbsp; Simulation</span>
-    <span style="background: #D4AF37; color: #000000; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">PART 2 &nbsp;|&nbsp; Nuclear physics Behind It</span>
-  </div>
+  <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #D4AF37; font-weight: 700;">Radiotherapy learning workspace</div>
+  <div style="font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin: 8px 0; line-height: 1.1; color: white;">Learn the treatment pathway</div>
+  <div style="font-size: 14px; color: #BBBBBB;">Explore simulation, planning, and treatment machines in one place.</div>
 </div>
 """, unsafe_allow_html=True)
 st.write("")
@@ -378,8 +420,49 @@ if "PART 1" in part:
     if "Supine" in position: st.caption("Supine — Patient lying straight, face up. Most commonly used.")
     else: st.caption("Prone — Patient lying face down. Used in Breast to spare Heart, in CSI to keep Spine straight.")
     st.divider()
-    st.subheader("Select Module")
-    mirror = st.segmented_control("Select Module", ["A — CT Sim", "B — TPS", "C — LINAC", "D — Cobalt-60"], default="A — CT Sim", key="mirror_tabs")
+    st.subheader("Treatment pathway")
+    st.caption("Choose a module to explore its workflow and interactive visuals.")
+    modules = [
+        ("A — CT Sim", "🩻", "CT Simulation", "View anatomy and imaging"),
+        ("B — TPS", "🎯", "Treatment Planning", "Explore dose and contours"),
+        ("C — LINAC", "⚡", "LINAC", "Explore the treatment machine"),
+        ("D — Cobalt-60", "☢️", "Cobalt-60", "Explore source decay and QA"),
+    ]
+    current_module = st.session_state.get("mirror_tabs", "A — CT Sim")
+
+    def open_module(module):
+        st.session_state["mirror_tabs"] = module
+        explored = st.session_state.setdefault("modules_visited", [])
+        if module not in explored:
+            explored.append(module)
+
+    module_columns = st.columns(4)
+    for column, (module_id, icon, title, description) in zip(module_columns, modules):
+        with column:
+            st.markdown(
+                f"""
+                <div style="min-height:112px; padding:14px; margin-bottom:8px; background:#141414;
+                            border:1px solid {'#D4AF37' if current_module == module_id else '#2A2A2A'};
+                            border-radius:12px; border-top:3px solid {'#D4AF37' if current_module == module_id else '#333333'};">
+                  <div style="font-size:21px;">{icon}</div>
+                  <div style="font-size:13px; font-weight:700; color:#fff; margin-top:7px;">{title}</div>
+                  <div style="font-size:11px; color:#aaa; margin-top:4px;">{description}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            st.button(
+                "Open module" if current_module != module_id else "Selected",
+                key=f"open_{module_id}",
+                type="primary" if current_module == module_id else "secondary",
+                use_container_width=True,
+                disabled=current_module == module_id,
+                on_click=open_module,
+                args=(module_id,),
+            )
+    mirror = st.session_state.get("mirror_tabs", "A — CT Sim")
+    if mirror not in st.session_state["modules_visited"]:
+        st.session_state["modules_visited"].append(mirror)
     # Default values taake NameError na aaye
     ct_mode = "Simulated CT"
     tps_mode = "Simulated TPS"
@@ -393,7 +476,7 @@ if "PART 1" in part:
         ct_mode = st.radio("CT Type", ["Simulated CT (Drawing)", "DICOM CT Preview (Upload)"], horizontal=True)
 
     if ct_mode == "DICOM CT Preview (Upload)":
-        st.warning("Educational demo only. Do not upload identifiable or sensitive patient data.")
+        st.warning("Do not upload identifiable or sensitive patient data.")
         st.info("Apni poori CT ke saare .dcm files ek saath select karo")
         uploaded_files = st.file_uploader("CT DICOM Upload Karo", type=["dcm"], accept_multiple_files=True)
         
@@ -436,13 +519,13 @@ if "PART 1" in part:
         scan_type = st.radio("Scan Protocol", ["1 — Plain Scan", "2 — Contrast Scan", "3 — Post-Contrast Scan"], horizontal=True)
         slice_no = st.slider("CT Slice Number", 1, 20, 10)
         if "Plain" in scan_type:
-            bg = "white"; gtv_col = "#94A3B8"; gtv_alpha = 0.7; desc = "Plain Scan: Without contrast. Only anatomy is visible. Tumor appears faint."
+            bg = "white"; gtv_col = "#94A3B8"; gtv_alpha = 0.7; desc = "Plain scan: anatomy without contrast."
             enh = "No Enhancement"
         elif "Post" not in scan_type:
-            bg = "white"; gtv_col = "#DC2626"; gtv_alpha = 0.9; desc = "Contrast Scan: After contrast injection. Tumor becomes bright, vessels visible. GTV is contoured on this scan."
+            bg = "white"; gtv_col = "#DC2626"; gtv_alpha = 0.9; desc = "Contrast scan: contrast highlights tissues and vessels."
             enh = "Bright Enhancement"
         else:
-            bg = "white"; gtv_col = "#B45309"; gtv_alpha = 0.85; desc = "Post-Contrast Scan: 60–90 sec after contrast. Washout of tumor is seen. Difference between OAR and tumor becomes clear."
+            bg = "white"; gtv_col = "#B45309"; gtv_alpha = 0.85; desc = "Post-contrast scan: shows later contrast changes."
             enh = "Washout Phase"
         st.write(desc)
         if st.button("ACQUIRE SIMULATED SCAN", use_container_width=True):
@@ -509,7 +592,7 @@ def plot_dvh(patient, p, dose, oar_dose, beam_type):
     ax.plot(x, 100/(1+np.exp((x-oar_dose)/4)), color="#B45309", linewidth=2.5, label=f"{p['oar']} — {oar_dose} Gy")
     ax.set_xlim(0, 80); ax.set_ylim(0, 105)
     ax.set_xlabel("Dose (Gy)"); ax.set_ylabel("Volume (%)")
-    ax.set_title(f"Illustrative DVH — {patient} — {beam_type}", fontweight="bold", color="black")
+    ax.set_title(f"DVH — {patient} — {beam_type}", fontweight="bold", color="black")
     ax.grid(True, linestyle="--", alpha=0.3, color="#CCCCCC")
     ax.legend(frameon=True, facecolor="white", edgecolor="black", labelcolor="black")
     return fig
@@ -522,16 +605,12 @@ if "PART 1" in part and mirror == "B — TPS":
     img_tps = img_to_base64("TPS.jpg")
     st.markdown(f'<img src="{img_tps}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
             
-    st.caption("Educational demonstrations of planning concepts; no patient treatment plan is produced.")
-    st.warning(
-        "Simulated dose wash, DVH, OAR values, and monitor-unit output are "
-        "illustrative placeholders only; they are not clinical calculations or plan checks."
-    )
+    st.caption("Planning concepts.")
     tps_mode = st.radio("TPS Type", ["Simulated TPS", "RTSTRUCT Overlay (Upload)"], horizontal=True)
 
     # ----- 1. REAL TPS -----
     if tps_mode == "RTSTRUCT Overlay (Upload)":
-        st.warning("Educational demo only. Do not upload identifiable or sensitive patient data.")
+        st.warning("Do not upload identifiable or sensitive patient data.")
         st.info("First upload CT, then upload the RTSTRUCT file (RS...dcm)")
         ct_files = st.file_uploader("1. Upload CT DICOM", type=["dcm"], accept_multiple_files=True, key="tps_ct")
         rs_file = st.file_uploader("2. Upload RTSTRUCT File (Only 1 file)", type=["dcm"], key="tps_rs")
@@ -606,8 +685,8 @@ if "PART 1" in part and mirror == "B — TPS":
             if seen:
                 ax.legend()
             st.pyplot(fig)
-            st.info("Uploaded RTSTRUCT contours displayed on the selected CT slice; this is not a treatment-planning system.")
-            st.caption("Contours are mapped using DICOM patient coordinates, image orientation, and pixel spacing. Verify all images and contours in a validated DICOM viewer.")
+            st.info("RTSTRUCT contours are shown on the selected CT slice.")
+            st.caption("Verify contours in a trusted DICOM viewer.")
 
             st.stop()
 
@@ -627,14 +706,14 @@ if "PART 1" in part and mirror == "B — TPS":
 
     if patient == "CSI":
         st.warning("CSI — 3 Fields: Brain + Upper Spine + Lower Spine. Check Junction carefully.")
-        st.caption("**Clinical Significance:** Gap at junction = Cold Spot (tumor underdosed), Overlap = Hot Spot (cord damage).")
+        st.caption("Accurate field matching is important at the CSI junction.")
         junction_gap = st.slider("Junction Gap / Overlap (cm)", -1.0, 1.0, 0.0, 0.1)
         if junction_gap == 0:
-            st.success("✧ Perfect Junction — No Gap, No Overlap")
+            st.info("No offset in this model.")
         elif junction_gap > 0:
-            st.error(f"Gap {junction_gap} cm — Cold Spot — Tumor will not receive dose.")
+            st.info(f"{junction_gap} cm gap — modeled cold region.")
         else:
-            st.error(f"Overlap {abs(junction_gap)} cm — Hot Spot — Double Dose.")
+            st.info(f"{abs(junction_gap)} cm overlap — modeled hot region.")
 
         fig_j, ax_j = plt.subplots(figsize=(5, 3))
         fig_j.patch.set_facecolor('white'); ax_j.set_facecolor('white')
@@ -654,29 +733,26 @@ if "PART 1" in part and mirror == "B — TPS":
     ax0.add_patch(patches.Circle(p["gtv"], 0.8, facecolor="#DC2626", alpha=0.95))
     ax0.text(p["gtv"][0], p["gtv"][1], f"{dose} Gy", ha="center", va="center", fontsize=10, fontweight="bold", color="white")
     ax0.set_xlim(-7, 7); ax0.set_ylim(-7, 7); ax0.set_aspect("equal")
-    ax0.set_title(f"Illustrative Dose Wash — {dose} Gy — {beam_type}", fontsize=11, fontweight="bold", color="black"); ax0.axis("off")
+    ax0.set_title(f"Dose Wash — {dose} Gy — {beam_type}", fontsize=11, fontweight="bold", color="black"); ax0.axis("off")
     st.pyplot(fig0)
     st.info(
-        f"Illustrative model output only: example {p['oar']} value = {oar_dose} Gy "
-        f"(demo reference value = {p['limit']} Gy). No pass/fail "
-        "or clinical dose assessment is performed."
+        f"{p['oar']}: {oar_dose} Gy (reference: {p['limit']} Gy)."
     )
     
     st.pyplot(plot_dvh(patient, p, dose, oar_dose, beam_type))
-    st.caption("Synthetic DVH curves for teaching only; they are not calculated from patient anatomy or dose grids.")
-    st.info("This demonstration cannot generate, approve, or validate a treatment plan.")
+    st.caption("PTV shows target dose; OAR shows organ dose.")
 # MU CALCULATOR
 # ======================================================
 if "PART 1" in part and mirror == "B — TPS":
     st.markdown("---")
     st.subheader("MU Calculator")
-    st.info("Doctor has prescribed the Dose, Plan is ready. Now let's see how many MU the machine needs to deliver for this plan. For learning only.")
+    st.info("Estimate MU from dose, depth, and dose-per-MU.")
 
     # --- Inputs ---
     c1, c2, c3 = st.columns(3)
     with c1:
         prescribed_dose = st.number_input("1. Prescribed Dose (cGy)", min_value=10, max_value=500, value=200, step=10, key="mu_dose")
-        st.caption("What dose did the Doctor prescribe? Example: 200 cGy")
+        st.caption("Enter dose in cGy.")
     with c2:
         depth = st.slider("2. Tumor Depth (cm)", 0.0, 20.0, 5.0, 0.5, key="mu_depth")
         st.caption("How deep is the tumor?")
@@ -686,12 +762,12 @@ if "PART 1" in part and mirror == "B — TPS":
 
     # Educational PDD approximation shared with tests and the graph.
     pdd = example_pdd(depth)
-    st.caption("Educational approximation only — not for clinical monitor-unit calculation.")
+    st.caption("PDD curve.")
 
     if st.button("Calculate MU", use_container_width=True, key="mu_calc_btn"):
         mu, pdd = calculate_educational_mu(prescribed_dose, depth, dose_per_mu)
 
-        st.info(f"Illustrative MU estimate: **{mu:.0f} MU** — not for clinical use.")
+        st.info(f"Estimated MU: **{mu:.0f}**.")
 
         m1, m2, m3 = st.columns(3)
         with m1:
@@ -701,12 +777,10 @@ if "PART 1" in part and mirror == "B — TPS":
         with m3:
             st.metric("Final MU", f"{mu:.0f} MU")
 
-        st.markdown(f"""
-        - Doctor asked for: **{prescribed_dose} cGy**
-        - At {depth} cm depth, only **{pdd:.1f}%** dose reaches inside
-        - So the machine has to run longer: **{mu:.0f} MU**
-        - If depth was less, MU would also be less.
-        """)
+        st.caption(
+            f"PDD at {depth} cm: {pdd:.1f}%. "
+            "Formula: MU = dose / ((PDD / 100) × dose per MU)."
+        )
 
         # --- Small Graph ---
         import numpy as np
@@ -733,15 +807,15 @@ if "PART 1" in part and mirror == "B — TPS":
 # ======================================================
 if "PART 1" in part and mirror in ("C — LINAC", "D — Cobalt-60"):
     st.markdown("---")
-    st.subheader("Example Fraction Tracker")
-    st.info("Illustrative fraction arithmetic only; this is not a patient treatment record.")
+    st.subheader("Fraction Tracker")
+    st.info("Not a patient treatment record.")
 
     # Safe values - will not crash even if p is changed
     safe_fx = int(p.get("fx", 25))
     safe_dose = int(p.get("dose", 50))
 
-    total_fx = st.slider("Example Total Fractions", 1, 35, safe_fx, key="fx_total")
-    done_fx = st.slider("Example Fractions Completed", 0, total_fx, 1, key="fx_done")
+    total_fx = st.slider("Total Fractions", 1, 35, safe_fx, key="fx_total")
+    done_fx = st.slider("Fractions Completed", 0, total_fx, 1, key="fx_done")
 
     dose_per_fx = round(safe_dose / total_fx, 2)
     given_dose = round(dose_per_fx * done_fx, 2)
@@ -760,11 +834,11 @@ if "PART 1" in part and mirror in ("C — LINAC", "D — Cobalt-60"):
     st.caption(f"Day {done_fx} / {total_fx} — Each day = {dose_per_fx} Gy")
 
     if done_fx == 0:
-        st.info("Treatment not started yet.")
+        st.info("No fractions completed yet.")
     elif done_fx < total_fx:
-        st.warning(f"Treatment is running — {left_fx} fractions left. Patient must come again tomorrow.")
+        st.info(f"{left_fx} fractions remain.")
     else:
-        st.success("Treatment Completed — All fractions delivered!")
+        st.success("All fractions completed.")
         st.balloons()
 # ======================================================
 # HELPERS
@@ -829,7 +903,7 @@ def plot_varian_linac(gantry, field_x, field_y, beam_on, cbct, energy="6 MV", co
         ax.add_patch(patches.Polygon([[dx, dy], [px - half_w, py + 0.5], [px + half_w, py + 0.5]], facecolor="#D4AF37", alpha=0.22, edgecolor="#D4AF37"))
         ax.text(7.5, 7.5, f"SIMULATED BEAM ON\n{energy}\n{field_x} x {field_y} cm\nGantry {gantry} deg", ha="center", fontsize=8, fontweight="bold", color="#92400E", bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
     elif beam_on and not cbct:
-        ax.text(0, 7, "SIMULATED BEAM HIDDEN\nExample alignment not matched", ha="center", fontsize=9, fontweight="bold", color="white", bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
+        ax.text(0, 7, "SIMULATED BEAM HIDDEN\nAlignment not matched", ha="center", fontsize=9, fontweight="bold", color="white", bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
     else:
         ax.text(7.5, 7.5, "SIMULATED BEAM OFF", ha="center", fontsize=8, fontweight="bold", color="#475569", bbox=dict(facecolor="white", edgecolor="#94A3B8", boxstyle="round,pad=0.4"))
 
@@ -913,32 +987,30 @@ if "PART 1" in part and mirror == "C — LINAC":
     st.markdown(f'<img src="{img_linac}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
 
-    linac_mode = st.radio("LINAC Example", ["Simulated LINAC", "Entered-Value Example"], horizontal=True, key="linac_c_mode")
+    linac_mode = st.radio("LINAC Mode", ["Simulated LINAC", "Entered Values"], horizontal=True, key="linac_c_mode_v2")
 
-    if linac_mode == "Entered-Value Example":
-        st.info("Example controls only. This mode does not load a treatment plan or connect to a LINAC.")
+    if linac_mode == "Entered Values":
+        st.info("No plan is loaded and no machine is connected.")
         col_v1, col_v2, col_v3 = st.columns(3)
         with col_v1:
-            st.markdown("**1. Example Case**")
-            st.caption("DEMO-001 — no patient identifiers or DICOM plan are loaded.")
-            case = st.selectbox("Example Treatment Site", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"], key="linac_c_case")
+            st.markdown("**1. Case**")
+            case = st.selectbox("Treatment Site", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"], key="linac_c_case")
             auto_tech = {"Brain": "VMAT", "Head and Neck": "VMAT", "CSI": "VMAT", "Left Breast": "3D-CRT", "Right Breast": "3D-CRT", "Abdomen": "3D-CRT", "Pelvis": "VMAT"}
             technique = auto_tech[case]
-            st.info(f"Example technique label: {technique}")
+            st.info(f"Technique: {technique}")
         with col_v2:
-            st.markdown("**2. Example Alignment**")
-            st.selectbox("Example Imaging Method", ["CBCT", "kV-kV Pair", "MV Portal"], key="linac_c_imaging")
-            match_mm = st.slider("Illustrative Match Shift (mm)", 0.0, 5.0, 0.8, 0.1, key="linac_c_match")
+            st.markdown("**2. Alignment**")
+            st.selectbox("Imaging Method", ["CBCT", "kV-kV Pair", "MV Portal"], key="linac_c_imaging")
+            match_mm = st.slider("Match Shift (mm)", 0.0, 5.0, 0.8, 0.1, key="linac_c_match")
             if match_mm <= 2.0:
-                st.info(f"{match_mm} mm is within this example range only.")
+                st.info(f"{match_mm} mm is within the shown range.")
             else:
-                st.warning(f"{match_mm} mm is outside this example range only.")
+                st.warning(f"{match_mm} mm is outside the shown range.")
         with col_v3:
-            st.markdown("**3. Example Timing**")
-            mu = st.number_input("Example MU", 0, 2000, 250, key="linac_c_mu")
-            dose_rate = st.slider("Example Rate (MU/min)", 100, 2400, 600, 100, key="linac_c_rate")
-            st.write(f"Illustrative time: {mu / dose_rate:.1f} min")
-            st.caption("Illustrative estimate only; not a delivery calculation.")
+            st.markdown("**3. Timing**")
+            mu = st.number_input("MU", 0, 2000, 250, key="linac_c_mu")
+            dose_rate = st.slider("Rate (MU/min)", 100, 2400, 600, 100, key="linac_c_rate")
+            st.write(f"Estimated time: {mu / dose_rate:.1f} min")
 
     # --- LINAC Controls: Gantry + Field X1 X2 Y1 Y2 + Energy + Couch ---
     st.markdown("### Machine Setup")
@@ -959,16 +1031,17 @@ if "PART 1" in part and mirror == "C — LINAC":
     cy = st.slider("Couch Y (cm)", -10, 10, 0, key="linac_c_cy")
 
     # --- Beam Control ---
-    cbct = st.checkbox("Example alignment marked as matched", value=True, key="linac_c_cbct")
+    st.caption("Controls below update the diagram only; no machine is connected.")
+    cbct = st.checkbox("Alignment marked as matched", value=True, key="linac_c_cbct")
     if not cbct:
-        st.warning("Example alignment is not marked as matched.")
+        st.warning("Alignment is not marked as matched.")
     if "beam_on_state" not in st.session_state:
         st.session_state.beam_on_state = False
     b1, b2 = st.columns(2)
     with b1:
         if st.button("SHOW SIMULATED BEAM", use_container_width=True, key="linac_c_beam_on"):
             if not cbct:
-                st.warning("Simulated beam remains hidden until the example alignment is marked matched.")
+                st.warning("Beam remains hidden until alignment is marked matched.")
             else:
                 st.session_state.beam_on_state = True
     with b2:
@@ -976,20 +1049,19 @@ if "PART 1" in part and mirror == "C — LINAC":
             st.session_state.beam_on_state = False
     beam_on = st.session_state.beam_on_state
     if beam_on and cbct:
-        st.info(f"Simulated beam shown - {field_x} x {field_y} cm at Gantry {gantry} deg - {energy}. No machine is connected.")
+        st.info(f"Beam shown - {field_x} x {field_y} cm at Gantry {gantry} deg - {energy}.")
     elif beam_on and not cbct:
-        st.info("Simulated beam hidden because the example alignment is not marked matched.")
+        st.info("Beam hidden because alignment is not marked matched.")
     else:
-        st.info("Simulated beam is hidden. No machine is connected.")
+        st.info("Beam is hidden.")
 
     st.pyplot(plot_varian_linac(gantry, field_x, field_y, beam_on, cbct, energy, cx, cy))
     st.caption("How it works: Electron Gun -> Waveguide -> Bending Magnet -> Target -> X-ray -> MLC shapes beam -> Tumor.")
     st.caption("LINAC has no radioactive source. Power OFF = Radiation OFF.")
 
     st.markdown("---")
-    st.markdown("### Illustrative LINAC QA-Style Checklist")
-    st.caption("Example thresholds only; this checklist cannot establish machine safety or authorize treatment.")
-    qa_freq = st.selectbox("Example Checklist Schedule", ["Daily example", "Weekly example", "Monthly example"], key="linac_c_qa_type")
+    st.markdown("### Sample LINAC QA Checklist")
+    qa_freq = st.selectbox("Checklist Schedule", ["Daily", "Weekly", "Monthly"], key="linac_c_checklist_schedule")
     q1 = st.slider("Output - Measured Dose (cGy) for 100 MU", 90, 110, 100, 1, key="linac_c_q1")
     q2 = st.slider("Flatness (%)", 0.0, 5.0, 1.5, 0.1, key="linac_c_q2")
     q3 = st.slider("Symmetry (%)", 0.0, 5.0, 1.0, 0.1, key="linac_c_q3")
@@ -1000,15 +1072,15 @@ if "PART 1" in part and mirror == "C — LINAC":
     q8 = st.checkbox("Gantry / Couch Movement OK?", value=True, key="linac_c_q8")
     linac_checks = linac_demo_qa_status(q1, q2, q3, q4, q5, q6, q7, q8)
     st.table({
-        "Example Check": list(linac_checks),
+        "Check": list(linac_checks),
         "Result": [f"{q1} cGy", f"{q2}%", f"{q3}%", f"{q4} mm", f"{q5} mm", "Checked" if q6 else "Not checked", "Checked" if q7 else "Not checked", "Checked" if q8 else "Not checked"],
-        "Example Threshold": ["98-102 cGy", "< 3%", "< 2%", "< 1 mm", "< 2 mm", "Checked", "Checked", "Checked"],
-        "Demo Result": ["WITHIN RANGE" if passed else "OUTSIDE RANGE" for passed in linac_checks.values()]
+        "Reference": ["98-102 cGy", "< 3%", "< 2%", "< 1 mm", "< 2 mm", "Checked", "Checked", "Checked"],
+        "Status": ["Within range" if passed else "Outside range" for passed in linac_checks.values()]
     })
     if all(linac_checks.values()):
-        st.info(f"{qa_freq}: all values are within the example ranges. This does not verify machine safety.")
+        st.info(f"{qa_freq}: all values are within the displayed ranges.")
     else:
-        st.warning(f"{qa_freq}: one or more values are outside the example ranges. This is not a clinical QA result.")
+        st.warning(f"{qa_freq}: one or more values are outside the displayed ranges.")
 
 # ======================================================
 # D - COBALT-60
@@ -1019,10 +1091,10 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
     st.markdown(f'<img src="{img_cobalt}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
     st.caption("Machine: Theratron - Made by Theratronics International Ltd., Canada. Observed at CENAR, Quetta.")
 
-    cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Entered-Value Example"], horizontal=True, key="cobalt_d_mode")
+    cobalt_mode = st.radio("Cobalt Mode", ["Simulation", "Entered Values"], horizontal=True, key="cobalt_d_mode_v2")
 
     # ---------- SIMULATED ----------
-    if cobalt_mode == "Simulated Cobalt-60":
+    if cobalt_mode == "Simulation":
         st.markdown("### Simulated Cobalt")
         st.info("Model: Theratron 780 (Simulated) | Source: Co-60 | Energy 1.25 MeV | SSD 80 cm | Half-Life 5.27 years")
 
@@ -1056,21 +1128,20 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         years = st.slider("Source Age (Years) - Simulated", 0.0, 10.0, 2.0, key="cobalt_d_sim_years")
         init_rate = 2.0
         decayed = cobalt_decay(init_rate, years)
-        st.info(f"Decay: {init_rate} Gy/min -> Now {decayed:.2f} Gy/min after {years} years | Formula: A = A0 x (0.5)^(t / 5.27)")
+        st.info(f"Rate after {years} years: {decayed:.2f} Gy/min.")
 
         dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key="cobalt_d_sim_dose")
         fx = st.slider("Fractions", 10, 35, 30, key="cobalt_d_sim_fx")
         dose_per_fx = dose_c / fx
         time_per_fx = dose_per_fx / decayed if decayed > 0 else 0
         st.write(f"Dose per fraction: {dose_per_fx:.2f} Gy | Timer: {time_per_fx:.1f} min | Arrangement: {sim_beam} | SSD {s_ssd} cm")
-        st.caption("Concept: In Cobalt, dose is given by time. Older source = longer time.")
         st.pyplot(plot_theratron_cobalt(s_gantry, s_field_x, s_field_y, s_beam_on, s_beam_on, decayed, s_ssd))
-        st.caption("Concepts: 1. Penumbra = Blurry edges, source size 2 cm. 2. Decay = Half in 5.27 years. 3. Timer = Dose = Rate x Time. 4. Safety = Power OFF does not stop radiation. Drawer IN stops it.")
+        st.caption("Dose depends on source strength and exposure time. The source remains radioactive when power is off.")
 
     # ---------- ENTERED-VALUE EXAMPLE ----------
     else:
-        st.markdown("### Cobalt Example with Entered Values")
-        st.caption("Entered values are for demonstration only. Do not use patient-identifiable information.")
+        st.markdown("### Entered Values")
+        st.caption("Use non-identifiable values only.")
         thera_model = st.selectbox("Theratron Model", ["Theratron 780", "Theratron Equinox 100", "Theratron Phoenix", "Theratron 780-C"], index=0, key="cobalt_d_model")
         model_info = {
             "Theratron 780": "Classic - SSD 80 cm - Most common",
@@ -1080,23 +1151,23 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         }
         st.info(f"{thera_model}: {model_info[thera_model]}")
 
-        st.markdown("#### Example Source Data")
+        st.markdown("#### Source Values")
         r1, r2 = st.columns(2)
         with r1:
             cal_date = st.date_input("Calibration Date", key="cobalt_d_cal")
-            init_rate_r = st.number_input("Example Dose Rate at Calibration (Gy/min)", min_value=0.0, value=2.0, step=0.1, key="cobalt_d_init")
+            init_rate_r = st.number_input("Dose Rate at Calibration (Gy/min)", min_value=0.0, value=2.0, step=0.1, key="cobalt_d_init")
         with r2:
-            today_date = st.date_input("Example Date", key="cobalt_d_today")
+            today_date = st.date_input("Date", key="cobalt_d_today")
         elapsed_days = (today_date - cal_date).days
         if elapsed_days < 0:
-            st.error("Example calibration date cannot be after the selected date.")
+            st.error("Calibration date cannot be after the selected date.")
             st.stop()
         elapsed_years = elapsed_days / 365.25
         decayed_r = cobalt_decay(init_rate_r, elapsed_years)
-        st.info(f"Illustrative decay estimate: {elapsed_years:.2f} years | Example rate: {decayed_r:.2f} Gy/min (initial {init_rate_r} Gy/min)")
+        st.info(f"Estimated rate: {decayed_r:.2f} Gy/min after {elapsed_years:.2f} years.")
 
         # --- Field Setting X1 X2 Y1 Y2 ---
-        st.warning("Only use synthetic or fully de-identified sample documents in this demo.")
+        st.warning("Only upload synthetic or de-identified documents.")
         st.markdown("#### Treatment Sheet / Decay Chart Upload")
         up = st.file_uploader("Upload Treatment Sheet / QA Sheet photo or PDF", type=["png", "jpg", "jpeg", "pdf"], key="cobalt_d_sheet")
         if up is not None:
@@ -1104,10 +1175,9 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
             if up.type and "image" in up.type:
                 st.image(up, caption="Uploaded Treatment Sheet", use_column_width=True)
 
-        st.markdown("### Illustrative Cobalt QA-Style Checklist")
-        st.caption("Example thresholds only; these inputs cannot establish source or machine safety.")
-        c_qa_freq = st.selectbox("Example Checklist Schedule", ["Daily example", "Weekly example", "Monthly example"], key="cobalt_d_qa_type")
-        cq1 = st.slider("Example measured dose rate (Gy/min)", 0.0, 2.5, round(decayed_r, 2), 0.05, key="cobalt_d_q1")
+        st.markdown("### Sample Cobalt QA Checklist")
+        c_qa_freq = st.selectbox("Checklist Schedule", ["Daily", "Weekly", "Monthly"], key="cobalt_d_checklist_schedule")
+        cq1 = st.slider("Measured dose rate (Gy/min)", 0.0, 2.5, round(decayed_r, 2), 0.05, key="cobalt_d_q1")
         cq2 = st.slider("Timer Error (sec)", 0.0, 5.0, 0.5, 0.1, key="cobalt_d_q2")
         cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_d_q3")
         cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_d_q4")
@@ -1119,15 +1189,15 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
             cq1, decayed_r, cq2, cq3, cq4, cq5, cq6, cq7, cq8
         )
         st.table({
-            "Example Check": list(cobalt_checks),
+            "Check": list(cobalt_checks),
             "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "Checked" if cq5 else "Not checked", "Checked" if cq6 else "Not checked", "Checked" if cq7 else "Not checked", "Checked" if cq8 else "Not checked"],
-            "Example Threshold": ["+/- 0.05", "< 1 sec", "< 2 mm", "< 1 mm", "Checked", "Checked", "Checked", "Checked"],
-            "Demo Result": ["WITHIN RANGE" if passed else "OUTSIDE RANGE" for passed in cobalt_checks.values()]
+            "Reference": ["+/- 0.05", "< 1 sec", "< 2 mm", "< 1 mm", "Checked", "Checked", "Checked", "Checked"],
+            "Status": ["Within range" if passed else "Outside range" for passed in cobalt_checks.values()]
         })
         if all(cobalt_checks.values()):
-            st.info(f"{c_qa_freq}: all values are within the example ranges. This does not verify machine safety.")
+            st.info(f"{c_qa_freq}: all values are within the displayed ranges.")
         else:
-            st.warning(f"{c_qa_freq}: one or more values are outside the example ranges. This is not a clinical QA result.")
+            st.warning(f"{c_qa_freq}: one or more values are outside the displayed ranges.")
 
 if "PART 2" in part:
     st.subheader("Part 2 — Nuclear Physics Behind It")
@@ -1145,101 +1215,85 @@ if "PART 2" in part:
     if nuclear_mirror == "CT Sim":
         st.markdown("### 1. CT Sim — X-Ray Production + Beer-Lambert Law")
         st.image("CT Sim.jpg", caption="CT Sim Room - Real Photo", use_column_width=True)
-        st.info("**Nuclear Physics:** Fast electrons hit Tungsten metal. 1) Bremsstrahlung - Electron slows down, gives X-Ray. 2) Characteristic - Inner electron out, outer electron falls, gives X-Ray.")
-        st.success("**In Hospital:** X-Rays go through body. Bone stops more. Lung stops less. So we get a picture.")
+        st.info("Fast electrons hit a tungsten target and produce X-rays. Bone absorbs more X-rays than lung.")
         st.latex(r"I = I_0 e^{-\mu x}")
-        st.caption("I0 = X-Rays in. I = X-Rays out. μ = How much body stops. x = Thickness. Bone = Big μ. Lung = Small μ.")
-        mu = st.slider("Tissue Density μ - Slide to Simulate", 0.1, 1.0, 0.3, 0.05)
+        st.caption("I₀ = incoming X-rays; I = transmitted X-rays; μ = absorption; x = thickness.")
+        mu = st.slider("Tissue absorption (μ)", 0.1, 1.0, 0.3, 0.05)
         x_arr = np.linspace(0, 20, 100); I_arr = np.exp(-mu * x_arr)
         fig, ax = white_fig()
         ax.plot(x_arr, I_arr, color="#1E40AF", linewidth=3, label=f"Your Tissue μ={mu}")
         ax.fill_between(x_arr, I_arr, alpha=0.15, color="#1E40AF")
         ax.plot(x_arr, np.exp(-0.8*x_arr), color="#9CA3AF", linestyle="--", label="Bone μ=0.8")
-        ax.set_xlabel("Thickness (cm)"); ax.set_ylabel("X-Rays Out I/I0"); ax.set_title("Simulated Graph - Beer-Lambert Law", fontweight="bold"); ax.grid(True, alpha=0.3); ax.legend()
+        ax.set_xlabel("Thickness (cm)"); ax.set_ylabel("X-rays transmitted"); ax.set_title("X-Ray Attenuation", fontweight="bold"); ax.grid(True, alpha=0.3); ax.legend()
         st.pyplot(fig)
-        st.success("Result: Bone stops more, looks bright. Lung stops less, looks dark.")
 
     # ===== 2. TPS =====
     elif nuclear_mirror == "TPS":
-        st.markdown("### 2. TPS — Absorbed Dose + Inverse Square Law")
+        st.markdown("### 2. TPS — Absorbed Dose + Beam Addition")
         st.image("TPS.jpg", caption="TPS Room - Real Photo", use_column_width=True)
-        st.info("**Nuclear Physics:** Dose = Energy given to body per kg. Unit is Gray (Gy). 1 Gy = 1 Joule / kg.")
-        st.success("**In Hospital:** TPS counts dose. We want more dose on bad part, less dose on good part.")
-        st.latex(r"D = \frac{E}{m} \quad , \quad D \propto \frac{1}{d^2} \quad , \quad D_{total} = D_1 + D_2 + ...")
-        n_beams = st.slider("Number of Beams - Slide to Simulate", 1, 9, 6, 1)
+        st.info("Dose is energy absorbed per kilogram. Contributions from different beams add together.")
+        st.latex(r"D = \frac{E}{m} \quad , \quad D_{total} = \sum_i D_i")
+        n_beams = st.slider("Number of beams", 1, 9, 6, 1)
         y = np.linspace(-5, 5, 500); I_y = (np.cos(y*2)**2) * np.exp(-y**2/8) * 100
         fig, ax = white_fig()
         ax.plot(y, I_y, color="#DC2626", linewidth=3); ax.fill_between(y, I_y, alpha=0.15, color="#DC2626")
-        ax.set_xlabel("Position"); ax.set_ylabel("Dose"); ax.set_title(f"Simulated Graph - {n_beams} Beams Meet = High Dose", fontweight="bold"); ax.grid(True, alpha=0.3)
+        ax.set_xlabel("Position"); ax.set_ylabel("Relative dose"); ax.set_title(f"Beam Overlap: {n_beams} Beams", fontweight="bold"); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
-        st.success(f"Result: With {n_beams} beams, dose adds up at one place.")
 
     # ===== 3. LINAC =====
     elif nuclear_mirror == "LINAC":
         st.markdown("### 3. LINAC — Electron Acceleration + Bremsstrahlung")
         st.image("linac.jpg", caption="Linac Machine - Real Photo", use_column_width=True)
-        st.info("**Nuclear Physics:** LINAC means Linear Accelerator. Electrons are made fast in a tube called Waveguide. They go almost as fast as light. Then they hit Tungsten and make X-Rays.")
-        st.success("**In Hospital:** LINAC makes high energy X-Rays. High energy goes deep inside body.")
-        st.latex(r"E = eV \quad , \quad E_{photon} = h f")
-        energy = st.slider("Electron Energy (MeV) - Slide to Simulate", 4, 18, 6, 1)
+        st.info("A waveguide accelerates electrons. They hit a target and produce X-rays; higher energy generally penetrates deeper.")
+        st.latex(r"E = eV")
+        energy = st.slider("Electron energy (MeV)", 4, 18, 6, 1)
         lam_arr = np.array([4, 6, 10, 15, 18]); depth_arr = lam_arr * 1.5
         fig, ax = white_fig()
         ax.plot(lam_arr, depth_arr, marker="o", color="#1E40AF", linewidth=3, markersize=7)
-        ax.set_xlabel("Electron Energy (MeV)"); ax.set_ylabel("How Deep X-Ray Goes (cm)"); ax.set_title("Simulated Graph - More Energy = More Deep", fontweight="bold"); ax.grid(True, alpha=0.3)
+        ax.set_xlabel("Electron energy (MeV)"); ax.set_ylabel("Relative penetration"); ax.set_title("Energy and Penetration", fontweight="bold"); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
-        st.success("Result: More energy = Goes more deep.")
 
     # ===== 4. COBALT =====
     elif nuclear_mirror == "Cobalt-60":
         st.markdown("### 4. Cobalt-60 — Radioactive Decay + Gamma Emission")
         st.image("cobalt 60.jpg", caption="Cobalt 60 Room - Real Photo", use_column_width=True)
-        st.info("**Nuclear Physics:** Cobalt-60 breaks by itself. It gives Beta and becomes Nickel-60. Nickel gives 2 Gamma Rays: 1.17 MeV and 1.33 MeV. These Gammas are used for treatment.")
-        st.success("**In Hospital:** Cobalt needs no electricity. It gives radiation all the time. Half-Life = 5.27 years.")
+        st.info("Cobalt-60 decays to nickel-60 and emits gamma rays of 1.17 and 1.33 MeV. Its half-life is 5.27 years.")
         st.latex(r"^{60}Co \rightarrow ^{60}Ni + \beta^- + \gamma_1 + \gamma_2")
-        st.latex(r"N = N_0 e^{-\lambda t} \quad , \quad T_{1/2} = 5.27 \text{ years}")
-        years = st.slider("Time Passed (Years) - Slide to Simulate Decay", 0, 15, 0, 1)
+        st.latex(r"N = N_0 e^{-\lambda t}")
+        years = st.slider("Years elapsed", 0, 15, 0, 1)
         left = 100 * (0.5 ** (years / 5.27))
         st.metric("Cobalt Left", f"{left:.1f} %", f"After {years} years")
         t_arr = np.linspace(0, 15, 100); n_arr = 100 * (0.5 ** (t_arr / 5.27))
         fig, ax = white_fig()
         ax.plot(t_arr, n_arr, color="#DC2626", linewidth=3); ax.fill_between(t_arr, n_arr, alpha=0.15, color="#DC2626")
-        ax.set_xlabel("Time (Years)"); ax.set_ylabel("Cobalt Left (%)"); ax.set_title("Simulated Graph - Decay Curve", fontweight="bold"); ax.grid(True, alpha=0.3)
+        ax.set_xlabel("Years"); ax.set_ylabel("Cobalt remaining (%)"); ax.set_title("Cobalt-60 Decay", fontweight="bold"); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
-        st.success("Result: Cobalt gives radiation by decay itself. Simple and cheap.")
 
     # ===== 5. CSI =====
     else:
         st.markdown("### 5. CSI Junction — Dose Adding + Feathering")
         st.image("linac.jpg", caption="CSI Treatment - Linac Room", use_column_width=True)
-        st.info("**Nuclear Physics:** In CSI, Brain field and Spine field meet at one line. If they overlap, that place gets double dose = Hot Spot. If gap, less dose = Cold Spot.")
-        st.success("**In Hospital:** We move the meeting line a little every day. This is called Feathering.")
+        st.info("Brain and spine fields meet at a junction. A gap lowers overlap; an overlap raises it. Feathering shifts the junction between fractions.")
         st.latex(r"D_{total} = D_1 + D_2")
-        gap = st.slider("Gap / Overlap (cm) - Slide to Simulate", -1.0, 1.0, 0.0, 0.1)
+        gap = st.slider("Junction offset (cm)", -1.0, 1.0, 0.0, 0.1)
         x = np.linspace(-3, 3, 300); b1 = np.exp(-((x+gap/2+1)**2)/0.5); b2 = np.exp(-((x-gap/2-1)**2)/0.5); total = b1 + b2
         fig, ax = white_fig()
         ax.plot(x, b1, color="#DC2626", linestyle="--", label="Brain Field", linewidth=2)
         ax.plot(x, b2, color="#111827", linestyle="--", label="Spine Field", linewidth=2)
         ax.plot(x, total, color="#D4AF37", linewidth=3, label="Total Dose")
         ax.fill_between(x, total, alpha=0.15, color="#D4AF37")
-        ax.set_xlabel("Position"); ax.set_ylabel("Dose"); ax.set_title(f"Simulated Graph - Gap {gap} cm", fontweight="bold"); ax.legend(); ax.grid(True, alpha=0.3)
+        ax.set_xlabel("Position"); ax.set_ylabel("Relative dose"); ax.set_title(f"Junction Offset: {gap} cm", fontweight="bold"); ax.legend(); ax.grid(True, alpha=0.3)
         st.pyplot(fig)
-        if gap == 0:
-            st.success("Perfect - No Hot / Cold Spot")
-        elif gap > 0:
-            st.error(f"Gap {gap} cm = Cold Spot - Less Dose")
-        else:
-            st.error(f"Overlap {abs(gap)} cm = Hot Spot - More Dose")
 
     st.markdown("---")
-    st.markdown("**Summary Table - Nuclear Physics Laws:**")
+    st.markdown("**Quick Summary**")
     st.table({
-        "Law / Principle": ["Bremsstrahlung", "Characteristic Radiation", "Beer-Lambert Law", "Absorbed Dose", "Inverse Square Law", "Electron Acceleration", "Radioactive Decay", "Half-Life", "Gamma Emission"],
-        "Formula": ["Electron slows → X-Ray", "Inner electron out → X-Ray", "I = I0 e^-μx", "D = E/m", "I ∝ 1/d²", "E = eV", "N = N0 e^-λt", "T1/2 = 5.27 years", "1.17 + 1.33 MeV"],
-        "Used In": ["CT Sim, LINAC", "CT Sim", "CT Sim", "TPS", "TPS, Cobalt, LINAC", "LINAC", "Cobalt-60", "Cobalt-60", "Cobalt-60"]
+        "Topic": ["CT", "TPS", "LINAC", "Cobalt-60", "CSI"],
+        "Key idea": ["Tissues absorb X-rays differently.", "Beam doses add together.", "Fast electrons produce X-rays.", "Activity halves every 5.27 years.", "Fields meet at a junction."]
     })
     st.markdown("""
     <div style="background:white; border:1px solid #CCCCCC; border-top:4px solid #D4AF37; padding:20px; border-radius:12px; text-align:center;">
-      <div style="font-size:18px; font-weight:800; color:black;">Virtual RT Mirror: Exploring Nuclear Physics Principles Behind Radiotherapy Through Simulation</div>
+      <div style="font-size:18px; font-weight:800; color:black;">Virtual RT Mirror — Radiotherapy Physics Basics</div>
       <div style="font-size:12px; color:#92400E; font-weight:700; margin-top:8px;">DEVELOPED BY: NAHEED | BS PHYSICS</div>
     </div>
     """, unsafe_allow_html=True) 
