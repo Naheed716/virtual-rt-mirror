@@ -214,9 +214,7 @@ if page == "AI Tutor":
         placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"; voice_label = "Voice Tutor - Roman Urdu"; mic_text = "Bolain"
 
     st.warning(
-        "Tutor questions are sent to the external Pollinations service. "
         "Do not enter patient names, health information, or other sensitive data. "
-        "Browser speech recognition may also be processed by your browser provider."
     )
     external_tutor_consent = st.checkbox(
         "I understand and want to use the external AI tutor.",
