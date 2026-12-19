@@ -2,13 +2,22 @@ import streamlit as st
 import streamlit.components.v1 as components
 import math
 import io
-import urllib.parse
 import requests
 import pydicom
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import base64
+from dicom_utils import (
+    DICOMValidationError,
+    contour_matches_slice,
+    dicom_to_pixels,
+    load_dicom_series,
+    validate_rtstruct_for_series,
+)
+from physics_utils import calculate_educational_mu, cobalt_decay, example_pdd
+from qa_utils import cobalt_demo_qa_status, linac_demo_qa_status
+from tutor_utils import MAX_QUESTION_CHARACTERS, fetch_tutor_answer
 
 # --- 1. SAB SE PEHLE YE HONA CHAHIYE ---
 st.set_page_config(
@@ -28,7 +37,10 @@ def img_to_base64(path):
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-st.markdown("""<div style="background: #FFF3CD; border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; padding: 10px 14px; border-radius: 10px; color: #000000; font-size: 13.5px;"><b>⚠️ Disclaimer:</b>This app is an Educational Demo Only — Not for Real Treatment).</div>""", unsafe_allow_html=True)
+st.warning(
+    "Educational demonstration only. This app does not provide clinical dose "
+    "calculations, clinical treatment planning, clinical machine QA, or clinical approval."
+)
 # ✨ STABLE NAV BAR - No Flicker
 if "page" not in st.session_state:
     st.session_state.page = "Main App"
@@ -61,9 +73,9 @@ if page == "VR Mode":
     with c2:
         vr_couch = st.slider("Couch X-Y", -1.0, 1.0, 0.0, 0.1, key="vr_c_final")
     with c3:
-        vr_beam = st.toggle("BEAM ON", value=False, key="vr_b_final")
+        vr_beam = st.toggle("Show simulated beam", value=False, key="vr_b_final")
 
-    beam_label = "BEAM ON" if vr_beam else "BEAM OFF"
+    beam_label = "SIMULATED BEAM ON" if vr_beam else "SIMULATED BEAM OFF"
     beam_op = "0.9" if vr_beam else "0.0"
     beam_col = "0xff0000" if vr_beam else "0x333333"
 
@@ -167,6 +179,19 @@ if page == "AI Tutor":
         ai_instruction = "Jawab Roman Urdu me do. Pehle Definition, phir Clinical Significance, phir Example. Max 120 words. ** ya * ya # bilkul mat use karo. Agar user haal chaal pooche to dost ki tarah jawab do."
         placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"; voice_label = "Voice Tutor - Roman Urdu"; mic_text = "🎤 - Bolain"
 
+    st.warning(
+        "Tutor questions are sent to the external Pollinations service. "
+        "Do not enter patient names, health information, or other sensitive data. "
+        "Browser speech recognition may also be processed by your browser provider."
+    )
+    external_tutor_consent = st.checkbox(
+        "I understand and want to use the external AI tutor.",
+        key="external_tutor_consent",
+    )
+    if not external_tutor_consent:
+        st.info("Enable the checkbox to use text or voice tutoring.")
+        st.stop()
+
     st.markdown(f"### {voice_label}")
 
     # ---- 2. VOICE TUTOR - ENGLISH US / URDU PK ----
@@ -179,11 +204,19 @@ if page == "AI Tutor":
     </div>
     <script>
     const SPEAK_LANG = '{speak_lang}'; const LANG_KEY = '{lang_key}'; const AI_INST = `{ai_instruction}`;
+    const MAX_QUESTION_LENGTH = {MAX_QUESTION_CHARACTERS};
     const micBtn=document.getElementById('micBtn'), stopBtn=document.getElementById('stopBtn');
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=new SR(); rec.lang='{rec_lang}'; rec.interimResults=false;
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){{
+      micBtn.disabled=true;
+      micBtn.innerText="Voice unavailable";
+      document.getElementById('youSaid').innerText="This browser does not support speech recognition.";
+    }}
+    let rec = SR ? new SR() : null;
+    if(rec){{ rec.lang='{rec_lang}'; rec.interimResults=false; }}
     let ALL_VOICES = [];
-    function loadVoices(){{ ALL_VOICES = window.speechSynthesis.getVoices(); }}
-    window.speechSynthesis.onvoiceschanged = loadVoices; loadVoices();
+    function loadVoices(){{ if(window.speechSynthesis) ALL_VOICES = window.speechSynthesis.getVoices(); }}
+    if(window.speechSynthesis){{ window.speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }}
     function cleanForSpeech(t){{ return t.replace(/\\*\\*/g,'').replace(/\\*/g,'').replace(/#/g,'').replace(/\\//g,' ya ').replace(/\\n/g,'. '); }}
     function pickVoice(){{
       if(SPEAK_LANG === 'en-US'){{
@@ -204,21 +237,24 @@ if page == "AI Tutor":
                ALL_VOICES.find(v => v.lang === 'ur');
       }}
     }}
-    function speak(t){{ window.speechSynthesis.cancel(); let u = new SpeechSynthesisUtterance(cleanForSpeech(t)); u.lang = SPEAK_LANG; u.rate = 0.9; u.pitch = 1.0; let v = pickVoice(); if(v) u.voice = v; window.speechSynthesis.speak(u); }}
-    micBtn.onclick=()=>{{ document.getElementById('youSaid').innerText="Listening... / Sun rahi hoon..."; micBtn.innerText="🔴 Recording..."; rec.start(); }};
-    stopBtn.onclick=()=>{{ window.speechSynthesis.cancel(); try{{rec.stop();}}catch(e){{}} micBtn.innerText="{mic_text}"; }};
-    rec.onresult=async(e)=>{{
+    function speak(t){{ if(!window.speechSynthesis || typeof SpeechSynthesisUtterance==='undefined') return; window.speechSynthesis.cancel(); let u = new SpeechSynthesisUtterance(cleanForSpeech(t)); u.lang = SPEAK_LANG; u.rate = 0.9; u.pitch = 1.0; let v = pickVoice(); if(v) u.voice = v; window.speechSynthesis.speak(u); }}
+    micBtn.onclick=()=>{{ if(!rec) return; document.getElementById('youSaid').innerText="Listening... / Sun rahi hoon..."; micBtn.innerText="🔴 Recording..."; try{{rec.start();}}catch(e){{ document.getElementById('youSaid').innerText="Microphone could not start. Please try again."; micBtn.innerText="{mic_text}"; }} }};
+    stopBtn.onclick=()=>{{ if(window.speechSynthesis) window.speechSynthesis.cancel(); if(rec){{ try{{rec.stop();}}catch(e){{}} }} micBtn.innerText="{mic_text}"; }};
+    if(rec) rec.onresult=async(e)=>{{
       const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="{mic_text}"; document.getElementById('aiSaid').innerText="Thinking... / Soch rahi hoon...";
+      if(q.length>MAX_QUESTION_LENGTH){{ document.getElementById('aiSaid').innerText="Please keep the question under "+MAX_QUESTION_LENGTH+" characters."; return; }}
       let lowQ = q.toLowerCase();
       if(lowQ.includes('yaar')||lowQ.includes('kya haal')||lowQ.includes('kese ho')||lowQ.includes('kaise ho')||lowQ.includes('hi')||lowQ.includes('hello')||lowQ.includes('salam')||lowQ.includes('how are you')){{
         let g = LANG_KEY==='ur' ? 'یار میں بالکل ٹھیک ہوں، تم سناؤ؟ آج آر ٹی میں کیا پڑھنا ہے؟' : (LANG_KEY==='roman' ? 'Yaar main bilkul theek hun, tum sunao? Aaj RT me kya parhna hai?' : 'I am doing great, how are you? What do you want to learn today?');
         document.getElementById('aiSaid').innerText="AI: "+g; speak(g); return;
       }}
       const prompt=`You are Radiotherapy Physics professor. Only answer about Radiotherapy, CT Sim, TPS, LINAC, Cobalt-60, CSI, Optics. ${{AI_INST}} Question: ${{q}}`;
-      try{{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)); let a=await r.text(); a = cleanForSpeech(a); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }}
-      catch(err){{ document.getElementById('aiSaid').innerText="Error - Internet check karo, dobara try karo"; }}
+      const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),20000);
+      try{{ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt),{{signal:controller.signal}}); if(!r.ok) throw new Error("Tutor service unavailable"); let a=await r.text(); a = cleanForSpeech(a.slice(0,4000)); document.getElementById('aiSaid').innerText="AI: "+a; speak(a); }}
+      catch(err){{ document.getElementById('aiSaid').innerText="Tutor unavailable or timed out. Please try again later."; }}
+      finally{{ clearTimeout(timer); }}
     }};
-    rec.onerror=(e)=>{{ document.getElementById('youSaid').innerText="Mic Error: "+e.error+" - Dobara try karain"; micBtn.innerText="{mic_text}"; }};
+    if(rec) rec.onerror=(e)=>{{ document.getElementById('youSaid').innerText="Mic Error: "+e.error+" - Dobara try karain"; micBtn.innerText="{mic_text}"; }};
     </script>
     """, height=300)
 
@@ -241,13 +277,12 @@ if page == "AI Tutor":
                     else: ans = "I am doing great, how are you? What do you want to learn today?"
                 else:
                     try:
-                        full_prompt = f"You are an Advanced Radiotherapy Physics professor. {ai_instruction} Question: {prompt}"
-                        encoded = urllib.parse.quote(full_prompt)
-                        r = requests.get(f"https://text.pollinations.ai/{encoded}", timeout=30)
-                        ans = r.text.strip() or "No answer, dobara try karo."
+                        ans = fetch_tutor_answer(prompt, ai_instruction)
                         ans = ans.replace("**","").replace("*","").replace("#","").replace("/"," ya ")
-                    except Exception as e:
-                        ans = f"Error: {e} - Internet check kar ke dobara try karo"
+                    except ValueError:
+                        ans = f"Please keep the question between 1 and {MAX_QUESTION_CHARACTERS} characters."
+                    except requests.RequestException:
+                        ans = "Tutor unavailable or timed out. Please try again later."
                 st.markdown(ans)
                 st.session_state.messages.append({"role": "assistant", "content": ans})
 
@@ -355,31 +390,36 @@ if "PART 1" in part:
         st.markdown(f'<img src="{img_ct}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
         
         # --- REAL DICOM OPTION ---
-        ct_mode = st.radio("CT Type", ["Simulated CT (Drawing)", "Real DICOM CT (Upload)"], horizontal=True)
+        ct_mode = st.radio("CT Type", ["Simulated CT (Drawing)", "DICOM CT Preview (Upload)"], horizontal=True)
 
-    if ct_mode == "Real DICOM CT (Upload)":
+    if ct_mode == "DICOM CT Preview (Upload)":
+        st.warning("Educational demo only. Do not upload identifiable or sensitive patient data.")
         st.info("Apni poori CT ke saare .dcm files ek saath select karo")
         uploaded_files = st.file_uploader("CT DICOM Upload Karo", type=["dcm"], accept_multiple_files=True)
         
         if uploaded_files:
-            datasets = []
-            for f in uploaded_files:
-                try:
-                    ds = pydicom.dcmread(f)
-                    datasets.append(ds)
-                except:
-                    pass
-            
-            datasets = sorted(datasets, key=lambda x: float(x.get('SliceLocation', 0)))
+            try:
+                datasets = load_dicom_series(uploaded_files)
+            except DICOMValidationError as exc:
+                st.error(str(exc))
+                st.stop()
+            if not datasets:
+                st.error("No valid CT DICOM files were found.")
+                st.stop()
             
             slice_num = st.slider("Real Slice Badlo", 0, len(datasets)-1, len(datasets)//2)
             ds = datasets[slice_num]
             
             window = st.selectbox("Window", ["Brain", "Lung", "Bone", "Soft Tissue"])
             
-            img = ds.pixel_array.astype(float)
-            if 'RescaleSlope' in ds:
-                img = img * float(ds.RescaleSlope) + float(ds.get('RescaleIntercept', 0))
+            try:
+                img = ds.pixel_array.astype(float)
+                img = img * float(ds.get("RescaleSlope", 1)) + float(
+                    ds.get("RescaleIntercept", 0)
+                )
+            except (AttributeError, KeyError, TypeError, ValueError, RuntimeError):
+                st.error("This CT slice could not be decoded. Check the DICOM pixel data.")
+                st.stop()
             
             windows = {"Brain": (40, 80), "Lung": (-600, 1500), "Bone": (400, 1800), "Soft Tissue": (50, 350)}
             center, width = windows[window]
@@ -388,8 +428,8 @@ if "PART 1" in part:
             img = np.clip(img, low, high)
             img = ((img - low) / (high - low) * 255).astype(np.uint8)
             
-            st.image(img, caption=f"Real CT - Slice {slice_num+1} / {len(datasets)}", use_column_width=True)
-            st.write(f"Patient: {ds.get('PatientName', 'Anonymous')} | Thickness: {ds.get('SliceThickness', '')} mm")
+            st.image(img, caption=f"Uploaded CT - Slice {slice_num+1} / {len(datasets)}", use_column_width=True)
+            st.write(f"Patient: Anonymous | Thickness: {ds.get('SliceThickness', 'Unknown')} mm")
         # Agar file nahi hai to neeche wala simulated wala chalega
     if ct_mode == "Simulated CT (Drawing)":
         # --- YAHAN SE TUMHARA PURANA CT SIM CODE SHURU HOGA ---
@@ -405,7 +445,7 @@ if "PART 1" in part:
             bg = "white"; gtv_col = "#B45309"; gtv_alpha = 0.85; desc = "Post-Contrast Scan: 60–90 sec after contrast. Washout of tumor is seen. Difference between OAR and tumor becomes clear."
             enh = "Washout Phase"
         st.write(desc)
-        if st.button("ACQUIRE SCAN", use_container_width=True):
+        if st.button("ACQUIRE SIMULATED SCAN", use_container_width=True):
             st.success(f"{scan_type} acquired — Slice {slice_no}/20 — {p['site']} — {enh}")
             fig, ax = plt.subplots(figsize=(5, 5))
             fig.patch.set_facecolor('white'); ax.set_facecolor(bg)
@@ -437,26 +477,8 @@ if "PART 1" in part:
 
 # ---------- Helper 1: DICOM Loader ----------
 def load_ct_series(uploaded_files):
-    """Loads CT series and sorts by SliceLocation."""
-    datasets = []
-    for f in uploaded_files:
-        try:
-            f.seek(0)
-            ds = pydicom.dcmread(io.BytesIO(f.read()))
-            datasets.append(ds)
-        except Exception as e:
-            st.warning(f"One CT file skipped: {e}")
-
-    def _slice_loc(ds):
-        try:
-            if hasattr(ds, 'SliceLocation'):
-                return float(ds.SliceLocation)
-            if hasattr(ds, 'ImagePositionPatient'):
-                return float(ds.ImagePositionPatient[2])
-            return float(ds.get('InstanceNumber', 0))
-        except:
-            return 0.0
-    return sorted(datasets, key=_slice_loc)
+    """Loads and sorts a CT series from uploaded DICOM files."""
+    return load_dicom_series(uploaded_files)
 
 def apply_window(ds, center=-10, width=400):
     """Converts HU values to 0-255 image using windowing."""
@@ -487,7 +509,7 @@ def plot_dvh(patient, p, dose, oar_dose, beam_type):
     ax.plot(x, 100/(1+np.exp((x-oar_dose)/4)), color="#B45309", linewidth=2.5, label=f"{p['oar']} — {oar_dose} Gy")
     ax.set_xlim(0, 80); ax.set_ylim(0, 105)
     ax.set_xlabel("Dose (Gy)"); ax.set_ylabel("Volume (%)")
-    ax.set_title(f"DVH — {patient} — {beam_type}", fontweight="bold", color="black")
+    ax.set_title(f"Illustrative DVH — {patient} — {beam_type}", fontweight="bold", color="black")
     ax.grid(True, linestyle="--", alpha=0.3, color="#CCCCCC")
     ax.legend(frameon=True, facecolor="white", edgecolor="black", labelcolor="black")
     return fig
@@ -500,17 +522,26 @@ if "PART 1" in part and mirror == "B — TPS":
     img_tps = img_to_base64("TPS.jpg")
     st.markdown(f'<img src="{img_tps}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
             
-    st.caption("In TPS: Doctor's contour + Physicist's plan + Dose check — all in one place.")
-    tps_mode = st.radio("TPS Type", ["Simulated TPS", "Real TPS - Marking (RTSTRUCT)"], horizontal=True)
+    st.caption("Educational demonstrations of planning concepts; no patient treatment plan is produced.")
+    st.warning(
+        "Simulated dose wash, DVH, OAR values, and monitor-unit output are "
+        "illustrative placeholders only; they are not clinical calculations or plan checks."
+    )
+    tps_mode = st.radio("TPS Type", ["Simulated TPS", "RTSTRUCT Overlay (Upload)"], horizontal=True)
 
     # ----- 1. REAL TPS -----
-    if tps_mode == "Real TPS - Marking (RTSTRUCT)":
+    if tps_mode == "RTSTRUCT Overlay (Upload)":
+        st.warning("Educational demo only. Do not upload identifiable or sensitive patient data.")
         st.info("First upload CT, then upload the RTSTRUCT file (RS...dcm)")
         ct_files = st.file_uploader("1. Upload CT DICOM", type=["dcm"], accept_multiple_files=True, key="tps_ct")
         rs_file = st.file_uploader("2. Upload RTSTRUCT File (Only 1 file)", type=["dcm"], key="tps_rs")
 
         if ct_files and rs_file:
-            ct_datasets = load_ct_series(ct_files)
+            try:
+                ct_datasets = load_ct_series(ct_files)
+            except DICOMValidationError as exc:
+                st.error(str(exc))
+                st.stop()
             if not ct_datasets:
                 st.error("No valid CT file found.")
                 st.stop()
@@ -518,10 +549,22 @@ if "PART 1" in part and mirror == "B — TPS":
             try:
                 rs_file.seek(0)
                 rs = pydicom.dcmread(io.BytesIO(rs_file.read()))
-            except Exception as e:
-                st.error(f"RTSTRUCT could not be read: {e}")
+            except (OSError, pydicom.errors.InvalidDicomError, ValueError, AttributeError):
+                st.error("The structure file could not be read as DICOM.")
                 st.stop()
 
+            try:
+                validate_rtstruct_for_series(rs, ct_datasets)
+            except DICOMValidationError as exc:
+                st.error(str(exc))
+                st.stop()
+
+            if not hasattr(rs, "StructureSetROISequence") or not hasattr(rs, "ROIContourSequence"):
+                st.error("RTSTRUCT is missing its ROI definitions or contours.")
+                st.stop()
+            if not rs.StructureSetROISequence or not rs.ROIContourSequence:
+                st.error("RTSTRUCT contains no ROI definitions or contours to display.")
+                st.stop()
             roi_names = {roi.ROINumber: roi.ROIName for roi in rs.StructureSetROISequence}
             st.write("--- **Structures Found:** ---")
             for name in roi_names.values():
@@ -530,7 +573,11 @@ if "PART 1" in part and mirror == "B — TPS":
             selected_roi = st.multiselect("Which Marking to Show?", list(roi_names.values()), default=list(roi_names.values()))
             slice_no = st.slider("Change Slice", 0, len(ct_datasets)-1, len(ct_datasets)//2)
             ds = ct_datasets[slice_no]
-            img = apply_window(ds, center=40, width=400)
+            try:
+                img = apply_window(ds, center=40, width=400)
+            except (AttributeError, KeyError, TypeError, ValueError, RuntimeError):
+                st.error("This CT slice could not be decoded. Check the DICOM pixel data.")
+                st.stop()
 
             fig, ax = plt.subplots(figsize=(6, 6))
             ax.imshow(img, cmap='gray')
@@ -542,26 +589,25 @@ if "PART 1" in part and mirror == "B — TPS":
                 if roi_name not in selected_roi or not hasattr(roi_contour, 'ContourSequence'):
                     continue
                 for contour in roi_contour.ContourSequence:
-                    if hasattr(contour, 'ContourImageSequence'):
-                        if contour.ContourImageSequence[0].ReferencedSOPInstanceUID != ds.SOPInstanceUID:
-                            continue
-                    data = np.array(contour.ContourData).reshape(-1, 3)
-                    ipp = np.array(ds.ImagePositionPatient)
-                    spacing = np.array(ds.PixelSpacing)
-                    px = (data[:, 0] - ipp[0]) / spacing[0]
-                    py = (data[:, 1] - ipp[1]) / spacing[1]
+                    if not contour_matches_slice(contour, ds):
+                        continue
+                    try:
+                        px, py = dicom_to_pixels(contour.ContourData, ds)
+                    except DICOMValidationError as exc:
+                        st.error(str(exc))
+                        st.stop()
                     c = get_roi_color(roi_name, color_map)
                     label = roi_name if roi_name not in seen else None
                     seen.add(roi_name)
                     ax.plot(px, py, color=c, linewidth=2, label=label)
 
-            ax.set_title(f"Real TPS — Slice {slice_no+1} / {len(ct_datasets)} | {p['site']}")
+            ax.set_title(f"RTSTRUCT Overlay — Slice {slice_no+1} / {len(ct_datasets)}")
             ax.axis('off')
             if seen:
                 ax.legend()
             st.pyplot(fig)
-            st.success("This is the real TPS marking — the contour made by the doctor.Got it na!")
-            st.caption("In RTSTRUCT, contours are in DICOM coordinates (mm), so they are converted to pixels using ImagePositionPatient and PixelSpacing.")
+            st.info("Uploaded RTSTRUCT contours displayed on the selected CT slice; this is not a treatment-planning system.")
+            st.caption("Contours are mapped using DICOM patient coordinates, image orientation, and pixel spacing. Verify all images and contours in a validated DICOM viewer.")
 
             st.stop()
 
@@ -569,6 +615,7 @@ if "PART 1" in part and mirror == "B — TPS":
     dose = st.slider("Prescription Dose (Gy)", 30, 70, p["dose"], 5)
     beam_type = st.selectbox("Beam Technique", ["VMAT — 2 Arcs", "IMRT — 5 Fields", "3D-CRT — 3 Fields", "SRS / SBRT — 1-2 Fractions"])
     tech_factor = {"VMAT — 2 Arcs": 0.38, "IMRT — 5 Fields": 0.45, "3D-CRT — 3 Fields": 0.58, "SRS / SBRT — 1-2 Fractions": 0.30}[beam_type]
+    oar_dose = round(p["limit"] * tech_factor, 1)
     if "VMAT" in beam_type:
         st.caption("VMAT - Machine moves in circle. For Brain, Head-Neck, Pelvis.")
     elif "IMRT" in beam_type:
@@ -577,7 +624,6 @@ if "PART 1" in part and mirror == "B — TPS":
         st.caption("SRS / SBRT - Very sharp high dose. For very small Brain tumor. In 1-2 days only.")
     else:
         st.caption("3D-CRT - 3 beams. Simple. For Breast, Abdomen.")
-        oar_dose = round(p["limit"] * tech_factor, 1)
 
     if patient == "CSI":
         st.warning("CSI — 3 Fields: Brain + Upper Spine + Lower Spine. Check Junction carefully.")
@@ -608,21 +654,17 @@ if "PART 1" in part and mirror == "B — TPS":
     ax0.add_patch(patches.Circle(p["gtv"], 0.8, facecolor="#DC2626", alpha=0.95))
     ax0.text(p["gtv"][0], p["gtv"][1], f"{dose} Gy", ha="center", va="center", fontsize=10, fontweight="bold", color="white")
     ax0.set_xlim(-7, 7); ax0.set_ylim(-7, 7); ax0.set_aspect("equal")
-    ax0.set_title(f"Dose Wash — {dose} Gy — {beam_type}", fontsize=11, fontweight="bold", color="black"); ax0.axis("off")
+    ax0.set_title(f"Illustrative Dose Wash — {dose} Gy — {beam_type}", fontsize=11, fontweight="bold", color="black"); ax0.axis("off")
     st.pyplot(fig0)
-    oar_dose = 20.5
-    p = {"oar": "Brainstem / Optic", "limit": 54}
-    if oar_dose < p["limit"]:
-        st.success(f"PTV 95% PASS | {p['oar']} = {oar_dose} Gy < {p['limit']} Gy PASS")
-    else:
-        st.error(f"OAR FAIL - {oar_dose} Gy > {p['limit']} Gy - Revise plan, try VMAT.")
+    st.info(
+        f"Illustrative model output only: example {p['oar']} value = {oar_dose} Gy "
+        f"(demo reference value = {p['limit']} Gy). No pass/fail "
+        "or clinical dose assessment is performed."
+    )
     
     st.pyplot(plot_dvh(patient, p, dose, oar_dose, beam_type))
-    st.caption("**How to read DVH:** PTV curve should NOT fall early (means full tumor got dose), OAR curve SHOULD fall early (means OAR is spared).")
-
-    if st.button("✦ APPROVE PLAN", use_container_width=True, key="approve_tps"):
-        st.balloons(); st.success("✧ Plan Approved — Signed by Physicist")
-        # ======================================================
+    st.caption("Synthetic DVH curves for teaching only; they are not calculated from patient anatomy or dose grids.")
+    st.info("This demonstration cannot generate, approve, or validate a treatment plan.")
 # MU CALCULATOR
 # ======================================================
 if "PART 1" in part and mirror == "B — TPS":
@@ -642,24 +684,14 @@ if "PART 1" in part and mirror == "B — TPS":
         dose_per_mu = st.number_input("3. Dose per 1 MU (cGy/MU)", min_value=0.5, max_value=2.0, value=1.0, step=0.1, key="mu_per")
         st.caption("Usually 1.0")
 
-    # --- Simple PDD Logic ---
-    # As Depth increases, PDD decreases, MU increases
-    if depth <= 1.5:
-        pdd = 100.0
-    elif depth <= 5.0:
-        pdd = 100.0 - (depth - 1.5) * 4.0
-    elif depth <= 10.0:
-        pdd = 86.0 - (depth - 5.0) * 3.0
-    else:
-        pdd = 71.0 - (depth - 10.0) * 2.0
-
-    pdd = max(pdd, 20.0)
+    # Educational PDD approximation shared with tests and the graph.
+    pdd = example_pdd(depth)
+    st.caption("Educational approximation only — not for clinical monitor-unit calculation.")
 
     if st.button("Calculate MU", use_container_width=True, key="mu_calc_btn"):
-        # Formula: MU = Dose / (PDD/100 * Dose per MU)
-        mu = prescribed_dose / ((pdd / 100.0) * dose_per_mu)
+        mu, pdd = calculate_educational_mu(prescribed_dose, depth, dose_per_mu)
 
-        st.success(f"✅ You will need **{mu:.0f} MU**")
+        st.info(f"Illustrative MU estimate: **{mu:.0f} MU** — not for clinical use.")
 
         m1, m2, m3 = st.columns(3)
         with m1:
@@ -680,7 +712,10 @@ if "PART 1" in part and mirror == "B — TPS":
         import numpy as np
         import matplotlib.pyplot as plt
         depths = np.linspace(0, 20, 20)
-        mus = [prescribed_dose / (((100 - d*3.5)/100) * dose_per_mu) if d < 20 else 300 for d in depths]
+        mus = [
+            calculate_educational_mu(prescribed_dose, d, dose_per_mu)[0]
+            for d in depths
+        ]
         fig, ax = plt.subplots(figsize=(5, 2.5))
         ax.plot(depths, mus, color="#D4AF37", linewidth=2, marker="o", markersize=3)
         ax.axvline(depth, color="red", linestyle="--", label=f"Your Depth: {depth} cm")
@@ -698,15 +733,15 @@ if "PART 1" in part and mirror == "B — TPS":
 # ======================================================
 if "PART 1" in part and mirror in ("C — LINAC", "D — Cobalt-60"):
     st.markdown("---")
-    st.subheader("Treatment Record - Fraction Tracker")
-    st.info(" Patient comes daily. One fraction per day. This is the record of how much treatment is done and how much is left.")
+    st.subheader("Example Fraction Tracker")
+    st.info("Illustrative fraction arithmetic only; this is not a patient treatment record.")
 
     # Safe values - will not crash even if p is changed
     safe_fx = int(p.get("fx", 25))
     safe_dose = int(p.get("dose", 50))
 
-    total_fx = st.slider("Total Fractions Prescribed", 1, 35, safe_fx, key="fx_total")
-    done_fx = st.slider("Fractions Completed Today (Day)", 0, total_fx, 1, key="fx_done")
+    total_fx = st.slider("Example Total Fractions", 1, 35, safe_fx, key="fx_total")
+    done_fx = st.slider("Example Fractions Completed", 0, total_fx, 1, key="fx_done")
 
     dose_per_fx = round(safe_dose / total_fx, 2)
     given_dose = round(dose_per_fx * done_fx, 2)
@@ -744,12 +779,6 @@ def get_field_info(x1, x2, y1, y2):
     else:
         sym = f"Asymmetric Field - Shift {shift_x:.1f} cm X, {shift_y:.1f} cm Y"
     return field_x, field_y, sym, shift_x, shift_y
-
-def cobalt_decayed_rate(years, init_rate=2.0, half_life=5.27):
-    return init_rate * (0.5 ** (years / half_life))
-
-def check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8):
-    return (98 <= q1 <= 102) and (q2 <= 3) and (q3 <= 2) and (q4 <= 1) and (q5 <= 2) and q6 and q7 and q8
 
 # ======================================================
 # WORKING DIAGRAM - LINAC
@@ -798,11 +827,11 @@ def plot_varian_linac(gantry, field_x, field_y, beam_on, cbct, energy="6 MV", co
         ax.plot([dx, px - half_w], [dy, py + 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
         ax.plot([dx, px + half_w], [dy, py + 0.5], color="#D4AF37", linewidth=2, alpha=0.7)
         ax.add_patch(patches.Polygon([[dx, dy], [px - half_w, py + 0.5], [px + half_w, py + 0.5]], facecolor="#D4AF37", alpha=0.22, edgecolor="#D4AF37"))
-        ax.text(7.5, 7.5, f"BEAM ON\n{energy}\n{field_x} x {field_y} cm\nGantry {gantry} deg", ha="center", fontsize=8, fontweight="bold", color="#92400E", bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
+        ax.text(7.5, 7.5, f"SIMULATED BEAM ON\n{energy}\n{field_x} x {field_y} cm\nGantry {gantry} deg", ha="center", fontsize=8, fontweight="bold", color="#92400E", bbox=dict(facecolor="white", edgecolor="#D4AF37", boxstyle="round,pad=0.4"))
     elif beam_on and not cbct:
-        ax.text(0, 7, "BEAM BLOCKED\nCBCT Not Matched", ha="center", fontsize=9, fontweight="bold", color="white", bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
+        ax.text(0, 7, "SIMULATED BEAM HIDDEN\nExample alignment not matched", ha="center", fontsize=9, fontweight="bold", color="white", bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
     else:
-        ax.text(7.5, 7.5, "BEAM OFF", ha="center", fontsize=8, fontweight="bold", color="#475569", bbox=dict(facecolor="white", edgecolor="#94A3B8", boxstyle="round,pad=0.4"))
+        ax.text(7.5, 7.5, "SIMULATED BEAM OFF", ha="center", fontsize=8, fontweight="bold", color="#475569", bbox=dict(facecolor="white", edgecolor="#94A3B8", boxstyle="round,pad=0.4"))
 
     ax.set_xlim(-15, 15)
     ax.set_ylim(-15, 15)
@@ -861,12 +890,12 @@ def plot_theratron_cobalt(gantry, field_x, field_y, beam_on, drawer_out, decayed
         ax.plot([dx, half_w], [dy, 0.5], color="#EAB308", linewidth=2, alpha=0.8)
         ax.add_patch(patches.Polygon([[dx, dy], [-half_w, 0.5], [half_w, 0.5]], facecolor="#FACC15", alpha=0.30, edgecolor="#EAB308"))
         ax.add_patch(patches.Polygon([[dx, dy], [-half_w - 0.6, 0.5], [half_w + 0.6, 0.5]], facecolor="#FACC15", alpha=0.10, edgecolor="none"))
-        ax.text(7.5, 7.5, f"BEAM ON\nCo-60  1.25 MeV\n{field_x} x {field_y} cm\n{decayed_rate:.2f} Gy/min", ha="center", fontsize=8, fontweight="bold", color="#92400E", bbox=dict(facecolor="white", edgecolor="#EAB308", boxstyle="round,pad=0.4"))
+        ax.text(7.5, 7.5, f"SIMULATED BEAM ON\nCo-60  1.25 MeV\n{field_x} x {field_y} cm\n{decayed_rate:.2f} Gy/min", ha="center", fontsize=8, fontweight="bold", color="#92400E", bbox=dict(facecolor="white", edgecolor="#EAB308", boxstyle="round,pad=0.4"))
         ax.text(0, 9.5, "PENUMBRA = Blurry Edges (Source 2 cm)", ha="center", fontsize=7, color="#92400E", fontweight="bold")
     elif beam_on and not drawer_out:
-        ax.text(0, 7, "BEAM BLOCKED\nDRAWER IN - Source in Shield", ha="center", fontsize=9, fontweight="bold", color="white", bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
+        ax.text(0, 7, "SIMULATED BEAM HIDDEN\nDrawer in - source in shield", ha="center", fontsize=9, fontweight="bold", color="white", bbox=dict(facecolor="#DC2626", edgecolor="black", boxstyle="round,pad=0.5"))
     else:
-        ax.text(7.5, 7.5, "BEAM OFF\nSource in Shield", ha="center", fontsize=8, fontweight="bold", color="#475569", bbox=dict(facecolor="white", edgecolor="#94A3B8", boxstyle="round,pad=0.4"))
+        ax.text(7.5, 7.5, "SIMULATED BEAM OFF\nSource in shield", ha="center", fontsize=8, fontweight="bold", color="#475569", bbox=dict(facecolor="white", edgecolor="#94A3B8", boxstyle="round,pad=0.4"))
 
     ax.set_xlim(-15, 15)
     ax.set_ylim(-15, 15)
@@ -884,41 +913,32 @@ if "PART 1" in part and mirror == "C — LINAC":
     st.markdown(f'<img src="{img_linac}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
 
-    linac_mode = st.radio("LINAC Type", ["Simulated LINAC", "Real LINAC - Varian TrueBeam"], horizontal=True, key="linac_c_mode")
+    linac_mode = st.radio("LINAC Example", ["Simulated LINAC", "Entered-Value Example"], horizontal=True, key="linac_c_mode")
 
-    if linac_mode == "Real LINAC - Varian TrueBeam":
-        st.info("Plan comes from TPS first, then CBCT match, then beam ON.")
+    if linac_mode == "Entered-Value Example":
+        st.info("Example controls only. This mode does not load a treatment plan or connect to a LINAC.")
         col_v1, col_v2, col_v3 = st.columns(3)
         with col_v1:
-            st.markdown("**1. Plan Load - DICOM Import**")
-            plan_id = st.text_input("Plan ID / Patient ID", "PT-2026-001", key="linac_c_plan")
-            case = st.selectbox("Select Patient", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"], key="linac_c_case")
-            ct_file = st.file_uploader("1. Upload CT DICOM - CT Sim se", type=["dcm"], key="linac_c_ct")
-            rs_file = st.file_uploader("2. Upload RS File - RT Structure Set", type=["dcm"], key="linac_c_rs")
-            rp_file = st.file_uploader("3. Upload RP File - RT Plan (TPS se)", type=["dcm"], key="linac_c_rp")
-            if ct_file:
-                st.success(f"CT Loaded: {ct_file.name}")
-            if rs_file:
-                st.success(f"RS Loaded: {rs_file.name} - PTV + OAR Contours mil gaye")
-            if rp_file:
-                st.success(f"RP Loaded: {rp_file.name} - Plan Linac ko mil gaya")
+            st.markdown("**1. Example Case**")
+            st.caption("DEMO-001 — no patient identifiers or DICOM plan are loaded.")
+            case = st.selectbox("Example Treatment Site", ["Brain", "Head and Neck", "CSI", "Left Breast", "Right Breast", "Abdomen", "Pelvis"], key="linac_c_case")
             auto_tech = {"Brain": "VMAT", "Head and Neck": "VMAT", "CSI": "VMAT", "Left Breast": "3D-CRT", "Right Breast": "3D-CRT", "Abdomen": "3D-CRT", "Pelvis": "VMAT"}
             technique = auto_tech[case]
-            st.success(f"For {case} patient, {technique} is used.")
+            st.info(f"Example technique label: {technique}")
         with col_v2:
-            st.markdown("**2. Imaging**")
-            imaging = st.selectbox("Imaging", ["CBCT", "kV-kV Pair", "MV Portal"], key="linac_c_imaging")
-            match_mm = st.slider("CBCT Match Shift (mm)", 0.0, 5.0, 0.8, 0.1, key="linac_c_match")
+            st.markdown("**2. Example Alignment**")
+            st.selectbox("Example Imaging Method", ["CBCT", "kV-kV Pair", "MV Portal"], key="linac_c_imaging")
+            match_mm = st.slider("Illustrative Match Shift (mm)", 0.0, 5.0, 0.8, 0.1, key="linac_c_match")
             if match_mm <= 2.0:
-                st.success(f"Shift {match_mm} mm - Within Tolerance")
+                st.info(f"{match_mm} mm is within this example range only.")
             else:
-                st.error(f"Shift {match_mm} mm - Re-setup Required")
+                st.warning(f"{match_mm} mm is outside this example range only.")
         with col_v3:
-            st.markdown("**3. Delivery**")
-            mu = st.number_input("Total MU", 0, 2000, 250, key="linac_c_mu")
-            dose_rate = st.slider("Dose Rate (MU/min)", 100, 2400, 600, 100, key="linac_c_rate")
-            st.write(f"Est. Time: {mu / dose_rate:.1f} min")
-            st.caption("FFF = Flattening Filter Free. Higher dose rate, shorter time, used in SRS / SBRT.")
+            st.markdown("**3. Example Timing**")
+            mu = st.number_input("Example MU", 0, 2000, 250, key="linac_c_mu")
+            dose_rate = st.slider("Example Rate (MU/min)", 100, 2400, 600, 100, key="linac_c_rate")
+            st.write(f"Illustrative time: {mu / dose_rate:.1f} min")
+            st.caption("Illustrative estimate only; not a delivery calculation.")
 
     # --- LINAC Controls: Gantry + Field X1 X2 Y1 Y2 + Energy + Couch ---
     st.markdown("### Machine Setup")
@@ -939,36 +959,37 @@ if "PART 1" in part and mirror == "C — LINAC":
     cy = st.slider("Couch Y (cm)", -10, 10, 0, key="linac_c_cy")
 
     # --- Beam Control ---
-    cbct = st.checkbox("CBCT Matched", value=True, key="linac_c_cbct")
+    cbct = st.checkbox("Example alignment marked as matched", value=True, key="linac_c_cbct")
     if not cbct:
-        st.warning("CBCT Not Matched - Beam will NOT turn ON")
+        st.warning("Example alignment is not marked as matched.")
     if "beam_on_state" not in st.session_state:
         st.session_state.beam_on_state = False
     b1, b2 = st.columns(2)
     with b1:
-        if st.button("BEAM ON", use_container_width=True, key="linac_c_beam_on"):
+        if st.button("SHOW SIMULATED BEAM", use_container_width=True, key="linac_c_beam_on"):
             if not cbct:
-                st.error("Cannot turn BEAM ON - CBCT Not Matched")
+                st.warning("Simulated beam remains hidden until the example alignment is marked matched.")
             else:
                 st.session_state.beam_on_state = True
     with b2:
-        if st.button("BEAM OFF", use_container_width=True, key="linac_c_beam_off"):
+        if st.button("HIDE SIMULATED BEAM", use_container_width=True, key="linac_c_beam_off"):
             st.session_state.beam_on_state = False
     beam_on = st.session_state.beam_on_state
     if beam_on and cbct:
-        st.success(f"Beam is ON - {field_x} x {field_y} cm at Gantry {gantry} deg - {energy}")
+        st.info(f"Simulated beam shown - {field_x} x {field_y} cm at Gantry {gantry} deg - {energy}. No machine is connected.")
     elif beam_on and not cbct:
-        st.error("Beam BLOCKED - CBCT Not Matched")
+        st.info("Simulated beam hidden because the example alignment is not marked matched.")
     else:
-        st.info("Beam is OFF")
+        st.info("Simulated beam is hidden. No machine is connected.")
 
     st.pyplot(plot_varian_linac(gantry, field_x, field_y, beam_on, cbct, energy, cx, cy))
     st.caption("How it works: Electron Gun -> Waveguide -> Bending Magnet -> Target -> X-ray -> MLC shapes beam -> Tumor.")
     st.caption("LINAC has no radioactive source. Power OFF = Radiation OFF.")
 
     st.markdown("---")
-    st.markdown("### LINAC QA - Quality Assurance")
-    qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="linac_c_qa_type")
+    st.markdown("### Illustrative LINAC QA-Style Checklist")
+    st.caption("Example thresholds only; this checklist cannot establish machine safety or authorize treatment.")
+    qa_freq = st.selectbox("Example Checklist Schedule", ["Daily example", "Weekly example", "Monthly example"], key="linac_c_qa_type")
     q1 = st.slider("Output - Measured Dose (cGy) for 100 MU", 90, 110, 100, 1, key="linac_c_q1")
     q2 = st.slider("Flatness (%)", 0.0, 5.0, 1.5, 0.1, key="linac_c_q2")
     q3 = st.slider("Symmetry (%)", 0.0, 5.0, 1.0, 0.1, key="linac_c_q3")
@@ -977,17 +998,17 @@ if "PART 1" in part and mirror == "C — LINAC":
     q6 = st.checkbox("Door Interlock Working?", value=True, key="linac_c_q6")
     q7 = st.checkbox("Emergency Stop Working?", value=True, key="linac_c_q7")
     q8 = st.checkbox("Gantry / Couch Movement OK?", value=True, key="linac_c_q8")
-    linac_pass = check_linac_qa(q1, q2, q3, q4, q5, q6, q7, q8)
+    linac_checks = linac_demo_qa_status(q1, q2, q3, q4, q5, q6, q7, q8)
     st.table({
-        "QA Test": ["Output", "Flatness", "Symmetry", "Laser Alignment", "Light Field Match", "Door Interlock", "Emergency Stop", "Gantry / Couch"],
-        "Result": [f"{q1} cGy", f"{q2}%", f"{q3}%", f"{q4} mm", f"{q5} mm", "OK" if q6 else "FAIL", "OK" if q7 else "FAIL", "OK" if q8 else "FAIL"],
-        "Tolerance": ["98-102 cGy", "< 3%", "< 2%", "< 1 mm", "< 2 mm", "Must be OK", "Must be OK", "Must be OK"],
-        "Status": ["PASS" if 98 <= q1 <= 102 else "FAIL", "PASS" if q2 <= 3 else "FAIL", "PASS" if q3 <= 2 else "FAIL", "PASS" if q4 <= 1 else "FAIL", "PASS" if q5 <= 2 else "FAIL", "PASS" if q6 else "FAIL", "PASS" if q7 else "FAIL", "PASS" if q8 else "FAIL"]
+        "Example Check": list(linac_checks),
+        "Result": [f"{q1} cGy", f"{q2}%", f"{q3}%", f"{q4} mm", f"{q5} mm", "Checked" if q6 else "Not checked", "Checked" if q7 else "Not checked", "Checked" if q8 else "Not checked"],
+        "Example Threshold": ["98-102 cGy", "< 3%", "< 2%", "< 1 mm", "< 2 mm", "Checked", "Checked", "Checked"],
+        "Demo Result": ["WITHIN RANGE" if passed else "OUTSIDE RANGE" for passed in linac_checks.values()]
     })
-    if linac_pass:
-        st.success(f"LINAC {qa_freq} PASSED - Safe for treatment.")
+    if all(linac_checks.values()):
+        st.info(f"{qa_freq}: all values are within the example ranges. This does not verify machine safety.")
     else:
-        st.error(f"LINAC {qa_freq} FAILED - Do NOT treat. Contact Physicist.")
+        st.warning(f"{qa_freq}: one or more values are outside the example ranges. This is not a clinical QA result.")
 
 # ======================================================
 # D - COBALT-60
@@ -998,7 +1019,7 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
     st.markdown(f'<img src="{img_cobalt}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
     st.caption("Machine: Theratron - Made by Theratronics International Ltd., Canada. Observed at CENAR, Quetta.")
 
-    cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Real Cobalt-60"], horizontal=True, key="cobalt_d_mode")
+    cobalt_mode = st.radio("Cobalt Type", ["Simulated Cobalt-60", "Entered-Value Example"], horizontal=True, key="cobalt_d_mode")
 
     # ---------- SIMULATED ----------
     if cobalt_mode == "Simulated Cobalt-60":
@@ -1030,11 +1051,11 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
             s_gantry = st.slider("Gantry Angle", 0, 360, 0, 15, key="cobalt_d_sim_gantry")
             s_ssd = st.slider("SSD (cm)", 60, 100, 80, 5, key="cobalt_d_sim_ssd")
         with c2:
-            s_beam_on = st.toggle("BEAM ON - Drawer Out", value=True, key="cobalt_d_sim_beam_on")
+            s_beam_on = st.toggle("Show simulated beam (drawer out)", value=True, key="cobalt_d_sim_beam_on")
 
         years = st.slider("Source Age (Years) - Simulated", 0.0, 10.0, 2.0, key="cobalt_d_sim_years")
         init_rate = 2.0
-        decayed = cobalt_decayed_rate(years, init_rate)
+        decayed = cobalt_decay(init_rate, years)
         st.info(f"Decay: {init_rate} Gy/min -> Now {decayed:.2f} Gy/min after {years} years | Formula: A = A0 x (0.5)^(t / 5.27)")
 
         dose_c = st.slider("Total Dose (Gy)", 10, 70, 60, key="cobalt_d_sim_dose")
@@ -1046,10 +1067,10 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         st.pyplot(plot_theratron_cobalt(s_gantry, s_field_x, s_field_y, s_beam_on, s_beam_on, decayed, s_ssd))
         st.caption("Concepts: 1. Penumbra = Blurry edges, source size 2 cm. 2. Decay = Half in 5.27 years. 3. Timer = Dose = Rate x Time. 4. Safety = Power OFF does not stop radiation. Drawer IN stops it.")
 
-    # ---------- REAL ----------
+    # ---------- ENTERED-VALUE EXAMPLE ----------
     else:
-        st.markdown("### Real Cobalt Machine")
-        st.caption("Enter real machine data. Upload treatment sheet / decay chart like DICOM in CTsim.")
+        st.markdown("### Cobalt Example with Entered Values")
+        st.caption("Entered values are for demonstration only. Do not use patient-identifiable information.")
         thera_model = st.selectbox("Theratron Model", ["Theratron 780", "Theratron Equinox 100", "Theratron Phoenix", "Theratron 780-C"], index=0, key="cobalt_d_model")
         model_info = {
             "Theratron 780": "Classic - SSD 80 cm - Most common",
@@ -1059,34 +1080,34 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         }
         st.info(f"{thera_model}: {model_info[thera_model]}")
 
-        st.markdown("#### Real Source Data")
+        st.markdown("#### Example Source Data")
         r1, r2 = st.columns(2)
         with r1:
             cal_date = st.date_input("Calibration Date", key="cobalt_d_cal")
-            init_rate_r = st.number_input("Dose Rate at Calibration (Gy/min)", value=2.0, step=0.1, key="cobalt_d_init")
+            init_rate_r = st.number_input("Example Dose Rate at Calibration (Gy/min)", min_value=0.0, value=2.0, step=0.1, key="cobalt_d_init")
         with r2:
-            today_date = st.date_input("Today Date", key="cobalt_d_today")
-        try:
-            elapsed_days = (today_date - cal_date).days
-            elapsed_years = elapsed_days / 365.25 if elapsed_days >= 0 else 0
-        except:
-            elapsed_years = 0
-        decayed_r = cobalt_decayed_rate(elapsed_years, init_rate_r)
-        st.success(f"Source Age: {elapsed_years:.2f} years | Current Dose Rate: {decayed_r:.2f} Gy/min (Was {init_rate_r} Gy/min)")
-        if decayed_r < 1.0:
-            st.warning("Source is weak - Treatment time will be long. Source replacement needed.")
+            today_date = st.date_input("Example Date", key="cobalt_d_today")
+        elapsed_days = (today_date - cal_date).days
+        if elapsed_days < 0:
+            st.error("Example calibration date cannot be after the selected date.")
+            st.stop()
+        elapsed_years = elapsed_days / 365.25
+        decayed_r = cobalt_decay(init_rate_r, elapsed_years)
+        st.info(f"Illustrative decay estimate: {elapsed_years:.2f} years | Example rate: {decayed_r:.2f} Gy/min (initial {init_rate_r} Gy/min)")
 
         # --- Field Setting X1 X2 Y1 Y2 ---
+        st.warning("Only use synthetic or fully de-identified sample documents in this demo.")
         st.markdown("#### Treatment Sheet / Decay Chart Upload")
         up = st.file_uploader("Upload Treatment Sheet / QA Sheet photo or PDF", type=["png", "jpg", "jpeg", "pdf"], key="cobalt_d_sheet")
         if up is not None:
-            st.success(f"Uploaded: {up.name} - Verify Timer and Dose from this sheet.")
+            st.info(f"Uploaded {up.name} for display only; its contents are not checked or verified.")
             if up.type and "image" in up.type:
                 st.image(up, caption="Uploaded Treatment Sheet", use_column_width=True)
 
-        st.markdown("### Real QA - Quality Assurance")
-        c_qa_freq = st.selectbox("QA Type", ["Daily QA", "Weekly QA", "Monthly QA"], key="cobalt_d_qa_type")
-        cq1 = st.slider("Output - Measured Dose Rate (Gy/min)", 0.5, 2.5, round(decayed_r, 2), 0.05, key="cobalt_d_q1")
+        st.markdown("### Illustrative Cobalt QA-Style Checklist")
+        st.caption("Example thresholds only; these inputs cannot establish source or machine safety.")
+        c_qa_freq = st.selectbox("Example Checklist Schedule", ["Daily example", "Weekly example", "Monthly example"], key="cobalt_d_qa_type")
+        cq1 = st.slider("Example measured dose rate (Gy/min)", 0.0, 2.5, round(decayed_r, 2), 0.05, key="cobalt_d_q1")
         cq2 = st.slider("Timer Error (sec)", 0.0, 5.0, 0.5, 0.1, key="cobalt_d_q2")
         cq3 = st.slider("Light Field vs Radiation Field Mismatch (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_d_q3")
         cq4 = st.slider("Laser vs Isocenter Shift (mm)", 0.0, 3.0, 0.5, 0.1, key="cobalt_d_q4")
@@ -1094,17 +1115,19 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
         cq6 = st.checkbox("Door Interlock Working?", value=True, key="cobalt_d_q6")
         cq7 = st.checkbox("Emergency Stop + Source Retract Working?", value=True, key="cobalt_d_q7")
         cq8 = st.checkbox("Radiation Monitor in Room Working?", value=True, key="cobalt_d_q8")
-        real_pass = (abs(cq1 - decayed_r) <= 0.05) and (cq2 <= 1.0) and (cq3 <= 2.0) and (cq4 <= 1.0) and cq5 and cq6 and cq7 and cq8
+        cobalt_checks = cobalt_demo_qa_status(
+            cq1, decayed_r, cq2, cq3, cq4, cq5, cq6, cq7, cq8
+        )
         st.table({
-            "QA Test": ["Output", "Timer", "Light Field", "Laser", "Drawer", "Door", "Emergency", "Monitor"],
-            "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "OK" if cq5 else "FAIL", "OK" if cq6 else "FAIL", "OK" if cq7 else "FAIL", "OK" if cq8 else "FAIL"],
-            "Tolerance": ["+/- 0.05", "< 1 sec", "< 2 mm", "< 1 mm", "Must be OK", "Must be OK", "Must be OK", "Must be OK"],
-            "Status": ["PASS" if abs(cq1 - decayed_r) <= 0.05 else "FAIL", "PASS" if cq2 <= 1.0 else "FAIL", "PASS" if cq3 <= 2.0 else "FAIL", "PASS" if cq4 <= 1.0 else "FAIL", "PASS" if cq5 else "FAIL", "PASS" if cq6 else "FAIL", "PASS" if cq7 else "FAIL", "PASS" if cq8 else "FAIL"]
+            "Example Check": list(cobalt_checks),
+            "Result": [f"{cq1} Gy/min", f"{cq2} sec", f"{cq3} mm", f"{cq4} mm", "Checked" if cq5 else "Not checked", "Checked" if cq6 else "Not checked", "Checked" if cq7 else "Not checked", "Checked" if cq8 else "Not checked"],
+            "Example Threshold": ["+/- 0.05", "< 1 sec", "< 2 mm", "< 1 mm", "Checked", "Checked", "Checked", "Checked"],
+            "Demo Result": ["WITHIN RANGE" if passed else "OUTSIDE RANGE" for passed in cobalt_checks.values()]
         })
-        if real_pass:
-            st.success(f"{c_qa_freq} PASSED - Safe for treatment.")
+        if all(cobalt_checks.values()):
+            st.info(f"{c_qa_freq}: all values are within the example ranges. This does not verify machine safety.")
         else:
-            st.error(f"{c_qa_freq} FAILED - Do NOT treat. Contact Physicist.")
+            st.warning(f"{c_qa_freq}: one or more values are outside the example ranges. This is not a clinical QA result.")
 
 if "PART 2" in part:
     st.subheader("Part 2 — Nuclear Physics Behind It")
