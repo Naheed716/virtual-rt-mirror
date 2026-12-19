@@ -22,7 +22,7 @@ from tutor_utils import MAX_QUESTION_CHARACTERS, fetch_tutor_answer
 # --- 1. SAB SE PEHLE YE HONA CHAHIYE ---
 st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
-    page_icon="🩻",
+    page_icon=":material/medical_services:",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -34,10 +34,19 @@ def img_to_base64(path):
     except:
         return ""
 
+def show_room_photo(path, caption):
+    image = img_to_base64(path)
+    if image:
+        st.markdown(
+            f'<figure class="room-photo"><img src="{image}" alt="{caption}">'
+            f'<figcaption>{caption}</figcaption></figure>',
+            unsafe_allow_html=True,
+        )
+
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-st.warning("⚠️ Disclaimer: This app is an Educational Demo Only — Not for Real Treatment.")
+st.warning("Disclaimer: This app is an Educational Demo Only — Not for Real Treatment.")
 st.markdown(
     """
     <style>
@@ -47,24 +56,30 @@ st.markdown(
       border:1px solid #2A2A2A; border-radius:12px; }
     .workspace-progress strong { color:#fff; font-size:13px; }
     .workspace-progress span { color:#aaa; font-size:12px; }
+    .block-container { max-width:1440px; padding-top:1.4rem; padding-bottom:2rem; }
+    .room-photo { margin:0; overflow:hidden; border:1px solid #2A2A2A; border-radius:14px; }
+    .room-photo img { display:block; width:100%; height:240px; object-fit:cover; }
+    .room-photo figcaption { padding:8px 12px; background:#141414; color:#aaa;
+      font-size:12px; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 selected_page = st.segmented_control(
     "Main navigation",
-    ["🏠 Main App", "💬 AI Tutor", "🧊 VR Mode"],
-    default="🏠 Main App",
+    ["Main App", "AI Tutor", "VR Mode"],
+    default="Main App",
     key="top_nav_icons",
     label_visibility="collapsed",
 )
 page = {
-    "🏠 Main App": "Main App",
-    "💬 AI Tutor": "AI Tutor",
-    "🧊 VR Mode": "VR Mode",
+    "Main App": "Main App",
+    "AI Tutor": "AI Tutor",
+    "VR Mode": "VR Mode",
 }[selected_page]
 
 visited_modules = st.session_state.setdefault("modules_visited", [])
+mirror = st.session_state.get("mirror_tabs", "A — CT Sim")
 if (
     page == "Main App"
     and st.session_state.get("sub", "Part 1") == "Part 1"
@@ -175,7 +190,7 @@ if page == "AI Tutor":
         <div>
             <h2 style="margin:0; color:#000;">Hi! I'm Aina </h2>
             <p style="margin:5px 0 0; color:#555;">Your RT Tutor | CT Sim • TPS • LINAC • Cobalt-60</p>
-            <p style="margin:5px 0 0; background:#fff; padding:6px 12px; border-radius:20px; display:inline-block; font-size:13px;">💬 Ask me anything about RT!</p>
+            <p style="margin:5px 0 0; background:#fff; padding:6px 12px; border-radius:20px; display:inline-block; font-size:13px;">Ask me anything about RT!</p>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -187,16 +202,16 @@ if page == "AI Tutor":
     lang_choice = st.radio("Choose Language / زبان چنیں:", [" English", " اردو (Urdu)", " Roman Urdu"], horizontal=True)
     if "English" in lang_choice:
         speak_lang = "en-US"; rec_lang = "en-US"; lang_key = "en"
-        ai_instruction = "Answer in simple English. Definition, Clinical Significance and Example. Max 120 words. Do NOT use ** or * or # or / symbols. If user says hi / how are you, reply like a friend, do NOT give Definition."
-        placeholder = "Ask anything about RT - e.g. What is QUANTEC?"; voice_label = "Voice Tutor"; mic_text = "🎤 - Speak"
+        ai_instruction = "Use simple English, a short definition and example, and no more than 120 words."
+        placeholder = "Ask anything about RT - e.g. What is QUANTEC?"; voice_label = "Voice Tutor"; mic_text = "Speak"
     elif "اردو" in lang_choice:
         speak_lang = "ur-PK"; rec_lang = "ur-PK"; lang_key = "ur"
-        ai_instruction = "Jawab Urdu script me do. Pehle Tareef, phir Clinical Ahmiyat, phir Misal. Max 120 words. ** ya * ya # bilkul mat use karo. Agar user haal chaal pooche to dost ki tarah jawab do, Definition mat do."
-        placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"; voice_label = "وائس ٹیوٹر"; mic_text = "🎤 - بولیں"
+        ai_instruction = "سادہ اردو میں مختصر تعریف اور مثال دیں، جواب 120 الفاظ سے کم رکھیں۔"
+        placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"; voice_label = "وائس ٹیوٹر"; mic_text = "بولیں"
     else:
         speak_lang = "ur-PK"; rec_lang = "ur-PK"; lang_key = "roman"
-        ai_instruction = "Jawab Roman Urdu me do. Pehle Definition, phir Clinical Significance, phir Example. Max 120 words. ** ya * ya # bilkul mat use karo. Agar user haal chaal pooche to dost ki tarah jawab do."
-        placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"; voice_label = "Voice Tutor - Roman Urdu"; mic_text = "🎤 - Bolain"
+        ai_instruction = "Roman Urdu mein mukhtasar definition aur misaal dein, jawab 120 alfaaz se kam rakhein."
+        placeholder = "Kuch bhi poochain - Misal: QUANTEC kya hai?"; voice_label = "Voice Tutor - Roman Urdu"; mic_text = "Bolain"
 
     st.warning(
         "Tutor questions are sent to the external Pollinations service. "
@@ -217,7 +232,7 @@ if page == "AI Tutor":
     components.html(f"""
     <div style="text-align:center; background:#1a1a1a; padding:15px; border-radius:12px; border:2px solid #D4AF37;">
       <button id="micBtn" style="background:#D4AF37; padding:12px 25px; border-radius:50px; font-weight:bold; cursor:pointer;">{mic_text}</button>
-      <button id="stopBtn" style="background:#ff4444; color:white; padding:10px 20px; border-radius:50px; margin-left:8px; cursor:pointer;">⏹️ Stop</button>
+      <button id="stopBtn" style="background:#ff4444; color:white; padding:10px 20px; border-radius:50px; margin-left:8px; cursor:pointer;">Stop</button>
       <p id="youSaid" style="color:white;">You said: ---</p>
       <p id="aiSaid" style="color:#D4AF37; background:#2a2a2a; padding:10px; border-radius:8px; text-align:left;">AI Answer here...</p>
     </div>
@@ -257,7 +272,7 @@ if page == "AI Tutor":
       }}
     }}
     function speak(t){{ if(!window.speechSynthesis || typeof SpeechSynthesisUtterance==='undefined') return; window.speechSynthesis.cancel(); let u = new SpeechSynthesisUtterance(cleanForSpeech(t)); u.lang = SPEAK_LANG; u.rate = 0.9; u.pitch = 1.0; let v = pickVoice(); if(v) u.voice = v; window.speechSynthesis.speak(u); }}
-    micBtn.onclick=()=>{{ if(!rec) return; document.getElementById('youSaid').innerText="Listening... / Sun rahi hoon..."; micBtn.innerText="🔴 Recording..."; try{{rec.start();}}catch(e){{ document.getElementById('youSaid').innerText="Microphone could not start. Please try again."; micBtn.innerText="{mic_text}"; }} }};
+    micBtn.onclick=()=>{{ if(!rec) return; document.getElementById('youSaid').innerText="Listening... / Sun rahi hoon..."; micBtn.innerText="Recording..."; try{{rec.start();}}catch(e){{ document.getElementById('youSaid').innerText="Microphone could not start. Please try again."; micBtn.innerText="{mic_text}"; }} }};
     stopBtn.onclick=()=>{{ if(window.speechSynthesis) window.speechSynthesis.cancel(); if(rec){{ try{{rec.stop();}}catch(e){{}} }} micBtn.innerText="{mic_text}"; }};
     if(rec) rec.onresult=async(e)=>{{
       const q=e.results[0][0].transcript; document.getElementById('youSaid').innerText="You said: "+q; micBtn.innerText="{mic_text}"; document.getElementById('aiSaid').innerText="Thinking... / Soch rahi hoon...";
@@ -318,6 +333,17 @@ html, body, [class*="css"] { font-family: 'Inter', sans-serif; background: #0A0A
 [data-testid="stHeader"] { background: #0A0A0A; }
 [data-testid="stAlert"] p { color: #1F2937 !important; }
 .stProgress > div > div > div { background: #D4AF37; }
+[data-testid="stAlertContentInfo"], [data-testid="stAlertContentSuccess"] {
+    background: #171717 !important; border-left: 3px solid #D4AF37;
+    border-radius: 8px; color: #E5E5E5 !important;
+}
+[data-testid="stAlertContentInfo"] p, [data-testid="stAlertContentSuccess"] p {
+    color: #E5E5E5 !important;
+}
+div[data-testid="stNumberInput"] input {
+    background: #141414 !important; color: #F1F1F1 !important;
+    border-color: #333333 !important;
+}
 h1, h2, h3, h4 { font-family: 'Playfair Display', serif; color: #FFFFFF; }
 p, label, span, div { color: #E5E5E5; }
 .stRadio > div { background: #141414; padding: 8px 12px; border-radius: 10px; border: 1px solid #2A2A2A; }
@@ -346,12 +372,11 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 st.markdown(
-    f'<div class="workspace-progress"><strong>📚 Learning progress</strong>'
+    f'<div class="workspace-progress"><strong>Learning progress</strong>'
     f'<span>{len(visited_modules)} of 4 modules explored this session</span></div>',
     unsafe_allow_html=True,
 )
 st.progress(len(visited_modules) / 4)
-st.write("")
 PATIENTS = {
     "BRAIN": {"site": "Brain", "oar": "Brainstem / Optic", "limit": 54, "mask": True, "dose": 60, "fx": 30, "w": 8, "h": 8.5, "gtv": (0.5, 0.5), "oar_pos": (0, -1.5), "oar2": (1.5, 1.5), "color": "#FFFFFF", "note": "Mask is required.", "devices": ["Thermoplastic Mask", "Head Rest E"]},
     "HEAD & NECK": {"site": "Head & Neck", "oar": "Cord / Parotid", "limit": 45, "mask": True, "dose": 70, "fx": 35, "w": 7, "h": 9, "gtv": (0.5, 1.0), "oar_pos": (0, -2.0), "oar2": (2.0, 1.0), "color": "#7C3AED", "note": "Head + Neck combined. Mask is required. Shoulder Puller is used.", "devices": ["Thermoplastic Mask", "Head Rest E", "Head Rest B", "Shoulder Puller"]},
@@ -409,10 +434,10 @@ if "PART 1" in part:
     st.subheader("Select Module")
     st.caption("Choose a module to explore its workflow and interactive visuals.")
     modules = [
-        ("A — CT Sim", "🩻", "CT Simulation", "View anatomy and imaging"),
-        ("B — TPS", "🎯", "Treatment Planning", "Explore dose and contours"),
-        ("C — LINAC", "⚡", "LINAC", "Explore the treatment machine"),
-        ("D — Cobalt-60", "☢️", "Cobalt-60", "Explore source decay and QA"),
+        ("A — CT Sim", "CT", "CT Simulation", "View anatomy and imaging"),
+        ("B — TPS", "TPS", "Treatment Planning", "Explore dose and contours"),
+        ("C — LINAC", "LINAC", "LINAC", "Explore the treatment machine"),
+        ("D — Cobalt-60", "Co-60", "Cobalt-60", "Explore source decay and QA"),
     ]
     current_module = st.session_state.get("mirror_tabs", "A — CT Sim")
 
@@ -430,7 +455,7 @@ if "PART 1" in part:
                 <div style="min-height:112px; padding:14px; margin-bottom:8px; background:#141414;
                             border:1px solid {'#D4AF37' if current_module == module_id else '#2A2A2A'};
                             border-radius:12px; border-top:3px solid {'#D4AF37' if current_module == module_id else '#333333'};">
-                  <div style="font-size:21px;">{icon}</div>
+                  <div style="font-size:16px; font-weight:700; letter-spacing:1px; color:#D4AF37;">{icon}</div>
                   <div style="font-size:13px; font-weight:700; color:#fff; margin-top:7px;">{title}</div>
                   <div style="font-size:11px; color:#aaa; margin-top:4px;">{description}</div>
                 </div>
@@ -456,12 +481,18 @@ if "PART 1" in part:
     if mirror == "A — CT Sim":
         st.subheader("A — CT Simulation")
         img_ct = img_to_base64("CT Sim.jpg")
-        st.markdown(f'<img src="{img_ct}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
+        st.markdown(f'<img src="{img_ct}" alt="CT simulation room" style="width:100%; height:240px; object-fit:cover; border-radius:15px;">', unsafe_allow_html=True)
         
-        # --- REAL DICOM OPTION ---
-        ct_mode = st.radio("CT Type", ["Simulated CT (Drawing)", "DICOM CT Preview (Upload)"], horizontal=True)
+        ct_mode = st.radio(
+            "CT workflow",
+            ["Simulation", "Real CT DICOM Preview"],
+            horizontal=True,
+            key="ct_workflow",
+        )
 
-    if ct_mode == "DICOM CT Preview (Upload)":
+    if ct_mode == "Real CT DICOM Preview":
+        st.markdown("### Real CT data preview")
+        st.caption("Uploaded DICOM is displayed for review only; this app is not a scanner or treatment system.")
         st.warning("Do not upload identifiable or sensitive patient data.")
         st.info("Apni poori CT ke saare .dcm files ek saath select karo")
         uploaded_files = st.file_uploader("CT DICOM Upload Karo", type=["dcm"], accept_multiple_files=True)
@@ -499,8 +530,10 @@ if "PART 1" in part:
             
             st.image(img, caption=f"Uploaded CT - Slice {slice_num+1} / {len(datasets)}", use_column_width=True)
             st.write(f"Patient: Anonymous | Thickness: {ds.get('SliceThickness', 'Unknown')} mm")
-        # Agar file nahi hai to neeche wala simulated wala chalega
-    if ct_mode == "Simulated CT (Drawing)":
+        else:
+            st.info("Upload a de-identified CT DICOM series to preview it here.")
+    if ct_mode == "Simulation":
+        st.markdown("### Simulated CT")
         # --- YAHAN SE TUMHARA PURANA CT SIM CODE SHURU HOGA ---
         scan_type = st.radio("Scan Protocol", ["1 — Plain Scan", "2 — Contrast Scan", "3 — Post-Contrast Scan"], horizontal=True)
         slice_no = st.slider("CT Slice Number", 1, 20, 10)
@@ -589,13 +622,19 @@ def plot_dvh(patient, p, dose, oar_dose, beam_type):
 if "PART 1" in part and mirror == "B — TPS":
     st.subheader("B — Treatment Planning System")
     img_tps = img_to_base64("TPS.jpg")
-    st.markdown(f'<img src="{img_tps}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
+    st.markdown(f'<img src="{img_tps}" alt="Treatment planning room" style="width:100%; height:240px; object-fit:cover; border-radius:15px;">', unsafe_allow_html=True)
             
     st.caption("Planning concepts.")
-    tps_mode = st.radio("TPS Type", ["Simulated TPS", "RTSTRUCT Overlay (Upload)"], horizontal=True)
+    tps_mode = st.radio(
+        "TPS workflow",
+        ["Simulation", "Real RTSTRUCT DICOM Preview"],
+        horizontal=True,
+        key="tps_workflow",
+    )
 
-    # ----- 1. REAL TPS -----
-    if tps_mode == "RTSTRUCT Overlay (Upload)":
+    if tps_mode == "Real RTSTRUCT DICOM Preview":
+        st.markdown("### Real DICOM structure preview")
+        st.caption("Displays uploaded CT and RTSTRUCT contours only; it does not calculate or approve a clinical plan.")
         st.warning("Do not upload identifiable or sensitive patient data.")
         st.info("First upload CT, then upload the RTSTRUCT file (RS...dcm)")
         ct_files = st.file_uploader("1. Upload CT DICOM", type=["dcm"], accept_multiple_files=True, key="tps_ct")
@@ -633,7 +672,7 @@ if "PART 1" in part and mirror == "B — TPS":
             roi_names = {roi.ROINumber: roi.ROIName for roi in rs.StructureSetROISequence}
             st.write("--- **Structures Found:** ---")
             for name in roi_names.values():
-                st.write(f"✅ {name}")
+                st.write(f"- {name}")
 
             selected_roi = st.multiselect("Which Marking to Show?", list(roi_names.values()), default=list(roi_names.values()))
             slice_no = st.slider("Change Slice", 0, len(ct_datasets)-1, len(ct_datasets)//2)
@@ -675,8 +714,10 @@ if "PART 1" in part and mirror == "B — TPS":
             st.caption("Verify contours in a trusted DICOM viewer.")
 
             st.stop()
+        st.info("Upload both a de-identified CT series and its matching RTSTRUCT to view contours.")
+        st.stop()
 
-    # ----- 2. SIMULATED TPS - For All Patients -----
+    st.markdown("### Simulated treatment plan")
     dose = st.slider("Prescription Dose (Gy)", 30, 70, p["dose"], 5)
     beam_type = st.selectbox("Beam Technique", ["VMAT — 2 Arcs", "IMRT — 5 Fields", "3D-CRT — 3 Fields", "SRS / SBRT — 1-2 Fractions"])
     tech_factor = {"VMAT — 2 Arcs": 0.38, "IMRT — 5 Fields": 0.45, "3D-CRT — 3 Fields": 0.58, "SRS / SBRT — 1-2 Fractions": 0.30}[beam_type]
@@ -727,6 +768,17 @@ if "PART 1" in part and mirror == "B — TPS":
     
     st.pyplot(plot_dvh(patient, p, dose, oar_dose, beam_type))
     st.caption("PTV shows target dose; OAR shows organ dose.")
+    plan_signature = (patient, dose, beam_type, oar_dose)
+    if st.button(
+        "Approve simulated plan for learning review",
+        use_container_width=True,
+        key="approve_simulated_tps_plan",
+    ):
+        st.session_state["approved_simulated_plan"] = plan_signature
+    if st.session_state.get("approved_simulated_plan") == plan_signature:
+        st.success("Simulated plan approved for learning review only. This is not clinical approval.")
+    else:
+        st.caption("Approval applies only to the current simulated settings.")
 # MU CALCULATOR
 # ======================================================
 if "PART 1" in part and mirror == "B — TPS":
@@ -789,9 +841,16 @@ if "PART 1" in part and mirror == "B — TPS":
     st.caption("In a real hospital, the Physicist also applies Output Factor, Wedge Factor, and Tray Factor.")
 # ======================================================
 # C — LINAC | D — COBALT-60
-# 📅 FRACTION TRACKER - After LINAC / Cobalt - For BOTH
+# FRACTION TRACKER - After LINAC / Cobalt - For BOTH
 # ======================================================
-if "PART 1" in part and mirror in ("C — LINAC", "D — Cobalt-60"):
+fraction_tracker_is_simulated = (
+    mirror == "C — LINAC"
+    and st.session_state.get("linac_c_mode_v2", "Simulation") == "Simulation"
+) or (
+    mirror == "D — Cobalt-60"
+    and st.session_state.get("cobalt_d_mode_v2", "Simulation") == "Simulation"
+)
+if "PART 1" in part and mirror in ("C — LINAC", "D — Cobalt-60") and fraction_tracker_is_simulated:
     st.markdown("---")
     st.subheader("Fraction Tracker")
     st.info("Not a patient treatment record.")
@@ -825,7 +884,6 @@ if "PART 1" in part and mirror in ("C — LINAC", "D — Cobalt-60"):
         st.info(f"{left_fx} fractions remain.")
     else:
         st.success("All fractions completed.")
-        st.balloons()
 # ======================================================
 # HELPERS
 # ======================================================
@@ -970,13 +1028,19 @@ def plot_theratron_cobalt(gantry, field_x, field_y, beam_on, drawer_out, decayed
 if "PART 1" in part and mirror == "C — LINAC":
     st.subheader("C — Linear Accelerator")
     img_linac = img_to_base64("linac.jpg")
-    st.markdown(f'<img src="{img_linac}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
+    st.markdown(f'<img src="{img_linac}" alt="LINAC treatment room" style="width:100%; height:240px; object-fit:cover; border-radius:15px;">', unsafe_allow_html=True)
     st.caption("LINAC makes high-energy X-rays with electricity. No radioactive source inside.")
 
-    linac_mode = st.radio("LINAC Mode", ["Simulated LINAC", "Entered Values"], horizontal=True, key="linac_c_mode_v2")
+    linac_mode = st.radio(
+        "LINAC workflow",
+        ["Simulation", "Manual reference values"],
+        horizontal=True,
+        key="linac_c_mode_v2",
+    )
 
-    if linac_mode == "Entered Values":
-        st.info("No plan is loaded and no machine is connected.")
+    if linac_mode == "Manual reference values":
+        st.markdown("### Manual reference values")
+        st.info("No real plan is loaded and no treatment machine is connected.")
         col_v1, col_v2, col_v3 = st.columns(3)
         with col_v1:
             st.markdown("**1. Case**")
@@ -997,7 +1061,9 @@ if "PART 1" in part and mirror == "C — LINAC":
             mu = st.number_input("MU", 0, 2000, 250, key="linac_c_mu")
             dose_rate = st.slider("Rate (MU/min)", 100, 2400, 600, 100, key="linac_c_rate")
             st.write(f"Estimated time: {mu / dose_rate:.1f} min")
+        st.stop()
 
+    st.markdown("### Simulated machine")
     # --- LINAC Controls: Gantry + Field X1 X2 Y1 Y2 + Energy + Couch ---
     st.markdown("### Machine Setup")
     lc1, lc2, lc3 = st.columns(3)
@@ -1074,14 +1140,19 @@ if "PART 1" in part and mirror == "C — LINAC":
 if "PART 1" in part and mirror == "D — Cobalt-60":
     st.subheader("D — Cobalt-60 Unit")
     img_cobalt = img_to_base64("cobalt 60.jpg")
-    st.markdown(f'<img src="{img_cobalt}" style="width:100%; border-radius:15px;">', unsafe_allow_html=True)
+    st.markdown(f'<img src="{img_cobalt}" alt="Cobalt-60 treatment room" style="width:100%; height:240px; object-fit:cover; border-radius:15px;">', unsafe_allow_html=True)
     st.caption("Machine: Theratron - Made by Theratronics International Ltd., Canada. Observed at CENAR, Quetta.")
 
-    cobalt_mode = st.radio("Cobalt Mode", ["Simulation", "Entered Values"], horizontal=True, key="cobalt_d_mode_v2")
+    cobalt_mode = st.radio(
+        "Cobalt-60 workflow",
+        ["Simulation", "Manual reference values"],
+        horizontal=True,
+        key="cobalt_d_mode_v2",
+    )
 
     # ---------- SIMULATED ----------
     if cobalt_mode == "Simulation":
-        st.markdown("### Simulated Cobalt")
+        st.markdown("### Simulated Cobalt-60 unit")
         st.info("Model: Theratron 780 (Simulated) | Source: Co-60 | Energy 1.25 MeV | SSD 80 cm | Half-Life 5.27 years")
 
         sim_beam = st.radio("Beam Arrangement", ["Single Field", "Parallel Opposed", "4-Field Box"], horizontal=True, key="cobalt_d_sim_beam")
@@ -1126,7 +1197,8 @@ if "PART 1" in part and mirror == "D — Cobalt-60":
 
     # ---------- ENTERED-VALUE EXAMPLE ----------
     else:
-        st.markdown("### Entered Values")
+        st.markdown("### Manual reference values")
+        st.info("Values and uploaded sheets are for display only. No Cobalt-60 machine is connected.")
         st.caption("Use non-identifiable values only.")
         thera_model = st.selectbox("Theratron Model", ["Theratron 780", "Theratron Equinox 100", "Theratron Phoenix", "Theratron 780-C"], index=0, key="cobalt_d_model")
         model_info = {
@@ -1200,10 +1272,10 @@ if "PART 2" in part:
     # ===== 1. CT SIM =====
     if nuclear_mirror == "CT Sim":
         st.markdown("### 1. CT Sim — X-Ray Production + Beer-Lambert Law")
-        st.image("CT Sim.jpg", caption="CT Sim Room - Real Photo", use_column_width=True)
-        st.info("Fast electrons hit a tungsten target and produce X-rays. Bone absorbs more X-rays than lung.")
+        show_room_photo("CT Sim.jpg", "CT simulation room")
+        st.caption("Bremsstrahlung: electrons slowing in the tungsten target emit X-rays. Beer-Lambert law: X-ray intensity falls exponentially through tissue.")
         st.latex(r"I = I_0 e^{-\mu x}")
-        st.caption("I₀ = incoming X-rays; I = transmitted X-rays; μ = absorption; x = thickness.")
+        st.caption("I₀ is incident intensity, I is transmitted intensity, μ is the tissue attenuation coefficient, and x is the path length.")
         mu = st.slider("Tissue absorption (μ)", 0.1, 1.0, 0.3, 0.05)
         x_arr = np.linspace(0, 20, 100); I_arr = np.exp(-mu * x_arr)
         fig, ax = white_fig()
@@ -1216,9 +1288,12 @@ if "PART 2" in part:
     # ===== 2. TPS =====
     elif nuclear_mirror == "TPS":
         st.markdown("### 2. TPS — Absorbed Dose + Beam Addition")
-        st.image("TPS.jpg", caption="TPS Room - Real Photo", use_column_width=True)
-        st.info("Dose is energy absorbed per kilogram. Contributions from different beams add together.")
+        show_room_photo("TPS.jpg", "Treatment planning room")
+        st.caption("Absorbed dose is energy deposited per unit mass; its SI unit is the gray (1 Gy = 1 J/kg). The superposition principle adds dose from each beam.")
         st.latex(r"D = \frac{E}{m} \quad , \quad D_{total} = \sum_i D_i")
+        st.caption("D is dose, E is absorbed energy, m is mass, and Dᵢ is the contribution from beam i.")
+        st.latex(r"\mathrm{MU} = \frac{D}{(PDD/100)\times c}")
+        st.caption("For this simplified MU estimate, D is prescribed dose, PDD is the percentage depth dose, and c is dose per MU.")
         n_beams = st.slider("Number of beams", 1, 9, 6, 1)
         y = np.linspace(-5, 5, 500); I_y = (np.cos(y*2)**2) * np.exp(-y**2/8) * 100
         fig, ax = white_fig()
@@ -1229,9 +1304,10 @@ if "PART 2" in part:
     # ===== 3. LINAC =====
     elif nuclear_mirror == "LINAC":
         st.markdown("### 3. LINAC — Electron Acceleration + Bremsstrahlung")
-        st.image("linac.jpg", caption="Linac Machine - Real Photo", use_column_width=True)
-        st.info("A waveguide accelerates electrons. They hit a target and produce X-rays; higher energy generally penetrates deeper.")
+        show_room_photo("linac.jpg", "LINAC treatment room")
+        st.caption("Acceleration: an electron gains energy across an electric potential. Bremsstrahlung: electrons braking in a target produce X-rays.")
         st.latex(r"E = eV")
+        st.caption("E is energy gained, e is the electron charge, and V is the accelerating voltage. This is a simplified relation.")
         energy = st.slider("Electron energy (MeV)", 4, 18, 6, 1)
         lam_arr = np.array([4, 6, 10, 15, 18]); depth_arr = lam_arr * 1.5
         fig, ax = white_fig()
@@ -1242,10 +1318,12 @@ if "PART 2" in part:
     # ===== 4. COBALT =====
     elif nuclear_mirror == "Cobalt-60":
         st.markdown("### 4. Cobalt-60 — Radioactive Decay + Gamma Emission")
-        st.image("cobalt 60.jpg", caption="Cobalt 60 Room - Real Photo", use_column_width=True)
-        st.info("Cobalt-60 decays to nickel-60 and emits gamma rays of 1.17 and 1.33 MeV. Its half-life is 5.27 years.")
+        show_room_photo("cobalt 60.jpg", "Cobalt-60 treatment room")
+        st.caption("Radioactive decay is exponential: unstable nuclei transform over time. Cobalt-60 emits two gamma rays, about 1.17 and 1.33 MeV.")
         st.latex(r"^{60}Co \rightarrow ^{60}Ni + \beta^- + \gamma_1 + \gamma_2")
         st.latex(r"N = N_0 e^{-\lambda t}")
+        st.latex(r"T_{1/2} = \frac{\ln 2}{\lambda}")
+        st.caption("N₀ is the starting amount, N is the amount remaining, λ is the decay constant, and t is elapsed time. The half-life T½ is 5.27 years.")
         years = st.slider("Years elapsed", 0, 15, 0, 1)
         left = 100 * (0.5 ** (years / 5.27))
         st.metric("Cobalt Left", f"{left:.1f} %", f"After {years} years")
@@ -1258,9 +1336,10 @@ if "PART 2" in part:
     # ===== 5. CSI =====
     else:
         st.markdown("### 5. CSI Junction — Dose Adding + Feathering")
-        st.image("linac.jpg", caption="CSI Treatment - Linac Room", use_column_width=True)
-        st.info("Brain and spine fields meet at a junction. A gap lowers overlap; an overlap raises it. Feathering shifts the junction between fractions.")
+        show_room_photo("linac.jpg", "LINAC room used for CSI")
+        st.caption("Superposition adds the doses from adjoining fields. A junction gap can create a lower-dose region; overlap can create a higher-dose region. Feathering shifts the junction between fractions.")
         st.latex(r"D_{total} = D_1 + D_2")
+        st.caption("D₁ and D₂ are dose contributions from the adjoining fields; Dtotal is their sum.")
         gap = st.slider("Junction offset (cm)", -1.0, 1.0, 0.0, 0.1)
         x = np.linspace(-3, 3, 300); b1 = np.exp(-((x+gap/2+1)**2)/0.5); b2 = np.exp(-((x-gap/2-1)**2)/0.5); total = b1 + b2
         fig, ax = white_fig()
@@ -1272,10 +1351,11 @@ if "PART 2" in part:
         st.pyplot(fig)
 
     st.markdown("---")
-    st.markdown("**Quick Summary**")
+    st.markdown("**Principles at a glance**")
     st.table({
         "Topic": ["CT", "TPS", "LINAC", "Cobalt-60", "CSI"],
-        "Key idea": ["Tissues absorb X-rays differently.", "Beam doses add together.", "Fast electrons produce X-rays.", "Activity halves every 5.27 years.", "Fields meet at a junction."]
+        "Principle": ["Beer-Lambert attenuation", "Absorbed dose and superposition", "Electron acceleration and Bremsstrahlung", "Exponential radioactive decay", "Dose superposition and feathering"],
+        "In short": ["Intensity decreases through tissue.", "Dose is energy per mass; beam contributions add.", "Accelerated electrons can produce X-rays at a target.", "Activity halves every 5.27 years.", "Adjacent fields add; junctions shift between fractions."]
     })
     st.markdown("""
     <div style="background:white; border:1px solid #CCCCCC; border-top:4px solid #D4AF37; padding:20px; border-radius:12px; text-align:center;">
