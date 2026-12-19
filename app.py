@@ -696,7 +696,7 @@ if "PART 1" in part and mirror == "B — TPS":
 # C — LINAC | D — COBALT-60
 # 📅 FRACTION TRACKER - After LINAC / Cobalt - For BOTH
 # ======================================================
-if "PART 1" in part:
+if "PART 1" in part and mirror in ("C — LINAC", "D — Cobalt-60"):
     st.markdown("---")
     st.subheader("Treatment Record - Fraction Tracker")
     st.info(" Patient comes daily. One fraction per day. This is the record of how much treatment is done and how much is left.")
