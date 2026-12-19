@@ -24,7 +24,7 @@ st.set_page_config(
     page_title="Virtual RT Mirror | Radiotherapy Simulation",
     page_icon="🩻",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 def img_to_base64(path):
@@ -41,38 +41,28 @@ st.warning("⚠️ Disclaimer: This app is an Educational Demo Only — Not for 
 st.markdown(
     """
     <style>
-    section[data-testid="stSidebar"] { background:#101010; border-right:1px solid #252525; }
-    section[data-testid="stSidebar"] > div { padding-top:1.2rem; }
-    .sidebar-brand { display:flex; align-items:center; gap:12px; padding:8px 4px 18px; }
-    .sidebar-brand-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:#242016; font-size:22px; }
-    .sidebar-brand strong { display:block; font-size:14px; color:#fff; }
-    .sidebar-brand small { display:block; margin-top:3px; font-size:11px; color:#aaa; }
-    .sidebar-path { color:#aaa; font-size:11px; line-height:1.7; }
-    .sidebar-path span { color:#D4AF37; padding:0 3px; }
+    div[data-testid="stSegmentedControl"] button { font-weight:600; }
+    .workspace-progress { display:flex; align-items:center; justify-content:space-between;
+      gap:16px; padding:12px 16px; margin:14px 0 18px; background:#141414;
+      border:1px solid #2A2A2A; border-radius:12px; }
+    .workspace-progress strong { color:#fff; font-size:13px; }
+    .workspace-progress span { color:#aaa; font-size:12px; }
     </style>
     """,
     unsafe_allow_html=True,
 )
-st.sidebar.markdown(
-    """
-    <div class="sidebar-brand">
-      <div class="sidebar-brand-icon">🩻</div>
-      <div><strong>Virtual RT Mirror</strong><small>Learning workspace</small></div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-page = st.sidebar.radio(
-    "WORKSPACE",
-    ["Main App", "AI Tutor", "VR Mode"],
-    format_func=lambda item: {
-        "Main App": "🏠  Learning modules",
-        "AI Tutor": "💬  AI Tutor",
-        "VR Mode": "🧊  3D Room",
-    }[item],
-    key="top_nav_new",
+selected_page = st.segmented_control(
+    "Main navigation",
+    ["🏠 Main App", "💬 AI Tutor", "🧊 VR Mode"],
+    default="🏠 Main App",
+    key="top_nav_icons",
     label_visibility="collapsed",
 )
+page = {
+    "🏠 Main App": "Main App",
+    "💬 AI Tutor": "AI Tutor",
+    "🧊 VR Mode": "VR Mode",
+}[selected_page]
 
 visited_modules = st.session_state.setdefault("modules_visited", [])
 if (
@@ -82,16 +72,6 @@ if (
     active_module = st.session_state.get("mirror_tabs", "A — CT Sim")
     if active_module not in visited_modules:
         visited_modules.append(active_module)
-st.sidebar.markdown("---")
-st.sidebar.markdown("#### Learning progress")
-st.sidebar.caption("Modules opened in this session")
-st.sidebar.progress(len(visited_modules) / 4)
-st.sidebar.caption(f"{len(visited_modules)} of 4 modules explored")
-st.sidebar.markdown(
-    '<div class="sidebar-path">CT Simulation <span>→</span> Planning '
-    '<span>→</span> Treatment</div>',
-    unsafe_allow_html=True,
-)
 
 # ======================================================
 # VR MODE - Inside Virtual RT Mirror - 3D Curved + Real Pics
@@ -360,11 +340,17 @@ table { color: white !important; }
 
 st.markdown("""
 <div style="background: linear-gradient(135deg, #000000 0%, #111111 55%, #1E1E1E 100%); border: 1px solid #2A2A2A; border-left: 4px solid #D4AF37; padding: 28px 24px; border-radius: 14px; color: white;">
-  <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #D4AF37; font-weight: 700;">Radiotherapy learning workspace</div>
-  <div style="font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin: 8px 0; line-height: 1.1; color: white;">Learn the treatment pathway</div>
-  <div style="font-size: 14px; color: #BBBBBB;">Explore simulation, planning, and treatment machines in one place.</div>
+  <div style="font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #D4AF37; font-weight: 700;">Radiotherapy simulation &amp; learning</div>
+  <div style="font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; margin: 8px 0; line-height: 1.1; color: white;">Virtual RT Mirror</div>
+  <div style="font-size: 14px; color: #BBBBBB;">CT Simulation &nbsp;→&nbsp; Treatment Planning &nbsp;→&nbsp; LINAC / Cobalt-60 Delivery</div>
 </div>
 """, unsafe_allow_html=True)
+st.markdown(
+    f'<div class="workspace-progress"><strong>📚 Learning progress</strong>'
+    f'<span>{len(visited_modules)} of 4 modules explored this session</span></div>',
+    unsafe_allow_html=True,
+)
+st.progress(len(visited_modules) / 4)
 st.write("")
 PATIENTS = {
     "BRAIN": {"site": "Brain", "oar": "Brainstem / Optic", "limit": 54, "mask": True, "dose": 60, "fx": 30, "w": 8, "h": 8.5, "gtv": (0.5, 0.5), "oar_pos": (0, -1.5), "oar2": (1.5, 1.5), "color": "#FFFFFF", "note": "Mask is required.", "devices": ["Thermoplastic Mask", "Head Rest E"]},
@@ -420,7 +406,7 @@ if "PART 1" in part:
     if "Supine" in position: st.caption("Supine — Patient lying straight, face up. Most commonly used.")
     else: st.caption("Prone — Patient lying face down. Used in Breast to spare Heart, in CSI to keep Spine straight.")
     st.divider()
-    st.subheader("Treatment pathway")
+    st.subheader("Select Module")
     st.caption("Choose a module to explore its workflow and interactive visuals.")
     modules = [
         ("A — CT Sim", "🩻", "CT Simulation", "View anatomy and imaging"),
